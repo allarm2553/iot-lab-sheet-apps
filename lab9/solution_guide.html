@@ -131,7 +131,7 @@
 <hr class="divider">
 <h2>✍️ เฉลยคำตอบในใบงาน (Worksheet Answers)</h2>
 <h3>1. โค้ดคำสั่ง Flux Query (ดึงค่าเฉลี่ยความชื้นย้อนหลัง 24 ชั่วโมง)</h3>
-<div class="code-box"><div class="code-head"><span>flux</span><button type="button" class="btn-copy" onclick="copyText('cb_wzjn80')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_wzjn80">from(bucket: "iot_bucket")
+<div class="code-box"><div class="code-head"><span>flux</span><button type="button" class="btn-copy" onclick="copyText('cb_0ci6nb')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_0ci6nb">from(bucket: "iot_bucket")
   |&gt; range(start: -24h)
   |&gt; filter(fn: (r) =&gt; r["_measurement"] == "climate_sensor")
   |&gt; filter(fn: (r) =&gt; r["_field"] == "humidity")

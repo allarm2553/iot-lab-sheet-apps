@@ -113,7 +113,7 @@ struct DeviceConfig {
   int fanRelayPin = 5;    // GPIO 5
   int mistRelayPin = 23;  // GPIO 23
   int fanButtonPin = 0;   // GPIO 0 (SW_FAN ร่วมกับ Factory Reset กดค้าง 3s)
-  int mistButtonPin = 9;  // GPIO 9 (SW_MIST)
+  int mistButtonPin = 19;  // GPIO 19 (SW_MIST)
   int resetButtonPin = 0; // GPIO 0 (Long-press >= 3s for Factory Reset ONLY)
 #endif
 } config;

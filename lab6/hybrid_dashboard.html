@@ -99,7 +99,7 @@
     <header class="topbar">
       <div class="brand">
         <h1><i class="fa-solid fa-diagram-project"></i> Lab 6: Hybrid Local WebSocket + Cloud MQTT Dashboard</h1>
-        <p>ทำงานร่วมกันทั้ง Local LAN WebSocket (Port 81) และ Cloud MQTT Broker (WSS:8084) พร้อมซิงค์สถานะ Fan (GPIO 18/9) &amp; Pump (GPIO 23) สองทาง</p>
+        <p>ทำงานร่วมกันทั้ง Local LAN WebSocket (Port 81) และ Cloud MQTT Broker (WSS:8084) พร้อมซิงค์สถานะ Fan (GPIO 18/19) &amp; Pump (GPIO 23) สองทาง</p>
       </div>
       <div style="display:flex;gap:0.45rem;align-items:center;flex-wrap:wrap;">
         <span id="wsBadge" class="pill offline"><i class="fa-solid fa-bolt"></i> WS: Offline</span>
@@ -181,7 +181,7 @@
 
         <div class="ctrl-card">
           <div class="ctrl-info">
-            <strong><i class="fa-solid fa-fan" style="color:#38bdf8;"></i> พัดลม (FAN — GPIO 18 / GPIO 9)</strong>
+            <strong><i class="fa-solid fa-fan" style="color:#38bdf8;"></i> พัดลม (FAN — GPIO 18 / GPIO 19)</strong>
             <small>ปุ่มบนบอร์ด: SW0 (GPIO 0) → ซิงค์ทั้ง WS และ MQTT ทันที</small>
           </div>
           <button type="button" id="btnFan" class="btn btn-off" style="min-width:110px;" onclick="toggleDevice('fan')">FAN: OFF</button>

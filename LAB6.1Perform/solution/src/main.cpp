@@ -52,7 +52,7 @@ struct SystemConfig {
   bool   enFan      = true;  int fanPin = 18;  bool fanActiveLow  = false;
   bool   enPump     = true;  int pumpPin = 23; bool pumpActiveLow = false;
   bool   enSw0      = true;  int sw0Pin = 0;   // SW_FAN (Short=Fan, Hold 3s=AP Config)
-  bool   enSw1      = true;  int sw1Pin = 9;   // SW_MIST (Toggle Pump/Mist)
+  bool   enSw1      = true;  int sw1Pin = 19;   // SW_MIST (Toggle Pump/Mist)
   bool   enOled     = true;  int sdaPin = 21;  int sclPin = 22;
 } config;
 
@@ -140,7 +140,7 @@ void loadConfig() {
       config.enPump = a["pump"]["enabled"] | true;   config.pumpPin = a["pump"]["pin"] | 23;
       config.pumpActiveLow = String(a["pump"]["active"] | "HIGH") == "LOW";
       config.enSw0 = a["sw0"]["enabled"] | true;     config.sw0Pin = a["sw0"]["pin"] | 0;
-      config.enSw1 = a["sw1"]["enabled"] | true;     config.sw1Pin = a["sw1"]["pin"] | 9;
+      config.enSw1 = a["sw1"]["enabled"] | true;     config.sw1Pin = a["sw1"]["pin"] | 19;
       config.enOled = a["oled"]["enabled"] | true;   config.sdaPin = a["oled"]["sda"] | 21; config.sclPin = a["oled"]["scl"] | 22;
     }
   }

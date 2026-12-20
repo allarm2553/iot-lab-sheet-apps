@@ -148,14 +148,14 @@
 <hr class="divider">
 <h2>1. ภาพรวมสถาปัตยกรรมและโครงสร้างข้อมูล</h2>
 <p>อุปกรณ์ IoT Node เชื่อมต่อเข้ากับ <strong>Cloud MQTT Broker</strong> (<code>broker.emqx.io</code>) ผ่านพอร์ต 1883 ในขณะที่แดชบอร์ดเบราว์เซอร์หรือแอปพลิเคชันเชื่อมต่อผ่าน WebSockets Secure (WSS) พอร์ต 8084</p>
-<div class="code-box"><div class="code-head"><span>mermaid</span><button type="button" class="btn-copy" onclick="copyText('cb_d0xb8j')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_d0xb8j">flowchart LR
+<div class="code-box"><div class="code-head"><span>mermaid</span><button type="button" class="btn-copy" onclick="copyText('cb_s66zuk')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_s66zuk">flowchart LR
     ESP[ESP32 / ESP8266 IoT Node] &lt;--&gt;|MQTT TCP :1883| Broker((Cloud MQTT Broker\nbroker.emqx.io))
     Broker &lt;--&gt;|MQTT over WSS :8084| Dashboard[Web Dashboard / Windows .exe / Android .apk]</pre></div>
 <h3>การจัดสรรหัวข้อการสื่อสาร (MQTT Topics)</h3>
 <ul>
 <li><strong>บอร์ดรายงานสถานะ (Publish):</strong> หัวข้อ <code>esp-node/state</code> ทุก 3 วินาที หรือเมื่อสถานะเปลี่ยนแปลง</li>
 </ul>
-<div class="code-box"><div class="code-head"><span>json</span><button type="button" class="btn-copy" onclick="copyText('cb_uwoelm')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_uwoelm">  {
+<div class="code-box"><div class="code-head"><span>json</span><button type="button" class="btn-copy" onclick="copyText('cb_evpzb3')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_evpzb3">  {
     "temp": 28.5,
     "humidity": 65.0,
     "soil": 42.8,
@@ -182,7 +182,7 @@
 <hr class="divider">
 <h2>3. ขั้นตอนที่ 1: การเขียนโปรแกรมฝั่งบอร์ด</h2>
 <h3>3.1 ตั้งค่าไลบรารีใน <code>platformio.ini</code></h3>
-<div class="code-box"><div class="code-head"><span>ini</span><button type="button" class="btn-copy" onclick="copyText('cb_g86sa0')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_g86sa0">[platformio]
+<div class="code-box"><div class="code-head"><span>ini</span><button type="button" class="btn-copy" onclick="copyText('cb_hzfc72')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_hzfc72">[platformio]
 default_envs = ipst_wifi
 
 [env:ipst_wifi]
@@ -221,7 +221,7 @@ lib_deps =
 <li>สร้างโฟลเดอร์สำหรับแอปเดสก์ท็อป เช่น <code>LAB5_Dev/desktop-app/</code> และคัดลอกไฟล์จาก <code>solution/data/</code> ลงไป</li>
 <li>สร้างไฟล์ <code>package.json</code>:</li>
 </ol>
-<div class="code-box"><div class="code-head"><span>json</span><button type="button" class="btn-copy" onclick="copyText('cb_ufu4rj')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_ufu4rj">   {
+<div class="code-box"><div class="code-head"><span>json</span><button type="button" class="btn-copy" onclick="copyText('cb_q3wiye')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_q3wiye">   {
      "name": "iot-mqtt-dashboard",
      "version": "1.0.0",
      "main": "main.js",
@@ -233,7 +233,7 @@ lib_deps =
 <ol>
 <li>สร้างไฟล์ <code>main.js</code>:</li>
 </ol>
-<div class="code-box"><div class="code-head"><span>javascript</span><button type="button" class="btn-copy" onclick="copyText('cb_1o870m')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_1o870m">   const { app, BrowserWindow } = require('electron');
+<div class="code-box"><div class="code-head"><span>javascript</span><button type="button" class="btn-copy" onclick="copyText('cb_9ngxwd')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_9ngxwd">   const { app, BrowserWindow } = require('electron');
    const path = require('path');
 
    function createWindow() {
@@ -250,7 +250,7 @@ lib_deps =
 <ol>
 <li>รันคำสั่งแพ็กเกจ:</li>
 </ol>
-<div class="code-box"><div class="code-head"><span>bash</span><button type="button" class="btn-copy" onclick="copyText('cb_0ttaf5')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_0ttaf5">   npm install electron electron-builder --save-dev
+<div class="code-box"><div class="code-head"><span>bash</span><button type="button" class="btn-copy" onclick="copyText('cb_jttv0y')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_jttv0y">   npm install electron electron-builder --save-dev
    npx electron-builder --win</pre></div>
 <p>   ไฟล์ <code>.exe</code> จะถูกสร้างในโฟลเดอร์ <code>dist/</code></p>
 <hr class="divider">
@@ -259,14 +259,14 @@ lib_deps =
 <ol>
 <li>ติดตั้ง <code>@capacitor/cli</code> และ <code>@capacitor/android</code>:</li>
 </ol>
-<div class="code-box"><div class="code-head"><span>bash</span><button type="button" class="btn-copy" onclick="copyText('cb_hp6wwc')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_hp6wwc">   npm install @capacitor/core @capacitor/cli @capacitor/android
+<div class="code-box"><div class="code-head"><span>bash</span><button type="button" class="btn-copy" onclick="copyText('cb_wpsocd')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_wpsocd">   npm install @capacitor/core @capacitor/cli @capacitor/android
    npx cap init "MQTT Dashboard" com.iotlab.mqttdash --web-dir solution/data
    npx cap add android
    npx cap copy</pre></div>
 <ol>
 <li>เปิด Android Studio แล้วสั่ง Build APK:</li>
 </ol>
-<div class="code-box"><div class="code-head"><span>bash</span><button type="button" class="btn-copy" onclick="copyText('cb_hx15ut')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_hx15ut">   npx cap open android</pre></div>
+<div class="code-box"><div class="code-head"><span>bash</span><button type="button" class="btn-copy" onclick="copyText('cb_59un39')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_59un39">   npx cap open android</pre></div>
 <p>   ใน Android Studio เลือกเมนู <strong>Build &gt; Build Bundle(s) / APK(s) &gt; Build APK(s)</strong></p>
 
     </section>
@@ -287,7 +287,7 @@ lib_deps =
  *  - Analog VR / Soil:     GPIO 36 (ESP8266: A0)
  *  - SW0 (Toggle Fan):     GPIO 0  (INPUT_PULLUP, Active LOW)
  *  - SW1 (Toggle Pump):    GPIO 5  (INPUT_PULLUP, Active LOW)
- *  - Fan Output (LED/Fan): GPIO 18 หรือ GPIO 9 (ESP8266: GPIO 13 / D7)
+ *  - Fan Output (LED/Fan): GPIO 18 หรือ GPIO 19 (ESP8266: GPIO 13 / D7)
  *  - Pump Relay Output:    GPIO 23 (ESP8266: GPIO 16 / D0)
  *  - OLED SSD1306 (I2C):   SDA 21 / SCL 22 (0x3C)
  *
@@ -315,7 +315,7 @@ lib_deps =
   #include &lt;WiFi.h&gt;
   #define DHTPIN          33    // GPIO 33
   #define ANALOG_PIN      36    // GPIO 36 / KNOB-S
-  #define FAN_PIN         18    // เลือกใช้ GPIO 18 (LED บนบอร์ด) หรือเปลี่ยนเป็น 9 (GPIO 9)
+  #define FAN_PIN         18    // เลือกใช้ GPIO 18 (LED บนบอร์ด) หรือเปลี่ยนเป็น 19 (GPIO 19)
   #define PUMP_RELAY_PIN  23    // GPIO 23 (Relay Pump)
   #define SW0_PIN         0     // GPIO 0 (SW0 Toggle Fan)
   #define SW1_PIN         5     // GPIO 5 (SW1 Toggle Pump)
@@ -395,6 +395,7 @@ void publishDeviceState(const char* src = "EVENT") {
   doc["nodeId"]   = nodeId;
   if (!isnan(temperature)) doc["temp"] = round(temperature * 10.0) / 10.0;
   if (!isnan(humidity))    doc["humidity"] = round(humidity * 10.0) / 10.0;
+  doc["analog"] = round(analogPercent * 10.0) / 10.0;
   doc["soil"]   = round(analogPercent * 10.0) / 10.0;
   doc["fan"]    = fanState ? 1 : 0;
   doc["pump"]   = pumpState ? 1 : 0;

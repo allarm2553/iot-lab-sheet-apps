@@ -137,7 +137,7 @@
 <li><strong>Local WebSockets Server (Port 81):</strong> สื่อสารตรงกับเครื่องลูกข่าย (Clients) ในวง Wi-Fi เดียวกัน ตอบสนองทันทีแบบ 0-Latency แม้อินเทอร์เน็ตภายนอกจะล่ม</li>
 <li><strong>Cloud MQTT Client (Port 1883 / WSS:8084):</strong> เชื่อมต่อกับ Public MQTT Broker (<code>broker.emqx.io</code>) เพื่อรายงานค่าเซ็นเซอร์และรับคำสั่งจากระยะไกล</li>
 </ol>
-<div class="code-box"><div class="code-head"><span>mermaid</span><button type="button" class="btn-copy" onclick="copyText('cb_wqunku')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_wqunku">flowchart TD
+<div class="code-box"><div class="code-head"><span>mermaid</span><button type="button" class="btn-copy" onclick="copyText('cb_4583eg')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_4583eg">flowchart TD
     subgraph LAN [Local Area Network (ภายในบ้าน / โรงงาน)]
         DashboardLocal[Web Dashboard Local\nPort 80 / WS :81]
         ESP32[ESP32 Hybrid Node\nDHT11 + Relays + OLED]
@@ -157,7 +157,7 @@
 <hr class="divider">
 <h2>3. ขั้นตอนที่ 1: การเขียนโปรแกรมเฟิร์มแวร์ฝั่งบอร์ด</h2>
 <h3>การประกาศตัวแปรและการจัดการพอร์ต:</h3>
-<div class="code-box"><div class="code-head"><span>cpp</span><button type="button" class="btn-copy" onclick="copyText('cb_dks524')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_dks524">#include &lt;WiFi.h&gt;
+<div class="code-box"><div class="code-head"><span>cpp</span><button type="button" class="btn-copy" onclick="copyText('cb_g10877')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_g10877">#include &lt;WiFi.h&gt;
 #include &lt;WebServer.h&gt;
 #include &lt;WebSocketsServer.h&gt;
 #include &lt;PubSubClient.h&gt;
@@ -170,7 +170,7 @@ WebSocketsServer webSocket = WebSocketsServer(81);
 WiFiClient espClient;
 PubSubClient mqttClient(espClient);</pre></div>
 <h3>การจัดการ Non-blocking Reconnect Loop ใน <code>loop()</code>:</h3>
-<div class="code-box"><div class="code-head"><span>cpp</span><button type="button" class="btn-copy" onclick="copyText('cb_488h1t')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_488h1t">void loop() {
+<div class="code-box"><div class="code-head"><span>cpp</span><button type="button" class="btn-copy" onclick="copyText('cb_a0ckbj')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_a0ckbj">void loop() {
   server.handleClient();
   webSocket.loop();
   
@@ -197,7 +197,7 @@ PubSubClient mqttClient(espClient);</pre></div>
 <hr class="divider">
 <h2>4. ขั้นตอนที่ 2: กลไก Bidirectional State Synchronization</h2>
 <p>เมื่อมีคำสั่งเปลี่ยนสถานะรีเลย์ (ไม่ว่าจะสั่งผ่าน Local WebSocket หรือ Cloud MQTT) ฟังก์ชัน <code>broadcastHybridState()</code> จะถูกเรียกใช้งานทันที เพื่อส่งสถานะใหม่กระจายไปให้ทุกช่องทาง:</p>
-<div class="code-box"><div class="code-head"><span>cpp</span><button type="button" class="btn-copy" onclick="copyText('cb_26agtu')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_26agtu">void broadcastHybridState() {
+<div class="code-box"><div class="code-head"><span>cpp</span><button type="button" class="btn-copy" onclick="copyText('cb_6kyu01')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_6kyu01">void broadcastHybridState() {
   float t = dht.readTemperature();
   float h = dht.readHumidity();
   
@@ -255,7 +255,7 @@ PubSubClient mqttClient(espClient);</pre></div>
  *  - Analog VR / Soil:     GPIO 36 (ESP8266: A0)
  *  - SW0 (Toggle Fan):     GPIO 0  (INPUT_PULLUP, Active LOW)
  *  - SW1 (Toggle Pump):    GPIO 5  (INPUT_PULLUP, Active LOW)
- *  - Fan Output (LED/Fan): GPIO 18 หรือเลือกใช้ GPIO 9 (ESP8266: GPIO 13 / D7)
+ *  - Fan Output (LED/Fan): GPIO 18 หรือเลือกใช้ GPIO 19 (ESP8266: GPIO 13 / D7)
  *  - Pump Relay Output:    GPIO 23 (ESP8266: GPIO 16 / D0)
  *  - OLED SSD1306 (I2C):   SDA 21 / SCL 22 (0x3C)
  */
@@ -287,7 +287,7 @@ PubSubClient mqttClient(espClient);</pre></div>
   WebServer server(80);
   #define DHTPIN          33
   #define ANALOG_PIN      36
-  #define FAN_PIN         18    // เลือกใช้ GPIO 18 (LED บนบอร์ด) หรือเปลี่ยนเป็น 9 (GPIO 9)
+  #define FAN_PIN         18    // เลือกใช้ GPIO 18 (LED บนบอร์ด) หรือเปลี่ยนเป็น 19 (GPIO 19)
   #define PUMP_RELAY_PIN  23    // Relay Pump (GPIO 23)
   #define SW0_PIN         0     // SW0 Toggle Fan
   #define SW1_PIN         5     // SW1 Toggle Pump
@@ -364,6 +364,7 @@ void broadcastDeviceState(const char* src = "EVENT") {
   doc["nodeId"]   = nodeId;
   if (!isnan(temperature)) doc["temp"] = round(temperature * 10.0) / 10.0;
   if (!isnan(humidity))    doc["humidity"] = round(humidity * 10.0) / 10.0;
+  doc["analog"] = round(analogPercent * 10.0) / 10.0;
   doc["soil"]   = round(analogPercent * 10.0) / 10.0;
   doc["fan"]    = fanState ? 1 : 0;
   doc["pump"]   = pumpState ? 1 : 0;

@@ -148,7 +148,7 @@
 <hr class="divider">
 <h2>1. ภาพรวมของสถาปัตยกรรมและโปรโตคอล MQTT</h2>
 <p>ในการทดลองนี้ อุปกรณ์ฮาร์ดแวร์จะส่งค่าเซ็นเซอร์ (อุณหภูมิ, ความชื้น, แอนะล็อกเปอร์เซ็นต์, จำนวนครั้งกดสวิตช์) ขึ้นไปยังอินเทอร์เน็ตผ่าน <strong>Cloud MQTT Broker (<code>broker.emqx.io:1883</code>)</strong> ในรูปแบบของข้อความโครงสร้าง JSON และรับข้อสั่งการจากโปรแกรมทดสอบภายนอกกลับไปควบคุมรีเลย์และ LED</p>
-<div class="code-box"><div class="code-head"><span>mermaid</span><button type="button" class="btn-copy" onclick="copyText('cb_5hjo5i')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_5hjo5i">flowchart LR
+<div class="code-box"><div class="code-head"><span>mermaid</span><button type="button" class="btn-copy" onclick="copyText('cb_ykzrjv')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_ykzrjv">flowchart LR
     ESP[ESP32 / ESP8266 Node] --&gt;|Publish Telemetry\nesp-node/state (JSON)| Broker((Cloud MQTT Broker\nbroker.emqx.io:1883))
     Broker --&gt;|Subscribe State| Tester[MQTT Testing Tool\nMQTTBox / MQTT Explorer]
     Tester --&gt;|Publish Command\nesp-node/control/cmd| Broker
@@ -160,7 +160,7 @@
 <li>Interval: ทุก 5 วินาที</li>
 <li>Payload ตัวอย่าง:</li>
 </ul>
-<div class="code-box"><div class="code-head"><span>json</span><button type="button" class="btn-copy" onclick="copyText('cb_aw9rj1')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_aw9rj1">    {
+<div class="code-box"><div class="code-head"><span>json</span><button type="button" class="btn-copy" onclick="copyText('cb_iszjx9')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_iszjx9">    {
       "temp": 28.5,
       "hum": 65.0,
       "fan": 1,
@@ -174,14 +174,14 @@
 <li>Topic: <code>esp-node/control/cmd</code> (หรือ <code>kku/iot/lab5/control</code>)</li>
 <li>Payload ตัวอย่าง:</li>
 </ul>
-<div class="code-box"><div class="code-head"><span>json</span><button type="button" class="btn-copy" onclick="copyText('cb_158ahp')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_158ahp">    {"action": "toggle_fan", "value": true}</pre></div>
+<div class="code-box"><div class="code-head"><span>json</span><button type="button" class="btn-copy" onclick="copyText('cb_jz07sf')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_jz07sf">    {"action": "toggle_fan", "value": true}</pre></div>
 <hr class="divider">
 <h2>2. การเชื่อมต่อวงจรฮาร์ดแวร์</h2>
 <div class="tbl-wrap"><table><thead><tr><th>อุปกรณ์</th><th>ขาพิน ESP32 (IPST-WiFi)</th><th>ขาพิน ESP8266 (NodeMCU)</th><th>รายละเอียด</th></tr></thead><tbody><tr><td><strong>DHT11 Sensor</strong></td><td>GPIO 33</td><td>GPIO 2 (D4)</td><td>เซ็นเซอร์วัดอุณหภูมิและความชื้น</td></tr><tr><td><strong>Analog VR (Knob)</strong></td><td>GPIO 36 (Sensor VP)</td><td>ADC0 (A0)</td><td>ตัวต้านทานปรับค่าได้จำลองเซ็นเซอร์ดิน</td></tr><tr><td><strong>Relay 1 (พัดลม)</strong></td><td>GPIO 18</td><td>GPIO 14 (D5)</td><td>รีเลย์ควบคุมโหลด 1</td></tr><tr><td><strong>Relay 2 (พ่นหมอก)</strong></td><td>GPIO 19</td><td>GPIO 12 (D6)</td><td>รีเลย์ควบคุมโหลด 2</td></tr><tr><td><strong>OLED Display (I2C)</strong></td><td>SDA: GPIO 21 / SCL: GPIO 22</td><td>SDA: GPIO 4 / SCL: GPIO 5</td><td>จอแสดงผล I2C Address 0x3C</td></tr></tbody></table></div>
 <hr class="divider">
 <h2>3. ขั้นตอนที่ 1: การเขียนโปรแกรมฝั่งบอร์ด</h2>
 <h3>การคอนฟิกการเชื่อมต่อในโค้ด:</h3>
-<div class="code-box"><div class="code-head"><span>cpp</span><button type="button" class="btn-copy" onclick="copyText('cb_b26qxc')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_b26qxc">#include &lt;WiFi.h&gt;
+<div class="code-box"><div class="code-head"><span>cpp</span><button type="button" class="btn-copy" onclick="copyText('cb_oii2lf')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_oii2lf">#include &lt;WiFi.h&gt;
 #include &lt;PubSubClient.h&gt;
 #include &lt;ArduinoJson.h&gt;
 #include &lt;DHT.h&gt;
@@ -194,7 +194,7 @@ const char* subTopic = "esp-node/control/cmd";
 WiFiClient espClient;
 PubSubClient mqttClient(espClient);</pre></div>
 <h3>การทำงานของฟังก์ชัน Reconnect ป้องกัน Client ID ชนกัน:</h3>
-<div class="code-box"><div class="code-head"><span>cpp</span><button type="button" class="btn-copy" onclick="copyText('cb_gk7njf')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_gk7njf">void reconnectMqtt() {
+<div class="code-box"><div class="code-head"><span>cpp</span><button type="button" class="btn-copy" onclick="copyText('cb_4bda3s')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_4bda3s">void reconnectMqtt() {
   while (!mqttClient.connected()) {
     // ใช้ MAC Address เป็น Client ID เพื่อป้องกันการหลุดจากการใช้ ID ซ้ำ
     String clientId = "ESP32-" + String((uint32_t)ESP.getEfuseMac(), HEX);
@@ -234,12 +234,12 @@ PubSubClient mqttClient(espClient);</pre></div>
 <li>ในกล่อง <strong>Publish to topic</strong> กรอก Topic <code>esp-node/control/cmd</code></li>
 <li>ใส่ Payload ข้อความ JSON:</li>
 </ol>
-<div class="code-box"><div class="code-head"><span>json</span><button type="button" class="btn-copy" onclick="copyText('cb_zx9iug')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_zx9iug">   {"action": "toggle_fan", "value": true}</pre></div>
+<div class="code-box"><div class="code-head"><span>json</span><button type="button" class="btn-copy" onclick="copyText('cb_ra6g5t')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_ra6g5t">   {"action": "toggle_fan", "value": true}</pre></div>
 <ol>
 <li>กดปุ่ม <strong>Publish</strong> สังเกตรีเลย์พัดลมและหลอดไฟบนบอร์ดจริงทำงานทันที</li>
 <li>ทดสอบส่งคำสั่งปิด:</li>
 </ol>
-<div class="code-box"><div class="code-head"><span>json</span><button type="button" class="btn-copy" onclick="copyText('cb_etenpy')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_etenpy">   {"action": "toggle_fan", "value": false}</pre></div>
+<div class="code-box"><div class="code-head"><span>json</span><button type="button" class="btn-copy" onclick="copyText('cb_gs7a71')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_gs7a71">   {"action": "toggle_fan", "value": false}</pre></div>
 <ol>
 <li>แคปเจอร์ภาพหน้าจอผลการทดสอบทั้งสองส่วนเพื่อแนบในรายงานการทดลอง</li>
 </ol>
@@ -278,7 +278,7 @@ PubSubClient mqttClient(espClient);</pre></div>
  *  - Analog VR / Soil:     GPIO 36 (ESP8266: A0)
  *  - SW0 (Toggle Fan):     GPIO 0  (INPUT_PULLUP, Active LOW)
  *  - SW1 (Toggle Pump):    GPIO 5  (INPUT_PULLUP, Active LOW)
- *  - Fan Output (LED/Fan): GPIO 18 หรือ GPIO 9 (ESP8266: GPIO 13 / D7)
+ *  - Fan Output (LED/Fan): GPIO 18 หรือ GPIO 19 (ESP8266: GPIO 13 / D7)
  *  - Pump Relay Output:    GPIO 23 (ESP8266: GPIO 16 / D0)
  *  - OLED SSD1306 (I2C):   SDA 21 / SCL 22 (0x3C)
  *
@@ -306,7 +306,7 @@ PubSubClient mqttClient(espClient);</pre></div>
   #include &lt;WiFi.h&gt;
   #define DHTPIN          33    // GPIO 33
   #define ANALOG_PIN      36    // GPIO 36 / KNOB-S
-  #define FAN_PIN         18    // เลือกใช้ GPIO 18 (LED บนบอร์ด) หรือเปลี่ยนเป็น 9 (GPIO 9)
+  #define FAN_PIN         18    // เลือกใช้ GPIO 18 (LED บนบอร์ด) หรือเปลี่ยนเป็น 19 (GPIO 19)
   #define PUMP_RELAY_PIN  23    // GPIO 23 (Relay Pump)
   #define SW0_PIN         0     // GPIO 0 (SW0 Toggle Fan)
   #define SW1_PIN         5     // GPIO 5 (SW1 Toggle Pump)
@@ -386,6 +386,7 @@ void publishDeviceState(const char* src = "EVENT") {
   doc["nodeId"]   = nodeId;
   if (!isnan(temperature)) doc["temp"] = round(temperature * 10.0) / 10.0;
   if (!isnan(humidity))    doc["humidity"] = round(humidity * 10.0) / 10.0;
+  doc["analog"] = round(analogPercent * 10.0) / 10.0;
   doc["soil"]   = round(analogPercent * 10.0) / 10.0;
   doc["fan"]    = fanState ? 1 : 0;
   doc["pump"]   = pumpState ? 1 : 0;

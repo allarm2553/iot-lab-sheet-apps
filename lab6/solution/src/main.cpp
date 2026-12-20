@@ -5,7 +5,7 @@
  *  - Analog VR / Soil:     GPIO 36 (ESP8266: A0)
  *  - SW0 (Toggle Fan):     GPIO 0  (INPUT_PULLUP, Active LOW)
  *  - SW1 (Toggle Pump):    GPIO 5  (INPUT_PULLUP, Active LOW)
- *  - Fan Output (LED/Fan): GPIO 18 หรือเลือกใช้ GPIO 9 (ESP8266: GPIO 13 / D7)
+ *  - Fan Output (LED/Fan): GPIO 18 หรือเลือกใช้ GPIO 19 (ESP8266: GPIO 13 / D7)
  *  - Pump Relay Output:    GPIO 23 (ESP8266: GPIO 16 / D0)
  *  - OLED SSD1306 (I2C):   SDA 21 / SCL 22 (0x3C)
  */
@@ -37,7 +37,7 @@
   WebServer server(80);
   #define DHTPIN          33
   #define ANALOG_PIN      36
-  #define FAN_PIN         18    // เลือกใช้ GPIO 18 (LED บนบอร์ด) หรือเปลี่ยนเป็น 9 (GPIO 9)
+  #define FAN_PIN         18    // เลือกใช้ GPIO 18 (LED บนบอร์ด) หรือเปลี่ยนเป็น 19 (GPIO 19)
   #define PUMP_RELAY_PIN  23    // Relay Pump (GPIO 23)
   #define SW0_PIN         0     // SW0 Toggle Fan
   #define SW1_PIN         5     // SW1 Toggle Pump

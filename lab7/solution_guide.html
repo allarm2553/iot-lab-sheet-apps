@@ -131,7 +131,7 @@
 </ol>
 <hr class="divider">
 <h2>🏗️ โครงสร้าง Flow ใน Node-RED</h2>
-<div class="code-box"><div class="code-head"><span>code</span><button type="button" class="btn-copy" onclick="copyText('cb_az6zd4')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_az6zd4">[mqtt in] ──► [json node] ──┬──► [change node] ──► [ui_gauge (Temp)]
+<div class="code-box"><div class="code-head"><span>code</span><button type="button" class="btn-copy" onclick="copyText('cb_7zrj9w')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_7zrj9w">[mqtt in] ──► [json node] ──┬──► [change node] ──► [ui_gauge (Temp)]
                             ├──► [change node] ──► [ui_chart (Humidity)]
                             └──► [function node] ──► [ui_toast / alert]
                                  (Check Humidity &lt; 20%)
@@ -141,7 +141,7 @@
 <hr class="divider">
 <h2>✍️ เฉลยคำตอบในใบงาน (Worksheet Answers)</h2>
 <h3>1. โค้ด JavaScript ในโหนด Function (ตรวจสอบความชื้น &lt; 20%)</h3>
-<div class="code-box"><div class="code-head"><span>javascript</span><button type="button" class="btn-copy" onclick="copyText('cb_fkpl08')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_fkpl08">const humidity = parseFloat(msg.payload.humidity);
+<div class="code-box"><div class="code-head"><span>javascript</span><button type="button" class="btn-copy" onclick="copyText('cb_wuork5')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_wuork5">const humidity = parseFloat(msg.payload.humidity);
 if (humidity &lt; 20) {
     msg.payload = "Alert: Dry Climate! (Humidity: " + humidity + "%)";
     return msg;
