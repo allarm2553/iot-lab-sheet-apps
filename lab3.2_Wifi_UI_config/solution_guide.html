@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🔑 คู่มือเฉลย (ผู้สอน): คู่มือการปฏิบัติการ ใบงานที่ 3.2: การพัฒนาระบบตั้งค่า Wi-Fi ผ่านหน้าเว็บ UI พร้อมโหมด Debug บนจอ OLED และระบบ Auto-Reconnect แบบ Event-Driven</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Sarabun:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --card: rgba(30, 41, 59, 0.84);
+      --border: rgba(148, 163, 184, 0.2);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --cyan: #38bdf8;
+      --mono: 'JetBrains Mono', monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Sarabun', sans-serif;
+      background: linear-gradient(135deg, #0f172a, #020617);
+      color: var(--text);
+      line-height: 1.7;
+      padding: 2rem 1rem 3rem;
+    }
+    .container { max-width: 1020px; margin: 0 auto; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1.4rem; }
+    .badge-teacher {
+      display: inline-flex; align-items: center; gap: 0.45rem;
+      background: rgba(245, 158, 11, 0.16); color: #fbbf24;
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      padding: 0.35rem 0.9rem; border-radius: 999px; font-size: 0.82rem; font-weight: 700;
+    }
+    .btn {
+      border: none; border-radius: 9px; padding: 0.5rem 0.95rem;
+      font-family: inherit; font-size: 0.85rem; font-weight: 600;
+      cursor: pointer; color: #fff; text-decoration: none;
+      display: inline-flex; align-items: center; gap: 0.4rem;
+    }
+    .btn-print { background: linear-gradient(135deg, #6366f1, #4f46e5); }
+    .btn-back { background: rgba(51, 65, 85, 0.9); }
+    .btn-copy {
+      background: rgba(56, 189, 248, 0.18); border: 1px solid rgba(56, 189, 248, 0.45);
+      color: #7dd3fc; font-size: 0.78rem; padding: 0.3rem 0.7rem; border-radius: 7px;
+      cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 0.35rem;
+    }
+    h1 { font-family: 'Outfit', 'Sarabun', sans-serif; font-size: 1.75rem; color: #38bdf8; margin-bottom: 0.35rem; }
+    .subtitle { color: var(--muted); font-size: 0.92rem; margin-bottom: 1.4rem; }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 1.4rem 1.55rem; margin-bottom: 1.25rem;
+      backdrop-filter: blur(10px);
+    }
+    h2 {
+      font-family: 'Outfit', 'Sarabun', sans-serif; font-size: 1.18rem; color: #7dd3fc;
+      margin: 1.25rem 0 0.75rem; border-bottom: 1px solid rgba(148, 163, 184, 0.16); padding-bottom: 0.45rem;
+    }
+    .card > h2:first-child { margin-top: 0; }
+    h3 { font-size: 1.03rem; color: #bae6fd; margin: 1rem 0 0.5rem; }
+    h4 { font-size: 0.95rem; color: #a5b4fc; margin: 0.85rem 0 0.4rem; }
+    p { margin-bottom: 0.65rem; color: #e2e8f0; }
+    ul, ol { margin: 0.4rem 0 0.85rem 1.4rem; color: #e2e8f0; }
+    li { margin-bottom: 0.35rem; }
+    hr.divider { border: none; border-top: 1px solid rgba(148, 163, 184, 0.16); margin: 1.25rem 0; }
+    code {
+      font-family: var(--mono); background: rgba(15, 23, 42, 0.85); color: #34d399;
+      padding: 0.12rem 0.4rem; border-radius: 5px; font-size: 0.84rem;
+    }
+    .pin-badge {
+      font-family: var(--mono); font-size: 0.8rem; padding: 0.12rem 0.45rem;
+      border-radius: 5px; background: rgba(99, 102, 241, 0.22); color: #c7d2fe;
+      border: 1px solid rgba(129, 140, 248, 0.38);
+    }
+    .ans-pill {
+      display: inline-block; background: rgba(16, 185, 129, 0.16); color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.4); padding: 0.15rem 0.6rem;
+      border-radius: 6px; font-weight: 700; font-family: var(--mono); font-size: 0.84rem;
+    }
+    .tbl-wrap { overflow-x: auto; margin: 0.65rem 0 1rem; border-radius: 10px; border: 1px solid rgba(148, 163, 184, 0.18); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th { background: rgba(15, 23, 42, 0.92); color: #bae6fd; padding: 0.6rem 0.75rem; text-align: left; }
+    td { padding: 0.55rem 0.75rem; border-top: 1px solid rgba(148, 163, 184, 0.14); vertical-align: top; }
+    .qa-box {
+      background: rgba(15, 23, 42, 0.72); border-left: 4px solid #38bdf8;
+      border-radius: 10px; padding: 0.85rem 1rem; margin: 0.65rem 0; color: #cbd5e1;
+    }
+    .code-box { background: #020617; border: 1px solid rgba(148, 163, 184, 0.22); border-radius: 10px; overflow: hidden; margin: 0.75rem 0 1rem; }
+    .code-head { background: rgba(30, 41, 59, 0.9); padding: 0.45rem 0.85rem; display: flex; justify-content: space-between; align-items: center; font-family: var(--mono); font-size: 0.78rem; color: #94a3b8; }
+    .code-card-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.75rem; border-bottom: 1px solid rgba(148, 163, 184, 0.16); padding-bottom: 0.55rem; }
+    pre {
+      background: #020617; padding: 0.95rem; overflow-x: auto;
+      font-family: var(--mono); font-size: 0.8rem; line-height: 1.55; color: #e2e8f0;
+    }
+    @media print {
+      body { background: #fff !important; color: #000 !important; padding: 0 !important; }
+      .topbar .btn, .btn-copy { display: none !important; }
+      .card { background: #fff !important; border: 1px solid #cbd5e1 !important; color: #000 !important; }
+      h1, h2, h3, h4, p, li, td { color: #0f172a !important; }
+      .qa-box, pre, code { background: #f8fafc !important; color: #0f172a !important; border-color: #cbd5e1 !important; }
+      th { background: #e2e8f0 !important; color: #0f172a !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <span class="badge-teacher"><i class="fa-solid fa-key"></i> คู่มือเฉลยเฉพาะครูผู้สอน (Teacher Solution Guide — lab3.2_Wifi_UI_config)</span>
+      <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+        <a href="index.html" class="btn btn-back"><i class="fa-solid fa-arrow-left"></i> กลับหน้าใบงาน</a>
+        <button type="button" class="btn btn-print" onclick="window.print()"><i class="fa-solid fa-print"></i> พิมพ์ / บันทึก PDF</button>
+      </div>
+    </div>
+
+    <h1>คู่มือการปฏิบัติการ ใบงานที่ 3.2: การพัฒนาระบบตั้งค่า Wi-Fi ผ่านหน้าเว็บ UI พร้อมโหมด Debug บนจอ OLED และระบบ Auto-Reconnect แบบ Event-Driven</h1>
+    <p class="subtitle">เอกสารเฉลยใบงาน แนวคำตอบแบบทดสอบ คำถามวิเคราะห์ และซอร์สโค้ดอ้างอิงสำหรับครูผู้สอน</p>
+
+    
+    <section class="card">
+      <h2><i class="fa-solid fa-check-double"></i> ตารางเฉลยแบบทดสอบอัตโนมัติ (อ้างอิงจาก Code.gs)</h2>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th style="width:90px;">ข้อที่</th><th style="width:120px;">รหัสคำตอบ</th><th>คำอธิบาย / หมายเหตุ</th></tr></thead>
+          <tbody>
+            <tr><td><strong>ข้อ 1</strong></td><td><span class="ans-pill">1b</span></td><td>WIFI_AP_STA / SoftAP configuration</td></tr>
+<tr><td><strong>ข้อ 2</strong></td><td><span class="ans-pill">2d</span></td><td>DNS Server port 53 for captive portal redirection</td></tr>
+<tr><td><strong>ข้อ 3</strong></td><td><span class="ans-pill">3a</span></td><td>/config.json persistent storage in LittleFS</td></tr>
+<tr><td><strong>ข้อ 4</strong></td><td><span class="ans-pill">4c</span></td><td>Non-blocking millis() long-press detection</td></tr>
+<tr><td><strong>ข้อ 5</strong></td><td><span class="ans-pill">5a</span></td><td>LittleFS.remove() and factory reset workflow</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <hr class="divider">
+<h2>🎯 1. บทนำและวัตถุประสงค์การเรียนรู้ (Objectives)</h2>
+<p>ใบงานนี้เป็นการบูรณาการระดับ <strong>Capstone IoT System</strong> ระหว่าง <strong>ระบบจัดเก็บข้อมูล Flash (LittleFS)</strong>, <strong>ระบบสื่อสารไร้สาย (Wi-Fi AP/STA)</strong>, <strong>จอแสดงผล OLED SSD1306 (I2C)</strong>, และ <strong>Event-Driven Callback Architecture</strong> เพื่อสร้างอุปกรณ์ IoT เกรดอุตสาหกรรมที่สามารถตั้งค่าผ่านหน้าเว็บ และกู้คืนสัญญาณได้อย่างชาญฉลาด</p>
+<h3>วัตถุประสงค์:</h3>
+<ol>
+<li>เข้าใจสถาปัตยกรรม <strong>Captive Portal</strong> และการสลับโหมดระหว่าง <strong>Access Point (AP)</strong> และ <strong>Station (STA)</strong></li>
+<li>สามารถจัดเก็บและอ่านการตั้งค่าเครือข่ายจาก Flash Memory ในรูปแบบ JSON (<code>/config.json</code>) ผ่าน <strong>LittleFS</strong></li>
+<li>สามารถพัฒนา Web Dashboard สำหรับสั่งสแกนหาเครือข่าย (<code>/api/scan</code>) และบันทึกรหัสผ่าน Wi-Fi (<code>/api/save</code>)</li>
+<li>สามารถประยุกต์ใช้ <strong>Event-Driven Auto-Reconnect (<code>WiFi.onEvent</code> / <code>WiFiEventHandler</code>)</strong>:</li>
+</ol>
+<ul>
+<li>เชื่อมต่อใหม่อัตโนมัติในระดับ Background Task ทันทีที่สัญญาณหลุด</li>
+<li><strong>Auto-Fallback to AP Portal:</strong> หากสัญญาณหลุดเกิน <strong>30 วินาที</strong> ระบบจะสลับกลับมาเปิด Hotspot AP Portal ใหม่อัตโนมัติ เพื่อให้ผู้ใช้ตั้งค่าเครือข่ายใหม่ได้โดยไม่ต้องกดปุ่ม Reset</li>
+</ul>
+<ol>
+<li>สามารถแสดงผล <strong>OLED Debug Display (SSD1306 128x64 I2C 0x3C)</strong>:</li>
+</ol>
+<ul>
+<li><strong>โหมด AP (ตั้งค่า):</strong> แสดงชื่อ Hotspot <code>SSID: ESP_WiFi_Config</code> และ <code>IP: 192.168.4.1</code></li>
+<li><strong>โหมด STA (ออนไลน์):</strong> แสดงชื่อ <code>SSID</code> เครือข่าย, หมายเลข <code>IP Address</code>, และค่าความแรงสัญญาณ <code>RSSI (dBm)</code></li>
+<li><strong>โหมด Reconnecting:</strong> แสดงเวลานับถอยหลังก่อน Auto-Fallback เข้าสู่โหมด AP (30 วินาที)</li>
+</ul>
+<ol>
+<li>สามารถเขียนตรรกะตรวจจับการกดปุ่มทางกายภาพ <strong>GPIO 0 ค้างไว้ 3 วินาที (Long-Press)</strong> เพื่อล้างค่า Wi-Fi (Factory Reset) และเข้าสู่โหมดตั้งค่าใหม่ทันที</li>
+</ol>
+<hr class="divider">
+<h2>🔌 2. รายการอุปกรณ์และการเชื่อมต่อวงจร (Hardware Wiring)</h2>
+<div class="tbl-wrap"><table><thead><tr><th>อุปกรณ์ / สัญญาณ</th><th>หน้าที่การทำงาน</th><th>ESP32 (IPST-WiFi)</th><th>ESP8266 (AX-WiFi)</th><th>ระดับสัญญาณทางตรรกะ</th></tr></thead><tbody><tr><td><strong>OLED SDA (Data)</strong></td><td>ขาสัญญาณข้อมูล I2C Data</td><td><span class="pin-badge">GPIO 21</span></td><td><span class="pin-badge">GPIO 4 (D2)</span></td><td>I2C Address <code>0x3C</code></td></tr><tr><td><strong>OLED SCL (Clock)</strong></td><td>ขาสัญญาณนาฬิกา I2C Clock</td><td><span class="pin-badge">GPIO 22</span></td><td><span class="pin-badge">GPIO 5 (D1)</span></td><td>I2C Clock Line</td></tr><tr><td><strong>Push Button (SW1 / FLASH)</strong></td><td>ปุ่ม Factory Reset (กดค้าง 3 วินาที)</td><td><span class="pin-badge">GPIO 0</span> (SW1)</td><td><span class="pin-badge">GPIO 0 (D3)</span> (FLASH)</td><td>Active LOW (มี Internal Pull-up)</td></tr><tr><td><strong>Status LED</strong></td><td>ไฟแสดงสถานะเชื่อมต่อ / กะพริบแจ้งเตือน</td><td><span class="pin-badge">GPIO 18</span> (Built-in)</td><td><span class="pin-badge">GPIO 2 (D4)</span> (SLED)</td><td>Active HIGH (ESP32) / Active LOW (ESP8266)</td></tr><tr><td><strong>SoftAP Default IP</strong></td><td>IP Address โหมดปล่อยสัญญาณตั้งค่า</td><td><code>192.168.4.1</code></td><td><code>192.168.4.1</code></td><td>พอร์ต HTTP: 80 / พอร์ต DNS: 53</td></tr></tbody></table></div>
+<hr class="divider">
+<h2>🖥️ 3. รูปแบบการแสดงผลบนจอ OLED (OLED Debug Displays)</h2>
+<div class="code-box"><div class="code-head"><span>text</span><button type="button" class="btn-copy" onclick="copyText('cb_bkkf48')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_bkkf48">+--------------------------------+      +--------------------------------+      +--------------------------------+
+| === [AP MODE] ===              |      | === [STA ONLINE] ===           |      | &gt;&gt; RECONNECTING &lt;&lt;             |
+| SSID: ESP_WiFi_Config          |      | SSID: Home_WiFi_2.4G           |      | Target: Home_WiFi_2.4G         |
+| IP  : 192.168.4.1              | ---&gt; | IP  : 192.168.1.145            | ---&gt; | Signal Lost...                 |
+| Portal: http://                |      | RSSI: -54 dBm                  |      | AP Fallback: 25s               |
+| 192.168.4.1 (Port 80)          |      | Signal: Excellent (++)         |      | (สลับเป็น AP เมื่อครบ 30s)     |
++--------------------------------+      +--------------------------------+      +--------------------------------+</pre></div>
+<hr class="divider">
+<h2>🔄 4. แผนผังการทำงานของระบบ (System Workflow)</h2>
+<div class="code-box"><div class="code-head"><span>mermaid</span><button type="button" class="btn-copy" onclick="copyText('cb_5w3l2x')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_5w3l2x">flowchart TD
+    Start([เริ่มการทำงาน Setup]) --&gt; InitOLED[1. เริ่มต้น I2C และจอ OLED SSD1306]
+    InitOLED --&gt; InitEvents[2. ลงทะเบียน Event Handler ดักจับ Wi-Fi Disconnect/GotIP]
+    InitEvents --&gt; MountFS[3. เมานต์ระบบไฟล์ LittleFS]
+    MountFS --&gt; CheckConfig{มีไฟล์ /config.json หรือไม่?}
+    
+    CheckConfig -- มีไฟล์ config.json --&gt; TrySTA[4. เชื่อมต่อโหมด STA ด้วย SSID/Pass เดิม]
+    TrySTA --&gt; ConnectSuccess{เชื่อมต่อสำเร็จใน 12.5s?}
+    
+    ConnectSuccess -- สำเร็จ --&gt; STAOnline[5. เข้าสู่ STA Online Mode&lt;br/&gt;OLED แสดง SSID, IP, RSSI&lt;br/&gt;LED กะพริบ 3 ครั้ง]
+    ConnectSuccess -- ล้มเหลว/Timeout --&gt; StartAP[6. เข้าสู่โหมด AP Config Portal&lt;br/&gt;SSID: ESP_WiFi_Config&lt;br/&gt;OLED แสดง SSID และ IP 192.168.4.1]
+    CheckConfig -- ไม่มีไฟล์ --&gt; StartAP
+    
+    StartAP --&gt; WebPortal[7. รัน DNS Port 53 + Web Server Port 80&lt;br/&gt;ให้บริการหน้า Web Setup Dashboard]
+    WebPortal --&gt; UserSubmit[8. ผู้ใช้เลือก SSID และกรอกรหัสผ่าน]
+    UserSubmit --&gt; SaveJSON[9. บันทึกค่าลง /config.json ผ่าน LittleFS]
+    SaveJSON --&gt; RestartDevice[10. รีสตาร์ตระบบ (ESP.restart)]
+    RestartDevice --&gt; Start
+    
+    STAOnline --&gt; DisconnectCheck{สัญญาณ Wi-Fi หลุด?}
+    DisconnectCheck -- เกิด Event Disconnect --&gt; ReconnectBackground[11. Event Callback สั่ง WiFi.reconnect ใน Background&lt;br/&gt;OLED แสดงนับถอยหลัง 30s]
+    ReconnectBackground --&gt; ReconnectTimeout{หลุดเกิน 30 วินาที?}
+    ReconnectTimeout -- ใช่ (เราเตอร์ดับนาน) --&gt; StartAP
+    ReconnectTimeout -- เชื่อมต่อสำเร็จ --&gt; STAOnline
+    
+    STAOnline --&gt; CheckButton{กดปุ่ม GPIO 0&lt;br/&gt;ค้างเกิน 3 วินาที?}
+    CheckButton -- ใช่ (Factory Reset) --&gt; EraseConfig[12. OLED แสดง FACTORY RESET&lt;br/&gt;ลบไฟล์ /config.json และกะพริบ LED 5 ครั้ง]
+    EraseConfig --&gt; RestartDevice
+    CheckButton -- ไม่ใช่ --&gt; STAOnline</pre></div>
+<hr class="divider">
+<h2>✍️ 5. เฉลยช่องว่างโค้ดโปรแกรม (Code Blanks)</h2>
+<ol>
+<li><strong>ช่องที่ 1:</strong> <code>LittleFS.open("/config.json", "r")</code> &rarr; เปิดอ่านไฟล์การตั้งค่าจาก Flash Memory</li>
+<li><strong>ช่องที่ 2:</strong> <code>WiFi.softAP(apSSID)</code> &rarr; สั่งให้ชิปปล่อยสัญญาณ Hotspot Wi-Fi ในโหมด Access Point</li>
+<li><strong>ช่องที่ 3:</strong> <code>dnsServer.start(DNS_PORT, "*", apIP)</code> &rarr; เริ่มต้นบริการ DNS Server เพื่อดักจับทุก Domain Name ส่งต่อไปยังหน้า Portal (<code>192.168.4.1</code>)</li>
+<li><strong>ช่องที่ 4:</strong> <code>serializeJson(doc, file)</code> &rarr; แปลงข้อมูล JSON เป็นข้อความและบันทึกลงในไฟล์ LittleFS</li>
+<li><strong>ช่องที่ 5:</strong> <code>LittleFS.remove("/config.json")</code> &rarr; ลบไฟล์บันทึกรหัสผ่าน Wi-Fi เพื่อทำ Factory Reset</li>
+</ol>
+<hr class="divider">
+<h2>🧠 6. เฉลยแบบทดสอบและคำถามท้ายการทดลอง</h2>
+<h3>แบบทดสอบปรนัย (Quiz):</h3>
+<ul>
+<li><strong>ข้อที่ 1 (ตอบ ข - 1b):</strong> โหมด <code>WIFI_AP_STA</code> ช่วยให้ ESP สามารถเปิด Access Point ให้ผู้ใช้เชื่อมต่อ ในขณะที่ยังสามารถสั่งสแกนหา Wi-Fi รอบตัวได้พร้อมกัน</li>
+<li><strong>ข้อที่ 2 (ตอบ ง - 2d):</strong> พอร์ต DNS หมายเลข 53 ใช้สำหรับดักจับคำขอ Domain Name จากสมาร์ตโฟน แล้ว Redirect ไปยัง IP <code>192.168.4.1</code> เพื่อให้หน้าเว็บตั้งค่าเด้งขึ้นมาอัตโนมัติ (Captive Portal)</li>
+<li><strong>ข้อที่ 3 (ตอบ ก - 3a):</strong> ข้อดีของการเก็บข้อมูลในไฟล์ <code>/config.json</code> คือ ข้อมูลไม่สูญหายเมื่อปิดเครื่อง (Non-volatile) และสามารถแก้ไขหรือขยายโครงสร้าง JSON ได้ง่าย</li>
+<li><strong>ข้อที่ 4 (ตอบ ค - 4c):</strong> การใช้ฟังก์ชัน <code>millis()</code> จับเวลาช่วยให้ระบบตรวจสอบการกดค้างได้แบบ Non-blocking โดยไม่ทำให้วงจรหลักและ Web Server หยุดชะงัก</li>
+<li><strong>ข้อที่ 5 (ตอบ ก - 5a):</strong> เมื่อกดปุ่มค้างครบ 3 วินาที โปรแกรมจะสั่งลบไฟล์ <code>/config.json</code> กะพริบ LED แจ้งเตือน และรีสตาร์ตเพื่อเข้าสู่โหมดตั้งค่าใหม่</li>
+</ul>
+<h3>คำถามวิเคราะห์เชิงลึก:</h3>
+<ol>
+<li><strong>ระบบ Captive Portal ดักจับคำขอของผู้ใช้ได้อย่างไร?</strong></li>
+</ol>
+<div class="qa-box">เมื่อสมาร์ตโฟนเชื่อมต่อ Hotspot <code>ESP_WiFi_Config</code> ระบบปฏิบัติการจะพยายามส่งคำขอ DNS ไปยังพอร์ต 53 เพื่อทดสอบอินเทอร์เน็ต (เช่น generate_204) DNS Server บน ESP จะตอบกลับว่าทุก URL ชี้มาที่ <code>192.168.4.1</code> ทำให้หน้าต่าง Web Wi-Fi Setup Dashboard เปิดขึ้นมาบนหน้าจอมือถือโดยอัตโนมัติ</div>
+<ol>
+<li><strong>เหตุใดจึงควรใช้ LittleFS จัดเก็บค่า Config แทนการใช้ EEPROM แบบเดิม?</strong></li>
+</ol>
+<div class="qa-box">LittleFS มีระบบ Wear Leveling ช่วยกระจายการเขียน ไม่ทำลาย Flash Memory ส่วนเดิมซ้ำๆ ทนทานต่อกรณีไฟดับกะทันหัน และจัดการข้อมูลในรูปแบบไฟล์ JSON ที่มีความยืดหยุ่นสูงกว่าการจำกัด Address Byte แบบ EEPROM ดั้งเดิม</div>
+<ol>
+<li><strong>การออกแบบระบบ Event-Driven Auto-Reconnect ร่วมกับ 30-Second Auto-Fallback ดีกว่าอย่างไร?</strong></li>
+</ol>
+<div class="qa-box">Event-Driven ทำงานแบบ Asynchronous ในระดับ Background Task ไม่บล็อกการทำงานของ Main Loop และการมีระบบ Timeout 30 วินาทีช่วยให้เมื่อ Router เดิมปิดตัวหรือเปลี่ยนรหัสผ่าน บอร์ดจะเปิดหน้าเว็บตั้งค่า Hotspot ให้ผู้ใช้ใหม่ได้โดยอัตโนมัติทันที</div>
+
+    </section>
+
+    
+    <section class="card">
+      <div class="code-card-top">
+        <h2 style="margin:0;border:none;padding:0;"><i class="fa-solid fa-file-code"></i> ซอร์สโค้ดเฉลยฉบับสมบูรณ์ (solution/lab3_2_solution.ino)</h2>
+        <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+          <a href="solution/lab3_2_solution.ino" download="lab3_2_solution.ino" class="btn-copy"><i class="fa-solid fa-download"></i> ดาวน์โหลดไฟล์</a>
+          <button type="button" class="btn-copy" onclick="copyText('fullSolCode')"><i class="fa-regular fa-copy"></i> คัดลอกโค้ดทั้งหมด</button>
+        </div>
+      </div>
+      <pre id="fullSolCode" style="max-height:520px;overflow:auto;">/**
+ * Lab 3.2: Web Wi-Fi Configurator &amp; GPIO 0 Reset Button with OLED Debug Mode
+ * Standalone Arduino IDE Sketch (.ino) with Event-Driven Auto-Reconnect &amp; 30s AP Fallback
+ */
+
+#include &lt;Arduino.h&gt;
+#include &lt;Wire.h&gt;
+#include &lt;Adafruit_GFX.h&gt;
+#include &lt;Adafruit_SSD1306.h&gt;
+#include &lt;LittleFS.h&gt;
+#include &lt;ArduinoJson.h&gt;
+#include &lt;DNSServer.h&gt;
+
+#define SCREEN_WIDTH 128
+#define SCREEN_HEIGHT 64
+#define OLED_RESET    -1
+#define OLED_ADDR     0x3C
+
+Adafruit_SSD1306 display(SCREEN_WIDTH, SCREEN_HEIGHT, &amp;Wire, OLED_RESET);
+bool hasOLED = false;
+
+#if defined(ESP8266)
+  #include &lt;ESP8266WiFi.h&gt;
+  #include &lt;ESP8266WebServer.h&gt;
+  ESP8266WebServer server(80);
+  #define BUTTON_PIN 0
+  #define LED_PIN    2
+  #define LED_ON     LOW
+  #define LED_OFF    HIGH
+  #define SDA_PIN    4
+  #define SCL_PIN    5
+  WiFiEventHandler gotIpEventHandler, disconnectedEventHandler;
+#elif defined(ESP32)
+  #include &lt;WiFi.h&gt;
+  #include &lt;WebServer.h&gt;
+  WebServer server(80);
+  #define BUTTON_PIN 0
+  #define LED_PIN    18
+  #define LED_ON     HIGH
+  #define LED_OFF    LOW
+  #define SDA_PIN    21
+  #define SCL_PIN    22
+#endif
+
+const char* apSSID = "ESP_WiFi_Config";
+const byte DNS_PORT = 53;
+IPAddress apIP(192, 168, 4, 1);
+DNSServer dnsServer;
+
+bool isAPMode = false;
+String wifiSSID = "";
+String wifiPass = "";
+unsigned long disconnectStartTime = 0;
+const unsigned long AP_FALLBACK_TIMEOUT_MS = 30000;
+
+void startConfigPortal();
+
+void initOLED() {
+  Wire.begin(SDA_PIN, SCL_PIN);
+  if (display.begin(SSD1306_SWITCHCAPVCC, OLED_ADDR)) {
+    hasOLED = true;
+    display.clearDisplay();
+    display.setTextColor(SSD1306_WHITE);
+    display.setTextSize(1);
+    display.setCursor(0, 0);
+    display.println(F("IoT Lab 3.2: WiFi UI"));
+    display.println(F("Initializing..."));
+    display.display();
+    delay(500);
+  }
+}
+
+void showOledAPMode() {
+  if (!hasOLED) return;
+  display.clearDisplay();
+  display.setTextColor(SSD1306_WHITE);
+  display.setTextSize(1);
+  display.setCursor(0, 0);
+  display.println(F("=== [AP MODE] ==="));
+  display.drawLine(0, 10, 127, 10, SSD1306_WHITE);
+  display.setCursor(0, 15);
+  display.print(F("SSID: "));
+  display.println(apSSID);
+  display.setCursor(0, 28);
+  display.print(F("IP  : "));
+  display.println(apIP.toString());
+  display.setCursor(0, 42);
+  display.println(F("Portal: http://"));
+  display.setCursor(0, 53);
+  display.println(F("192.168.4.1 (Port 80)"));
+  display.display();
+}
+
+void showOledSTAMode(String ssid, String ip, int rssi) {
+  if (!hasOLED) return;
+  display.clearDisplay();
+  display.setTextColor(SSD1306_WHITE);
+  display.setTextSize(1);
+  display.setCursor(0, 0);
+  display.println(F("=== [STA ONLINE] ==="));
+  display.drawLine(0, 10, 127, 10, SSD1306_WHITE);
+  display.setCursor(0, 15);
+  display.print(F("SSID: "));
+  if (ssid.length() &gt; 14) display.println(ssid.substring(0, 13) + ".");
+  else display.println(ssid);
+  display.setCursor(0, 28);
+  display.print(F("IP  : "));
+  display.println(ip);
+  display.setCursor(0, 42);
+  display.print(F("RSSI: "));
+  display.print(rssi);
+  display.println(F(" dBm"));
+  display.setCursor(0, 54);
+  if (rssi &gt;= -60) display.println(F("Signal: Excellent (++)"));
+  else if (rssi &gt;= -75) display.println(F("Signal: Good (+)"));
+  else display.println(F("Signal: Fair/Weak (-)"));
+  display.display();
+}
+
+void showOledReconnecting(String ssid, int remainingSec) {
+  if (!hasOLED) return;
+  display.clearDisplay();
+  display.setTextColor(SSD1306_WHITE);
+  display.setTextSize(1);
+  display.setCursor(0, 0);
+  display.println(F("&gt;&gt; RECONNECTING &lt;&lt;"));
+  display.drawLine(0, 10, 127, 10, SSD1306_WHITE);
+  display.setCursor(0, 15);
+  display.print(F("Target: "));
+  display.println(ssid);
+  display.setCursor(0, 30);
+  display.println(F("Signal Lost..."));
+  display.setCursor(0, 45);
+  display.printf("AP Fallback: %ds\n", remainingSec);
+  display.display();
+}
+
+void showOledReset() {
+  if (!hasOLED) return;
+  display.clearDisplay();
+  display.setTextColor(SSD1306_WHITE);
+  display.setTextSize(1);
+  display.setCursor(0, 10);
+  display.println(F("&gt;&gt; FACTORY RESET &lt;&lt;"));
+  display.drawLine(0, 22, 127, 22, SSD1306_WHITE);
+  display.setCursor(0, 30);
+  display.println(F("WiFi config cleared!"));
+  display.setCursor(0, 46);
+  display.println(F("Rebooting to AP..."));
+  display.display();
+}
+
+void blinkStatusLED(int times, int delayMs = 120) {
+  for (int i = 0; i &lt; times; i++) {
+    digitalWrite(LED_PIN, LED_ON);
+    delay(delayMs);
+    digitalWrite(LED_PIN, LED_OFF);
+    if (i &lt; times - 1) delay(delayMs);
+  }
+}
+
+#if defined(ESP32)
+void onWiFiEvent(WiFiEvent_t event, WiFiEventInfo_t info) {
+  switch (event) {
+    case ARDUINO_EVENT_WIFI_STA_GOT_IP:
+      disconnectStartTime = 0;
+      isAPMode = false;
+      blinkStatusLED(3, 150);
+      showOledSTAMode(wifiSSID, WiFi.localIP().toString(), WiFi.RSSI());
+      break;
+    case ARDUINO_EVENT_WIFI_STA_DISCONNECTED:
+      if (!isAPMode) {
+        if (disconnectStartTime == 0) disconnectStartTime = millis();
+        WiFi.reconnect();
+      }
+      break;
+    default: break;
+  }
+}
+#endif
+
+void initWiFiEvents() {
+  #if defined(ESP32)
+  WiFi.onEvent(onWiFiEvent);
+  #elif defined(ESP8266)
+  gotIpEventHandler = WiFi.onStationModeGotIP([](const WiFiEventStationModeGotIP&amp; event) {
+    disconnectStartTime = 0;
+    isAPMode = false;
+    blinkStatusLED(3, 150);
+    showOledSTAMode(wifiSSID, WiFi.localIP().toString(), WiFi.RSSI());
+  });
+  disconnectedEventHandler = WiFi.onStationModeDisconnected([](const WiFiEventStationModeDisconnected&amp; event) {
+    if (!isAPMode) {
+      if (disconnectStartTime == 0) disconnectStartTime = millis();
+      WiFi.reconnect();
+    }
+  });
+  #endif
+  WiFi.setAutoReconnect(true);
+  WiFi.persistent(true);
+}
+
+bool loadWifiConfig() {
+  if (!LittleFS.exists("/config.json")) return false;
+  File file = LittleFS.open("/config.json", "r");
+  if (!file) return false;
+  JsonDocument doc;
+  DeserializationError err = deserializeJson(doc, file);
+  file.close();
+  if (err) return false;
+  wifiSSID = doc["ssid"].as&lt;String&gt;();
+  wifiPass = doc["pass"].as&lt;String&gt;();
+  return (wifiSSID.length() &gt; 0);
+}
+
+bool saveWifiConfig(String ssid, String pass) {
+  File file = LittleFS.open("/config.json", "w");
+  if (!file) return false;
+  JsonDocument doc;
+  doc["ssid"] = ssid;
+  doc["pass"] = pass;
+  serializeJson(doc, file);
+  file.close();
+  return true;
+}
+
+void factoryResetWifi() {
+  Serial.println("\n[FACTORY RESET] GPIO 0 Long-Press detected! Clearing Wi-Fi config...");
+  showOledReset();
+  if (LittleFS.exists("/config.json")) {
+    LittleFS.remove("/config.json");
+  }
+  blinkStatusLED(5, 80);
+  delay(1000);
+  ESP.restart();
+}
+
+void handleRoot() {
+  server.send(200, "text/html", "&lt;h2&gt;Wi-Fi Setup Portal&lt;/h2&gt;&lt;p&gt;Saved! Rebooting...&lt;/p&gt;");
+}
+
+void handleScan() {
+  int n = WiFi.scanNetworks();
+  JsonDocument doc;
+  JsonArray arr = doc.to&lt;JsonArray&gt;();
+  for (int i = 0; i &lt; n; i++) {
+    JsonObject obj = arr.add&lt;JsonObject&gt;();
+    obj["ssid"] = WiFi.SSID(i);
+    obj["rssi"] = WiFi.RSSI(i);
+  }
+  String res;
+  serializeJson(doc, res);
+  server.sendHeader("Access-Control-Allow-Origin", "*");
+  server.send(200, "application/json", res);
+}
+
+void handleSave() {
+  String reqSSID = "";
+  String reqPass = "";
+  if (server.hasArg("plain")) {
+    JsonDocument doc;
+    deserializeJson(doc, server.arg("plain"));
+    reqSSID = doc["ssid"].as&lt;String&gt;();
+    reqPass = doc["pass"].as&lt;String&gt;();
+  } else if (server.hasArg("ssid")) {
+    reqSSID = server.arg("ssid");
+    reqPass = server.arg("pass");
+  }
+
+  if (reqSSID.length() &gt; 0) {
+    saveWifiConfig(reqSSID, reqPass);
+    server.sendHeader("Access-Control-Allow-Origin", "*");
+    server.send(200, "application/json", "{\"status\":\"success\"}");
+    delay(1000);
+    ESP.restart();
+  } else {
+    server.send(400, "application/json", "{\"status\":\"error\"}");
+  }
+}
+
+void startConfigPortal() {
+  isAPMode = true;
+  disconnectStartTime = 0;
+  WiFi.mode(WIFI_AP_STA);
+  WiFi.softAPConfig(apIP, apIP, IPAddress(255, 255, 255, 0));
+  WiFi.softAP(apSSID);
+  
+  showOledAPMode();
+  dnsServer.start(DNS_PORT, "*", apIP);
+
+  server.on("/", HTTP_GET, handleRoot);
+  server.on("/api/scan", HTTP_GET, handleScan);
+  server.on("/api/save", HTTP_POST, handleSave);
+  server.onNotFound([]() {
+    server.sendHeader("Location", "http://192.168.4.1/", true);
+    server.send(302, "text/plain", "");
+  });
+
+  server.begin();
+}
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(BUTTON_PIN, INPUT_PULLUP);
+  pinMode(LED_PIN, OUTPUT);
+  digitalWrite(LED_PIN, LED_OFF);
+
+  initOLED();
+  initWiFiEvents();
+
+  #if defined(ESP8266)
+  LittleFS.begin();
+  #elif defined(ESP32)
+  LittleFS.begin(true);
+  #endif
+
+  if (loadWifiConfig()) {
+    WiFi.mode(WIFI_STA);
+    WiFi.begin(wifiSSID.c_str(), wifiPass.c_str());
+    int retries = 0;
+    while (WiFi.status() != WL_CONNECTED &amp;&amp; retries &lt; 25) {
+      delay(500);
+      retries++;
+    }
+    if (WiFi.status() == WL_CONNECTED) {
+      return;
+    }
+  }
+
+  startConfigPortal();
+}
+
+void loop() {
+  static unsigned long pressStartTime = 0;
+  static bool isPressed = false;
+
+  int btnState = digitalRead(BUTTON_PIN);
+  if (btnState == LOW) {
+    if (!isPressed) {
+      pressStartTime = millis();
+      isPressed = true;
+    } else {
+      if (millis() - pressStartTime &gt;= 3000) {
+        factoryResetWifi();
+      }
+    }
+  } else {
+    isPressed = false;
+  }
+
+  if (isAPMode) {
+    dnsServer.processNextRequest();
+    server.handleClient();
+  } else {
+    if (WiFi.status() != WL_CONNECTED) {
+      if (disconnectStartTime == 0) disconnectStartTime = millis();
+      unsigned long elapsed = millis() - disconnectStartTime;
+      int remainingSec = (elapsed &lt; AP_FALLBACK_TIMEOUT_MS) ? (AP_FALLBACK_TIMEOUT_MS - elapsed) / 1000 : 0;
+      
+      static unsigned long lastOled = 0;
+      if (millis() - lastOled &gt;= 1000) {
+        lastOled = millis();
+        showOledReconnecting(wifiSSID, remainingSec);
+      }
+
+      if (elapsed &gt;= AP_FALLBACK_TIMEOUT_MS) {
+        startConfigPortal();
+      }
+    } else {
+      static unsigned long lastHeartbeat = 0;
+      if (millis() - lastHeartbeat &gt;= 5000) {
+        lastHeartbeat = millis();
+        showOledSTAMode(wifiSSID, WiFi.localIP().toString(), WiFi.RSSI());
+      }
+    }
+  }
+  delay(2);
+}
+</pre>
+    </section>
+  </div>
+
+  <script>
+    function copyText(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      navigator.clipboard.writeText(el.innerText).then(() => alert('คัดลอกโค้ดเรียบร้อยแล้ว!'));
+    }
+  </script>
+</body>
+</html>

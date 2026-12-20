@@ -1,41 +1,32 @@
-// Service Worker for Cloud MQTT PWA Dashboard
-const CACHE_NAME = 'mqtt-pwa-v1';
-const ASSETS_TO_CACHE = [
+// Lab 5 (Dev): Progressive Web App Service Worker (Offline App Shell Cache)
+const CACHE_NAME = 'iot-lab5-dev-pwa-v2';
+const ASSETS = [
   './',
   './index.html',
-  './styles.css',
   './manifest.json'
 ];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => {
-      console.log('[Service Worker] Caching Dashboard Assets');
-      return cache.addAll(ASSETS_TO_CACHE);
-    })
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS))
   );
   self.skipWaiting();
 });
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then((keys) => {
-      return Promise.all(
-        keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key))
-      );
-    })
+    caches.keys().then((keys) =>
+      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+    )
   );
   self.clients.claim();
 });
 
 self.addEventListener('fetch', (event) => {
-  // Pass through MQTT / WebSocket traffic, cache local web assets
-  if (event.request.url.includes('broker.emqx.io') || event.request.url.startsWith('ws')) {
-    return;
-  }
+  if (event.request.method !== 'GET') return;
   event.respondWith(
-    caches.match(event.request).then((cachedResponse) => {
-      return cachedResponse || fetch(event.request);
+    caches.match(event.request).then((cached) => {
+      return cached || fetch(event.request).catch(() => caches.match('./index.html'));
     })
   );
 });

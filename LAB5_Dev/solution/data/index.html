@@ -1,560 +1,321 @@
 <!DOCTYPE html>
 <html lang="th">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Cloud MQTT Real-Time Control Panel</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&family=Inter:wght@300;400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="styles.css">
-    <!-- PWA Manifest & Theme -->
-    <link rel="manifest" href="manifest.json">
-    <meta name="theme-color" content="#0f172a">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <!-- MQTT.js -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/mqtt/5.3.4/mqtt.min.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0ea5e9">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Lab 5 (Dev): Full-Stack IoT Dashboard &amp; PWA</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Sarabun:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --card: rgba(30, 41, 59, 0.85);
+      --border: rgba(148, 163, 184, 0.2);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --cyan: #38bdf8;
+      --mono: 'JetBrains Mono', monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Sarabun', sans-serif;
+      background: radial-gradient(circle at top right, #1e293b 0%, #0b1120 65%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 1.25rem 1rem 3rem;
+    }
+    .app { max-width: 1180px; margin: 0 auto; }
+    .topbar {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem;
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      padding: 1rem 1.35rem; margin-bottom: 1rem; backdrop-filter: blur(12px);
+    }
+    .brand h1 { font-family: 'Outfit', 'Sarabun', sans-serif; font-size: 1.3rem; color: var(--cyan); }
+    .brand p { font-size: 0.82rem; color: var(--muted); }
+    .pill {
+      display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.35rem 0.85rem;
+      border-radius: 999px; font-size: 0.78rem; font-weight: 700;
+      background: rgba(245, 158, 11, 0.15); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.38);
+    }
+    .pill.online { background: rgba(16, 185, 129, 0.16); color: #34d399; border-color: rgba(16, 185, 129, 0.4); }
+    .pill.pwa { background: rgba(139, 92, 246, 0.18); color: #c4b5fd; border-color: rgba(139, 92, 246, 0.45); }
+    .pill.offline { background: rgba(244, 63, 94, 0.16); color: #fb7185; border-color: rgba(244, 63, 94, 0.4); }
+
+    .conn-bar {
+      display: grid; grid-template-columns: 2fr 1.1fr 1.1fr auto; gap: 0.65rem; align-items: end;
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 0.9rem 1.1rem; margin-bottom: 1rem;
+    }
+    .field label { display: block; font-size: 0.75rem; color: var(--muted); margin-bottom: 0.25rem; }
+    .field input {
+      width: 100%; background: rgba(15, 23, 42, 0.85); border: 1px solid var(--border);
+      border-radius: 8px; padding: 0.48rem 0.7rem; color: #f8fafc; font-family: var(--mono); font-size: 0.78rem;
+    }
+    .btn {
+      border: none; border-radius: 10px; padding: 0.52rem 0.95rem; font-family: inherit;
+      font-weight: 700; font-size: 0.84rem; cursor: pointer; color: #fff; text-decoration: none;
+      display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;
+    }
+    .btn-primary { background: linear-gradient(135deg, #0ea5e9, #2563eb); }
+    .btn-install { background: linear-gradient(135deg, #8b5cf6, #6d28d9); display: none; }
+    .btn-on { background: linear-gradient(135deg, #10b981, #059669); }
+    .btn-pump-on { background: linear-gradient(135deg, #8b5cf6, #6d28d9); }
+    .btn-off { background: linear-gradient(135deg, #475569, #334155); }
+
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 1rem; }
+    .grid-2 { display: grid; grid-template-columns: 1.15fr 1fr; gap: 1rem; margin-bottom: 1rem; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      padding: 1.15rem 1.25rem; backdrop-filter: blur(10px);
+    }
+    .card-title { font-size: 0.88rem; font-weight: 700; color: #cbd5e1; margin-bottom: 0.8rem; display: flex; justify-content: space-between; align-items: center; }
+    .metric-val { font-size: 2.1rem; font-weight: 800; line-height: 1.1; }
+    .metric-sub { font-size: 0.78rem; color: var(--muted); margin-top: 0.35rem; }
+    .progress-track { width: 100%; height: 12px; background: #0f172a; border-radius: 999px; overflow: hidden; margin-top: 0.65rem; }
+    .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #38bdf8, #a78bfa); transition: width 0.3s; }
+
+    .ctrl-card {
+      display: flex; justify-content: space-between; align-items: center; gap: 0.75rem;
+      background: rgba(15, 23, 42, 0.72); border: 1px solid var(--border);
+      border-radius: 12px; padding: 0.85rem 1rem; margin-bottom: 0.7rem;
+    }
+    .ctrl-info strong { display: block; font-size: 0.94rem; }
+    .ctrl-info small { color: var(--muted); font-size: 0.76rem; }
+    canvas#mqttChart { width: 100%; height: 190px; background: rgba(15, 23, 42, 0.78); border-radius: 12px; border: 1px solid var(--border); }
+    .log-box {
+      background: #020617; border: 1px solid rgba(56, 189, 248, 0.25); border-radius: 12px;
+      padding: 0.75rem; font-family: var(--mono); font-size: 0.75rem; color: #34d399;
+      height: 165px; overflow-y: auto; line-height: 1.55;
+    }
+    @media (max-width: 860px) { .conn-bar, .grid-3, .grid-2 { grid-template-columns: 1fr; } }
+  </style>
 </head>
 <body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <h1><i class="fa-solid fa-mobile-screen-button"></i> Full-Stack IoT Dashboard &amp; PWA (Lab 5 Dev)</h1>
+        <p>Cloud MQTT WSS + Installable Progressive Web App (Service Worker + Manifest) — Dual Switch &amp; Relay Control</p>
+      </div>
+      <div style="display:flex;gap:0.45rem;align-items:center;flex-wrap:wrap;">
+        <span id="pwaStatus" class="pill pwa"><i class="fa-solid fa-shield-check"></i> PWA Checking...</span>
+        <span id="mqttStatus" class="pill"><i class="fa-solid fa-circle-notch fa-spin"></i> Connecting MQTT...</span>
+        <button type="button" id="btnInstallPwa" class="btn btn-install" onclick="installPwa()"><i class="fa-solid fa-download"></i> ติดตั้งแอป (Install PWA)</button>
+        <a href="../index.html" class="btn btn-off" style="font-size:0.78rem;"><i class="fa-solid fa-arrow-left"></i> กลับใบงาน</a>
+      </div>
+    </header>
 
-    <div class="dashboard-container">
+    <section class="conn-bar">
+      <div class="field">
+        <label>Cloud MQTT WebSocket Secure URL (WSS)</label>
+        <input type="text" id="brokerUrl" value="wss://broker.emqx.io:8084/mqtt">
+      </div>
+      <div class="field">
+        <label>Subscribe Topic (Telemetry)</label>
+        <input type="text" id="stateTopic" value="esp-node/state">
+      </div>
+      <div class="field">
+        <label>Publish Topic (Commands)</label>
+        <input type="text" id="cmdTopic" value="esp-node/control/cmd">
+      </div>
+      <button type="button" class="btn btn-primary" onclick="connectMqtt()"><i class="fa-solid fa-plug"></i> เชื่อมต่อ</button>
+    </section>
 
-        <!-- App Header -->
-        <header class="app-header">
-            <div class="logo-text">
-                <h1>ESP32 <span class="accent">Cloud MQTT</span> Control Panel</h1>
-                <p>Real-time bidirectional sensor telemetry &amp; relay control via Cloud MQTT Broker</p>
-            </div>
-            <div style="display: flex; align-items: center; gap: 10px;">
-                <button class="settings-btn" onclick="openBrokerModal()"><i class="fa-solid fa-gear"></i> Broker</button>
-                <div class="header-status">
-                    <span class="status-dot" id="conn-dot"></span>
-                    <span id="conn-text">Connecting...</span>
-                </div>
-            </div>
-        </header>
+        <!-- Node Identity Bar (nodeName & nodeId) -->
+    <section class="card" style="margin-bottom:1rem; padding:0.75rem 1.15rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem;">
+      <div style="display:flex; align-items:center; gap:0.65rem; flex-wrap:wrap;">
+        <span style="background:rgba(56,189,248,0.16); color:#38bdf8; border:1px solid rgba(56,189,248,0.4); padding:0.28rem 0.75rem; border-radius:999px; font-size:0.82rem; font-weight:700;">
+          <i class="fa-solid fa-microchip"></i> Node Name: <strong id="valNodeName" style="color:#fff;">รอข้อมูล...</strong>
+        </span>
+        <span style="background:rgba(167,139,250,0.16); color:#c4b5fd; border:1px solid rgba(167,139,250,0.4); padding:0.28rem 0.75rem; border-radius:999px; font-size:0.82rem; font-weight:700; font-family:var(--mono);">
+          <i class="fa-solid fa-fingerprint"></i> Node ID: <strong id="valNodeId" style="color:#fff;">-</strong>
+        </span>
+      </div>
+      <span style="font-size:0.78rem; color:var(--muted);">อัปเดตอัตโนมัติจากฟิลด์ <code>nodeName</code> / <code>nodeId</code> ใน JSON</span>
+    </section>
 
-        <!-- Sensor Metrics Card -->
-        <div class="metrics-grid">
+    <section class="grid-3">
+      <div class="card">
+        <div class="card-title"><span><i class="fa-solid fa-temperature-half" style="color:#38bdf8;"></i> อุณหภูมิ (Temperature)</span><span style="font-size:0.74rem;color:#94a3b8;">DHT11 (GPIO 33)</span></div>
+        <div class="metric-val" id="valTemp" style="color:#38bdf8;">--.- °C</div>
+        <div class="metric-sub">อัปเดตล่าสุด: <span id="lastUpdate">-</span></div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span><i class="fa-solid fa-droplet" style="color:#c084fc;"></i> ความชื้นสัมพัทธ์ (Humidity)</span><span style="font-size:0.74rem;color:#94a3b8;">DHT11 (GPIO 33)</span></div>
+        <div class="metric-val" id="valHum" style="color:#c084fc;">--.- %</div>
+        <div class="metric-sub">Event ล่าสุด: <strong id="lastSource" style="color:#34d399;">-</strong></div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span><i class="fa-solid fa-seedling" style="color:#fbbf24;"></i> ความชื้นดิน / Analog VR</span><span style="font-size:0.74rem;color:#94a3b8;">ADC (GPIO 36)</span></div>
+        <div class="metric-val" id="valSoil" style="color:#fbbf24;">0.0 %</div>
+        <div class="progress-track"><div id="soilBar" class="progress-fill"></div></div>
+      </div>
+    </section>
 
-            <!-- Temperature Card -->
-            <div class="card">
-                <h2>อุณหภูมิห้อง <i class="fa-solid fa-temperature-half" style="color: var(--ha-blue);"></i></h2>
-                <div class="metric-value-row">
-                    <span class="metric-num highlight-blue" id="temp-val">--</span>
-                    <span class="metric-unit">°C</span>
-                </div>
-                <div class="progress-wrapper">
-                    <div class="progress-track">
-                        <div class="progress-fill" id="temp-bar" style="width: 0%;"></div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Humidity Card -->
-            <div class="card">
-                <h2>ความชื้นอากาศ <i class="fa-solid fa-droplet" style="color: var(--accent-orange);"></i></h2>
-                <div class="metric-value-row">
-                    <span class="metric-num highlight-orange" id="hum-val">--</span>
-                    <span class="metric-unit">%</span>
-                </div>
-                <div class="progress-wrapper">
-                    <div class="progress-track">
-                        <div class="progress-fill" id="hum-bar" style="width: 0%;"></div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Analog Sensor Card -->
-            <div class="card">
-                <h2>เซ็นเซอร์แอนะล็อก (KNOB) <i class="fa-solid fa-sliders" style="color: var(--esphome-green);"></i></h2>
-                <div class="metric-value-row">
-                    <span class="metric-num highlight-green" id="analog-val">--</span>
-                    <span class="metric-unit">%</span>
-                </div>
-                <div class="progress-wrapper">
-                    <div class="progress-track">
-                        <div class="progress-fill" id="analog-bar" style="width: 0%; background: linear-gradient(90deg, var(--esphome-green), var(--ha-blue));"></div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Relay Status Card -->
-            <div class="card">
-                <h2>สถานะรีเลย์ &amp; ปุ่มกด <i class="fa-solid fa-power-off" style="color: var(--danger-red);"></i></h2>
-                <div class="metric-value-row">
-                    <span class="metric-num" id="relay-val" style="color: var(--danger-red); text-shadow: 0 0 10px rgba(239, 68, 68, 0.2);">OFF</span>
-                    <span class="metric-unit" id="press-val">กด: 0 ครั้ง</span>
-                </div>
-                <div class="progress-wrapper">
-                    <div class="progress-track">
-                        <div class="progress-fill" id="relay-bar" style="width: 0%; background: var(--danger-red);"></div>
-                    </div>
-                </div>
-            </div>
-
+    <section class="grid-2">
+      <div class="card">
+        <div class="card-title">
+          <span><i class="fa-solid fa-chart-line" style="color:#38bdf8;"></i> กราฟแนวโน้มเซ็นเซอร์ (Offline Canvas)</span>
+          <span style="font-size:0.73rem;color:#94a3b8;">ฟ้า: Temp | ม่วง: Humid | เหลือง: Soil</span>
         </div>
-
-        <!-- Control Panel Card -->
-        <div class="card">
-            <h2>แผงควบคุมอุปกรณ์ (Control Panel)</h2>
-
-            <!-- Threshold Slider -->
-            <div class="control-row">
-                <div class="control-label">
-                    <span class="control-title">เกณฑ์อุณหภูมิควบคุมพัดลมอัตโนมัติ (Threshold)</span>
-                    <span class="control-desc">ลากสไลเดอร์เพื่อส่งค่าเกณฑ์ไปยังบอร์ดผ่าน MQTT Topic</span>
-                </div>
-                <span style="color: var(--ha-blue); font-weight: 700; font-size: 1.1rem; white-space: nowrap;">
-                    <span id="threshold-val">30.0</span>°C
-                </span>
-            </div>
-            <input type="range" id="temp-slider" min="25.0" max="35.0" step="0.5" value="30.0"
-                   oninput="onThresholdInput(this.value)"
-                   onchange="onThresholdChange(this.value)"
-                   style="-webkit-appearance: none; appearance: none; width: 100%; height: 6px;
-                          background: rgba(255,255,255,0.1); border-radius: 5px; outline: none;
-                          cursor: pointer; accent-color: var(--ha-blue);">
-            <div style="display: flex; justify-content: space-between; font-size: 0.78rem; color: var(--text-muted); margin-top: 4px;">
-                <span>25.0°C</span>
-                <span>35.0°C</span>
-            </div>
-
-            <!-- Mode Toggle -->
-            <div class="control-row">
-                <div class="control-label">
-                    <span class="control-title">โหมดควบคุมพัดลม (Auto / Manual)</span>
-                    <span class="control-desc">สั่งทำงานอัตโนมัติตามอุณหภูมิ (Hysteresis) หรือควบคุมด้วยมือ</span>
-                </div>
-                <div style="display: flex; align-items: center; gap: 10px;">
-                    <span class="status-badge state-on" id="mode-badge" style="background: rgba(3, 169, 244, 0.15); color: var(--ha-blue); border: 1px solid rgba(3, 169, 244, 0.3);">AUTO</span>
-                    <label class="toggle-switch">
-                        <input type="checkbox" id="mode-switch" checked onchange="onToggleMode(this.checked)">
-                        <span class="toggle-slider"></span>
-                    </label>
-                </div>
-            </div>
-
-            <!-- Fan Toggle -->
-            <div class="control-row">
-                <div class="control-label">
-                    <span class="control-title">ควบคุมพัดลม (Fan Relay - GPIO 5 / 13)</span>
-                    <span class="control-desc">สั่งเปิด/ปิดพัดลมแบบแมนนวลผ่าน MQTT</span>
-                </div>
-                <div style="display: flex; align-items: center; gap: 10px;">
-                    <span class="status-badge state-off" id="fan-badge">OFF</span>
-                    <label class="toggle-switch">
-                        <input type="checkbox" id="fan-switch" onchange="onToggleFan(this.checked)">
-                        <span class="toggle-slider"></span>
-                    </label>
-                </div>
-            </div>
-
-            <!-- Humidity Threshold Slider -->
-            <div class="control-row" style="margin-top: 10px;">
-                <div class="control-label">
-                    <span class="control-title">เกณฑ์ความชื้นอากาศควบคุมปั๊มพ่นหมอก (Humidity Threshold)</span>
-                    <span class="control-desc">ลากสไลเดอร์เพื่อกำหนดเกณฑ์ความชื้นสัมพัทธ์ในการเปิดปั๊มพ่นหมอกอัตโนมัติผ่าน MQTT</span>
-                </div>
-                <span style="color: var(--accent-orange); font-weight: 700; font-size: 1.1rem; white-space: nowrap;">
-                    <span id="hum-threshold-val">50.0</span>%
-                </span>
-            </div>
-            <input type="range" id="hum-slider" min="30.0" max="80.0" step="1.0" value="50.0"
-                   oninput="onHumThresholdInput(this.value)"
-                   onchange="onHumThresholdChange(this.value)"
-                   style="-webkit-appearance: none; appearance: none; width: 100%; height: 6px;
-                          background: rgba(255,255,255,0.1); border-radius: 5px; outline: none;
-                          cursor: pointer; accent-color: var(--accent-orange);">
-            <div style="display: flex; justify-content: space-between; font-size: 0.78rem; color: var(--text-muted); margin-top: 4px;">
-                <span>30.0%</span>
-                <span>80.0%</span>
-            </div>
-
-            <!-- Mist Mode Toggle -->
-            <div class="control-row">
-                <div class="control-label">
-                    <span class="control-title">โหมดควบคุมปั๊มพ่นหมอก (Auto / Manual)</span>
-                    <span class="control-desc">สั่งทำงานอัตโนมัติตามเกณฑ์ความชื้น (&lt; <span id="hum-threshold-desc">50.0</span>% หรือค่าแอนะล็อก &lt; 40%) หรือควบคุมด้วยมือ</span>
-                </div>
-                <div style="display: flex; align-items: center; gap: 10px;">
-                    <span class="status-badge state-on" id="mist-mode-badge" style="background: rgba(3, 169, 244, 0.15); color: var(--ha-blue); border: 1px solid rgba(3, 169, 244, 0.3);">AUTO</span>
-                    <label class="toggle-switch">
-                        <input type="checkbox" id="mist-mode-switch" checked onchange="onToggleMistMode(this.checked)">
-                        <span class="toggle-slider"></span>
-                    </label>
-                </div>
-            </div>
-
-            <!-- Mist Toggle -->
-            <div class="control-row">
-                <div class="control-label">
-                    <span class="control-title">ควบคุมปั๊มพ่นหมอก (Mist Relay - GPIO 23 / 16)</span>
-                    <span class="control-desc">สั่งเปิด/ปิดระบบพ่นหมอกแบบแมนนวลผ่าน MQTT</span>
-                </div>
-                <div style="display: flex; align-items: center; gap: 10px;">
-                    <span class="status-badge state-off" id="mist-badge">OFF</span>
-                    <label class="toggle-switch">
-                        <input type="checkbox" id="mist-switch" onchange="onToggleMist(this.checked)">
-                        <span class="toggle-slider"></span>
-                    </label>
-                </div>
-            </div>
-
+        <canvas id="mqttChart" width="560" height="190"></canvas>
+      </div>
+      <div class="card">
+        <div class="card-title"><span><i class="fa-solid fa-sliders" style="color:#34d399;"></i> แผงควบคุมโหลด (Two-Way Full System)</span></div>
+        <div class="ctrl-card">
+          <div class="ctrl-info">
+            <strong><i class="fa-solid fa-fan" style="color:#38bdf8;"></i> พัดลม (FAN — GPIO 18 / GPIO 9)</strong>
+            <small>สวิตช์บนบอร์ด: SW0 (GPIO 0) Toggle + Instant Pub</small>
+          </div>
+          <button type="button" id="btnFan" class="btn btn-off" style="min-width:110px;" onclick="toggleDevice('fan')">FAN: OFF</button>
         </div>
-
-        <!-- Footer -->
-        <div class="footer-bar" id="footer-topic-info">
-            MQTT Broker: broker.emqx.io:8084 (WSS) &bull; Sub: esp-node/state &bull; Pub: esp-node/control/cmd
+        <div class="ctrl-card">
+          <div class="ctrl-info">
+            <strong><i class="fa-solid fa-faucet-drip" style="color:#a78bfa;"></i> ปั๊มน้ำ (PUMP RELAY — GPIO 23)</strong>
+            <small>สวิตช์บนบอร์ด: SW1 (GPIO 5) Toggle + Instant Pub</small>
+          </div>
+          <button type="button" id="btnPump" class="btn btn-off" style="min-width:110px;" onclick="toggleDevice('pump')">PUMP: OFF</button>
         </div>
-
-    </div>
-
-    <!-- Broker Settings Modal -->
-    <div class="modal-overlay" id="brokerModal">
-        <div class="modal-card">
-            <h3><i class="fa-solid fa-sliders"></i> ตั้งค่า MQTT Broker &amp; Topics</h3>
-            
-            <div class="modal-input-group">
-                <label>WebSocket Broker URL</label>
-                <input type="text" id="brokerUrl" value="wss://broker.emqx.io:8084/mqtt">
-            </div>
-
-            <div class="modal-input-group">
-                <label>Subscribe Topic (บอร์ดส่งสถานะขึ้นมา)</label>
-                <input type="text" id="cfgSubTopic" value="esp-node/state">
-            </div>
-
-            <div class="modal-input-group">
-                <label>Publish Topic (ส่งคำสั่งควบคุมลงบอร์ด)</label>
-                <input type="text" id="cfgPubTopic" value="esp-node/control/cmd">
-            </div>
-
-            <div class="modal-btn-row">
-                <button class="btn-secondary" onclick="closeBrokerModal()">ยกเลิก</button>
-                <button class="btn-primary" onclick="saveBrokerConfig()">บันทึกและเชื่อมต่อใหม่</button>
-            </div>
+        <div style="display:flex;gap:0.5rem;">
+          <button type="button" class="btn btn-on" style="flex:1;font-size:0.8rem;" onclick="setAll(true)"><i class="fa-solid fa-power-off"></i> เปิดทั้งหมด</button>
+          <button type="button" class="btn btn-off" style="flex:1;font-size:0.8rem;" onclick="setAll(false)"><i class="fa-solid fa-ban"></i> ปิดทั้งหมด</button>
         </div>
-    </div>
+      </div>
+    </section>
 
-    <script>
-        // Configuration state
-        let mqttConfig = {
-            url: localStorage.getItem('mqtt_broker_url') || 'wss://broker.emqx.io:8084/mqtt',
-            subTopic: localStorage.getItem('mqtt_sub_topic') || 'esp-node/state',
-            pubTopic: localStorage.getItem('mqtt_pub_topic') || 'esp-node/control/cmd',
-            clientId: 'WebDash-' + Math.random().toString(16).substring(2, 8)
-        };
+    <section class="card">
+      <div class="card-title">
+        <span><i class="fa-solid fa-terminal" style="color:#34d399;"></i> Live MQTT Traffic Monitor</span>
+        <button type="button" class="btn btn-off" style="padding:0.25rem 0.65rem;font-size:0.74rem;" onclick="document.getElementById('mqttLog').textContent=''">ล้าง Log</button>
+      </div>
+      <div id="mqttLog" class="log-box"></div>
+    </section>
+  </div>
 
-        let client = null;
+  <script>
+    // === 1. PWA Service Worker & Install Prompt ===
+    let deferredPrompt = null;
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').then(() => {
+        document.getElementById('pwaStatus').innerHTML = '<i class="fa-solid fa-circle-check"></i> PWA Ready (SW Active)';
+      }).catch(() => {
+        document.getElementById('pwaStatus').innerHTML = '<i class="fa-solid fa-circle-info"></i> PWA Local Mode';
+      });
+    }
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      document.getElementById('btnInstallPwa').style.display = 'inline-flex';
+    });
+    async function installPwa() {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      document.getElementById('btnInstallPwa').style.display = 'none';
+    }
 
-        function initMQTT() {
-            if (client) {
-                client.end(true);
-            }
+    // === 2. Cloud MQTT WSS Client ===
+    let client = null;
+    const state = { fan: false, pump: false };
+    const histT = [], histH = [], histS = [];
 
-            const dot = document.getElementById('conn-dot');
-            const text = document.getElementById('conn-text');
-            dot.className = 'status-dot';
-            text.textContent = 'Connecting...';
+    function logMsg(msg) {
+      const box = document.getElementById('mqttLog');
+      box.textContent = `[${new Date().toLocaleTimeString('th-TH')}] ${msg}\n` + box.textContent.slice(0, 4000);
+    }
 
-            updateFooterInfo();
+    function updateButtons() {
+      const bf = document.getElementById('btnFan');
+      bf.textContent = state.fan ? 'FAN: ON' : 'FAN: OFF';
+      bf.className = 'btn ' + (state.fan ? 'btn-on' : 'btn-off');
+      const bp = document.getElementById('btnPump');
+      bp.textContent = state.pump ? 'PUMP: ON' : 'PUMP: OFF';
+      bp.className = 'btn ' + (state.pump ? 'btn-pump-on' : 'btn-off');
+    }
 
-            const options = {
-                clientId: mqttConfig.clientId,
-                clean: true,
-                connectTimeout: 5000,
-                reconnectPeriod: 3000
-            };
-
-            try {
-                client = mqtt.connect(mqttConfig.url, options);
-
-                client.on('connect', () => {
-                    dot.className = 'status-dot active';
-                    text.textContent = 'Connected';
-                    console.log('Connected to MQTT Broker:', mqttConfig.url);
-                    client.subscribe(mqttConfig.subTopic, (err) => {
-                        if (!err) {
-                            console.log('Subscribed to topic:', mqttConfig.subTopic);
-                        } else {
-                            console.error('Subscription error:', err);
-                        }
-                    });
-                });
-
-                client.on('message', (topic, message) => {
-                    if (topic === mqttConfig.subTopic) {
-                        try {
-                            const data = JSON.parse(message.toString());
-                            updateDashboard(data);
-                        } catch (e) {
-                            console.error('JSON parse error from MQTT payload:', e);
-                        }
-                    }
-                });
-
-                client.on('reconnect', () => {
-                    dot.className = 'status-dot';
-                    text.textContent = 'Reconnecting...';
-                });
-
-                client.on('close', () => {
-                    dot.className = 'status-dot';
-                    text.textContent = 'Disconnected';
-                });
-
-                client.on('error', (err) => {
-                    console.error('MQTT connection error:', err);
-                    dot.className = 'status-dot';
-                    text.textContent = 'Error';
-                });
-            } catch (err) {
-                console.error('MQTT init error:', err);
-            }
-        }
-
-        function updateDashboard(data) {
-            // 1. อุณหภูมิและความชื้น
-            if (data.temp !== undefined) {
-                const tempNum = typeof data.temp === 'string' ? parseFloat(data.temp) : data.temp;
-                document.getElementById('temp-val').textContent = tempNum.toFixed(1);
-                const tempPct = Math.min(100, Math.max(0, (tempNum / 50) * 100));
-                document.getElementById('temp-bar').style.width = tempPct + '%';
-            }
-            if (data.humidity !== undefined) {
-                const humNum = typeof data.humidity === 'string' ? parseFloat(data.humidity) : data.humidity;
-                document.getElementById('hum-val').textContent = humNum.toFixed(1);
-                const humPct = Math.min(100, Math.max(0, humNum));
-                document.getElementById('hum-bar').style.width = humPct + '%';
-            }
-
-            // 2. เซ็นเซอร์แอนะล็อก KNOB
-            if (data.soil !== undefined) {
-                const soilNum = typeof data.soil === 'string' ? parseFloat(data.soil) : data.soil;
-                document.getElementById('analog-val').textContent = soilNum.toFixed(1);
-                const analogPct = Math.min(100, Math.max(0, soilNum));
-                document.getElementById('analog-bar').style.width = analogPct + '%';
-            }
-
-            // 3. สถานะพัดลม
-            if (data.fan !== undefined) {
-                document.getElementById('fan-switch').checked = data.fan;
-                updateFanBadge(data.fan);
-                
-                const relayVal = document.getElementById('relay-val');
-                const relayBar = document.getElementById('relay-bar');
-                if (data.fan) {
-                    relayVal.textContent = 'ON';
-                    relayVal.style.color = 'var(--esphome-green)';
-                    relayVal.style.textShadow = '0 0 10px rgba(60, 195, 85, 0.2)';
-                    relayBar.style.width = '100%';
-                    relayBar.style.background = 'var(--esphome-green)';
-                } else {
-                    relayVal.textContent = 'OFF';
-                    relayVal.style.color = 'var(--danger-red)';
-                    relayVal.style.textShadow = '0 0 10px rgba(239, 68, 68, 0.2)';
-                    relayBar.style.width = '0%';
-                    relayBar.style.background = 'var(--danger-red)';
-                }
-            }
-
-            // 4. สถานะปั๊มพ่นหมอก
-            if (data.mist !== undefined) {
-                document.getElementById('mist-switch').checked = data.mist;
-                updateMistBadge(data.mist);
-            }
-
-            // 5. จำนวนครั้งกดปุ่ม
-            if (data.press !== undefined) {
-                document.getElementById('press-val').textContent = `กด: ${data.press} ครั้ง`;
-            }
-
-            // 6. โหมด Auto / Manual (พัดลม)
-            if (data.mode !== undefined) {
-                document.getElementById('mode-switch').checked = data.mode;
-                updateModeBadge(data.mode);
-            }
-
-            // 6.1 โหมด Auto / Manual (ปั๊มพ่นหมอก)
-            if (data.mist_mode !== undefined || data.mistMode !== undefined) {
-                const mM = (data.mist_mode !== undefined) ? data.mist_mode : data.mistMode;
-                document.getElementById('mist-mode-switch').checked = mM;
-                updateMistModeBadge(mM);
-            }
-
-            // 7. เกณฑ์อุณหภูมิ Threshold
-            if (data.threshold !== undefined) {
-                const thNum = typeof data.threshold === 'string' ? parseFloat(data.threshold) : data.threshold;
-                document.getElementById('threshold-val').textContent = thNum.toFixed(1);
-                document.getElementById('temp-slider').value = thNum;
-            }
-
-            // 7.1 เกณฑ์ความชื้น Threshold (Mist)
-            if (data.hum_threshold !== undefined || data.humThreshold !== undefined) {
-                const hTh = (data.hum_threshold !== undefined) ? data.hum_threshold : data.humThreshold;
-                const hNum = typeof hTh === 'string' ? parseFloat(hTh) : hTh;
-                document.getElementById('hum-threshold-val').textContent = hNum.toFixed(1);
-                const desc = document.getElementById('hum-threshold-desc');
-                if (desc) desc.textContent = hNum.toFixed(1);
-                document.getElementById('hum-slider').value = hNum;
-            }
-        }
-
-        function publishCommand(payloadObj) {
-            if (client && client.connected) {
-                const message = JSON.stringify(payloadObj);
-                client.publish(mqttConfig.pubTopic, message);
-                console.log('Published to', mqttConfig.pubTopic, ':', message);
-            } else {
-                console.warn('MQTT client not connected. Unable to publish.');
-            }
-        }
-
-        function onThresholdInput(val) {
-            document.getElementById('threshold-val').textContent = parseFloat(val).toFixed(1);
-        }
-
-        function onThresholdChange(val) {
-            const num = parseFloat(val);
-            document.getElementById('threshold-val').textContent = num.toFixed(1);
-            publishCommand({ threshold: num, action: "set_threshold", value: num });
-        }
-
-        function onHumThresholdInput(val) {
-            const num = parseFloat(val).toFixed(1);
-            document.getElementById('hum-threshold-val').textContent = num;
-            const desc = document.getElementById('hum-threshold-desc');
-            if (desc) desc.textContent = num;
-        }
-
-        function onHumThresholdChange(val) {
-            const num = parseFloat(val);
-            document.getElementById('hum-threshold-val').textContent = num.toFixed(1);
-            const desc = document.getElementById('hum-threshold-desc');
-            if (desc) desc.textContent = num.toFixed(1);
-            publishCommand({ hum_threshold: num, action: "set_hum_threshold", value: num });
-        }
-
-        function onToggleFan(state) {
-            updateFanBadge(state);
-            publishCommand({ action: "toggle_fan", value: state });
-        }
-
-        function onToggleMist(state) {
-            updateMistBadge(state);
-            publishCommand({ action: "toggle_mist", value: state });
-        }
-
-        function onToggleMode(state) {
-            updateModeBadge(state);
-            publishCommand({ action: "toggle_mode", value: state });
-        }
-
-        function onToggleMistMode(state) {
-            updateMistModeBadge(state);
-            publishCommand({ action: "toggle_mist_mode", value: state });
-        }
-
-        function updateFanBadge(state) {
-            const badge = document.getElementById('fan-badge');
-            if (state) {
-                badge.textContent = 'ON';
-                badge.className = 'status-badge state-on';
-            } else {
-                badge.textContent = 'OFF';
-                badge.className = 'status-badge state-off';
-            }
-        }
-
-        function updateMistBadge(state) {
-            const badge = document.getElementById('mist-badge');
-            if (state) {
-                badge.textContent = 'ON';
-                badge.className = 'status-badge state-on';
-            } else {
-                badge.textContent = 'OFF';
-                badge.className = 'status-badge state-off';
-            }
-        }
-
-        function updateMistModeBadge(state) {
-            const badge = document.getElementById('mist-mode-badge');
-            if (state) {
-                badge.textContent = 'AUTO';
-                badge.className = 'status-badge state-on';
-                badge.style.background = 'rgba(3, 169, 244, 0.15)';
-                badge.style.color = 'var(--ha-blue)';
-                badge.style.border = '1px solid rgba(3, 169, 244, 0.3)';
-            } else {
-                badge.textContent = 'MANUAL';
-                badge.className = 'status-badge state-off';
-                badge.style.background = 'rgba(245, 158, 11, 0.15)';
-                badge.style.color = 'var(--accent-orange)';
-                badge.style.border = '1px solid rgba(245, 158, 11, 0.3)';
-            }
-        }
-
-        function updateModeBadge(state) {
-            const badge = document.getElementById('mode-badge');
-            if (state) {
-                badge.textContent = 'AUTO';
-                badge.className = 'status-badge state-on';
-                badge.style.background = 'rgba(3, 169, 244, 0.15)';
-                badge.style.color = 'var(--ha-blue)';
-                badge.style.border = '1px solid rgba(3, 169, 244, 0.3)';
-            } else {
-                badge.textContent = 'MANUAL';
-                badge.className = 'status-badge state-off';
-                badge.style.background = 'rgba(245, 158, 11, 0.15)';
-                badge.style.color = 'var(--accent-orange)';
-                badge.style.border = '1px solid rgba(245, 158, 11, 0.3)';
-            }
-        }
-
-        function updateFooterInfo() {
-            document.getElementById('footer-topic-info').textContent = 
-                `MQTT Broker: ${mqttConfig.url} • Sub: ${mqttConfig.subTopic} • Pub: ${mqttConfig.pubTopic}`;
-        }
-
-        function openBrokerModal() {
-            document.getElementById('brokerUrl').value = mqttConfig.url;
-            document.getElementById('cfgSubTopic').value = mqttConfig.subTopic;
-            document.getElementById('cfgPubTopic').value = mqttConfig.pubTopic;
-            document.getElementById('brokerModal').style.display = 'flex';
-        }
-
-        function closeBrokerModal() {
-            document.getElementById('brokerModal').style.display = 'none';
-        }
-
-        function saveBrokerConfig() {
-            mqttConfig.url = document.getElementById('brokerUrl').value.trim();
-            mqttConfig.subTopic = document.getElementById('cfgSubTopic').value.trim();
-            mqttConfig.pubTopic = document.getElementById('cfgPubTopic').value.trim();
-
-            localStorage.setItem('mqtt_broker_url', mqttConfig.url);
-            localStorage.setItem('mqtt_sub_topic', mqttConfig.subTopic);
-            localStorage.setItem('mqtt_pub_topic', mqttConfig.pubTopic);
-
-            closeBrokerModal();
-            initMQTT();
-        }
-
-        window.addEventListener('DOMContentLoaded', initMQTT);
-    </script>
-
-    <!-- PWA Service Worker Registration -->
-    <script>
-      if ('serviceWorker' in navigator) {
-        window.addEventListener('load', () => {
-          navigator.serviceWorker.register('sw.js')
-            .then(reg => console.log('[PWA] Service Worker registered:', reg.scope))
-            .catch(err => console.warn('[PWA] Service Worker registration failed:', err));
+    function drawChart() {
+      const c = document.getElementById('mqttChart'), ctx = c.getContext('2d'), w = c.width, h = c.height;
+      ctx.clearRect(0, 0, w, h);
+      ctx.strokeStyle = 'rgba(148,163,184,0.14)';
+      for (let i = 1; i <= 4; i++) { ctx.beginPath(); ctx.moveTo(0, (h / 5) * i); ctx.lineTo(w, (h / 5) * i); ctx.stroke(); }
+      const plot = (arr, maxV, col) => {
+        if (arr.length < 2) return;
+        ctx.strokeStyle = col; ctx.lineWidth = 2.2; ctx.beginPath();
+        arr.forEach((v, i) => {
+          const x = (i / 24) * (w - 20) + 10;
+          const y = h - 12 - (Math.min(maxV, Math.max(0, v)) / maxV) * (h - 24);
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
         });
-      }
-    </script>
+        ctx.stroke();
+      };
+      plot(histT, 50, '#38bdf8'); plot(histH, 100, '#c084fc'); plot(histS, 100, '#fbbf24');
+    }
+
+    function connectMqtt() {
+      if (client) { try { client.end(true); } catch (e) {} }
+      const url = document.getElementById('brokerUrl').value.trim();
+      const subTopic = document.getElementById('stateTopic').value.trim();
+      const badge = document.getElementById('mqttStatus');
+      badge.className = 'pill';
+      badge.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Connecting...';
+
+      client = mqtt.connect(url, { clientId: 'IoT-PWA-' + Math.random().toString(16).slice(2, 10), clean: true, reconnectPeriod: 3000 });
+      client.on('connect', () => {
+        badge.className = 'pill online';
+        badge.innerHTML = '<i class="fa-solid fa-circle-check"></i> MQTT Connected';
+        client.subscribe(subTopic);
+        logMsg(`CONNECTED -> Subscribed [${subTopic}]`);
+      });
+      client.on('message', (topic, message) => {
+        const text = message.toString();
+        logMsg(`SUB [${topic}] <- ${text}`);
+        try {
+          const d = JSON.parse(text);
+          const nName = d.nodeName ?? d.nodename;
+          const nId = d.nodeId ?? d.nodeid;
+          if (nName !== undefined && String(nName).trim() !== '') document.getElementById('valNodeName').textContent = String(nName);
+          if (nId !== undefined && String(nId).trim() !== '') document.getElementById('valNodeId').textContent = String(nId);
+          if (typeof d.temp === 'number') { document.getElementById('valTemp').textContent = d.temp.toFixed(1) + ' °C'; histT.push(d.temp); if (histT.length > 25) histT.shift(); }
+          if (typeof d.humidity === 'number') { document.getElementById('valHum').textContent = d.humidity.toFixed(1) + ' %'; histH.push(d.humidity); if (histH.length > 25) histH.shift(); }
+          if (typeof d.soil === 'number') { document.getElementById('valSoil').textContent = d.soil.toFixed(1) + ' %'; document.getElementById('soilBar').style.width = Math.min(100, Math.max(0, d.soil)) + '%'; histS.push(d.soil); if (histS.length > 25) histS.shift(); }
+          if (d.fan !== undefined) state.fan = !!Number(d.fan) || d.fan === true;
+          if (d.pump !== undefined) state.pump = !!Number(d.pump) || d.pump === true;
+          if (d.source) document.getElementById('lastSource').textContent = d.source;
+          document.getElementById('lastUpdate').textContent = new Date().toLocaleTimeString('th-TH');
+          updateButtons(); drawChart();
+        } catch (e) {}
+      });
+      client.on('error', (err) => {
+        badge.className = 'pill offline';
+        badge.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> MQTT Error';
+        logMsg('ERROR: ' + err.message);
+      });
+    }
+
+    function publishCmd(obj) {
+      if (!client || !client.connected) { alert('⚠️ ยังไม่ได้เชื่อมต่อ MQTT Broker'); return; }
+      const topic = document.getElementById('cmdTopic').value.trim();
+      client.publish(topic, JSON.stringify(obj));
+      logMsg(`PUB [${topic}] -> ${JSON.stringify(obj)}`);
+    }
+    function toggleDevice(dev) {
+      if (dev === 'fan') { state.fan = !state.fan; updateButtons(); publishCmd({ action: 'toggle_fan', value: state.fan }); }
+      if (dev === 'pump') { state.pump = !state.pump; updateButtons(); publishCmd({ action: 'toggle_pump', value: state.pump }); }
+    }
+    function setAll(val) {
+      state.fan = val; state.pump = val; updateButtons();
+      publishCmd({ action: 'toggle_fan', value: val });
+      publishCmd({ action: 'toggle_pump', value: val });
+    }
+    window.addEventListener('DOMContentLoaded', connectMqtt);
+  </script>
 </body>
 </html>

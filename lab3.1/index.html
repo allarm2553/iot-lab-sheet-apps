@@ -1729,6 +1729,7 @@ void loop() {
                         <button type="button" onclick="teacherClearLabCache('lab3.1')" style="background: linear-gradient(135deg, #f59e0b, #d97706); border: none; color: #fff; padding: 0.48rem 0.95rem; border-radius: 7px; font-size: 0.82rem; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 0.35rem; white-space: nowrap; transition: all 0.2s;" title="สำหรับครูผู้สอน: ปลดล็อก/เคลียร์แคชส่งงานเพื่อให้นักเรียนส่งใหม่ได้">
                           <i class="fa-solid fa-unlock-keyhole"></i> เคลียร์แคชส่งงาน
                         </button>
+                        <button type="button" onclick="openTeacherSolution()" style="background: linear-gradient(135deg, #8b5cf6, #6d28d9); border: none; color: #fff; padding: 0.48rem 0.95rem; border-radius: 7px; font-size: 0.82rem; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 0.35rem; white-space: nowrap; transition: all 0.2s;" title="สำหรับครูผู้สอน (ต้องใช้รหัสผ่าน): เปิดคู่มือเฉลยใบงาน"><i class="fa-solid fa-key"></i> เฉลยใบงาน (ผู้สอน)</button>
                     </div>
                   </div>
 
@@ -3528,5 +3529,39 @@ void loop() {
 
   </script>
 
+
+<script>
+async function openTeacherSolution() {
+  let pwd = null;
+  if (typeof Swal !== 'undefined') {
+    const res = await Swal.fire({
+      title: '🔒 ยืนยันสิทธิ์ครูผู้สอน',
+      input: 'password',
+      inputLabel: 'กรอกรหัสผ่านครูผู้สอนเพื่อเปิดคู่มือเฉลยใบงาน',
+      inputPlaceholder: 'รหัสผ่านครูผู้สอน...',
+      showCancelButton: true,
+      confirmButtonText: 'เปิดคู่มือเฉลย',
+      cancelButtonText: 'ยกเลิก'
+    });
+    if (res.isDismissed) return;
+    pwd = res.value;
+  } else {
+    pwd = window.prompt('🔒 ยืนยันสิทธิ์ครูผู้สอน: กรุณากรอกรหัสผ่านเพื่อเปิดคู่มือเฉลยใบงาน');
+    if (pwd === null) return;
+  }
+  const ok = (typeof verifyTeacherUnlockPassword === 'function')
+    ? verifyTeacherUnlockPassword(pwd)
+    : (pwd === '1234' || pwd === 'teacher' || pwd === 'iot512');
+  if (!ok) {
+    if (typeof Swal !== 'undefined') {
+      Swal.fire('รหัสผ่านไม่ถูกต้อง', 'เฉพาะครูผู้สอนเท่านั้นที่สามารถเปิดดูคู่มือเฉลยได้', 'error');
+    } else {
+      alert('❌ รหัสผ่านครูผู้สอนไม่ถูกต้อง');
+    }
+    return;
+  }
+  window.open('solution_guide.html', '_blank');
+}
+</script>
 </body>
 </html>

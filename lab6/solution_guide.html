@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🔑 คู่มือเฉลย (ผู้สอน): คู่มือการเรียนรู้ Lab 6: การบูรณาการระบบ Hybrid Dual-Mode IoT Node (Local WebSockets &amp; Cloud MQTT)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Sarabun:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --card: rgba(30, 41, 59, 0.84);
+      --border: rgba(148, 163, 184, 0.2);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --cyan: #38bdf8;
+      --mono: 'JetBrains Mono', monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Sarabun', sans-serif;
+      background: linear-gradient(135deg, #0f172a, #020617);
+      color: var(--text);
+      line-height: 1.7;
+      padding: 2rem 1rem 3rem;
+    }
+    .container { max-width: 1020px; margin: 0 auto; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1.4rem; }
+    .badge-teacher {
+      display: inline-flex; align-items: center; gap: 0.45rem;
+      background: rgba(245, 158, 11, 0.16); color: #fbbf24;
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      padding: 0.35rem 0.9rem; border-radius: 999px; font-size: 0.82rem; font-weight: 700;
+    }
+    .btn {
+      border: none; border-radius: 9px; padding: 0.5rem 0.95rem;
+      font-family: inherit; font-size: 0.85rem; font-weight: 600;
+      cursor: pointer; color: #fff; text-decoration: none;
+      display: inline-flex; align-items: center; gap: 0.4rem;
+    }
+    .btn-print { background: linear-gradient(135deg, #6366f1, #4f46e5); }
+    .btn-back { background: rgba(51, 65, 85, 0.9); }
+    .btn-copy {
+      background: rgba(56, 189, 248, 0.18); border: 1px solid rgba(56, 189, 248, 0.45);
+      color: #7dd3fc; font-size: 0.78rem; padding: 0.3rem 0.7rem; border-radius: 7px;
+      cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 0.35rem;
+    }
+    h1 { font-family: 'Outfit', 'Sarabun', sans-serif; font-size: 1.75rem; color: #38bdf8; margin-bottom: 0.35rem; }
+    .subtitle { color: var(--muted); font-size: 0.92rem; margin-bottom: 1.4rem; }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 1.4rem 1.55rem; margin-bottom: 1.25rem;
+      backdrop-filter: blur(10px);
+    }
+    h2 {
+      font-family: 'Outfit', 'Sarabun', sans-serif; font-size: 1.18rem; color: #7dd3fc;
+      margin: 1.25rem 0 0.75rem; border-bottom: 1px solid rgba(148, 163, 184, 0.16); padding-bottom: 0.45rem;
+    }
+    .card > h2:first-child { margin-top: 0; }
+    h3 { font-size: 1.03rem; color: #bae6fd; margin: 1rem 0 0.5rem; }
+    h4 { font-size: 0.95rem; color: #a5b4fc; margin: 0.85rem 0 0.4rem; }
+    p { margin-bottom: 0.65rem; color: #e2e8f0; }
+    ul, ol { margin: 0.4rem 0 0.85rem 1.4rem; color: #e2e8f0; }
+    li { margin-bottom: 0.35rem; }
+    hr.divider { border: none; border-top: 1px solid rgba(148, 163, 184, 0.16); margin: 1.25rem 0; }
+    code {
+      font-family: var(--mono); background: rgba(15, 23, 42, 0.85); color: #34d399;
+      padding: 0.12rem 0.4rem; border-radius: 5px; font-size: 0.84rem;
+    }
+    .pin-badge {
+      font-family: var(--mono); font-size: 0.8rem; padding: 0.12rem 0.45rem;
+      border-radius: 5px; background: rgba(99, 102, 241, 0.22); color: #c7d2fe;
+      border: 1px solid rgba(129, 140, 248, 0.38);
+    }
+    .ans-pill {
+      display: inline-block; background: rgba(16, 185, 129, 0.16); color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.4); padding: 0.15rem 0.6rem;
+      border-radius: 6px; font-weight: 700; font-family: var(--mono); font-size: 0.84rem;
+    }
+    .tbl-wrap { overflow-x: auto; margin: 0.65rem 0 1rem; border-radius: 10px; border: 1px solid rgba(148, 163, 184, 0.18); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th { background: rgba(15, 23, 42, 0.92); color: #bae6fd; padding: 0.6rem 0.75rem; text-align: left; }
+    td { padding: 0.55rem 0.75rem; border-top: 1px solid rgba(148, 163, 184, 0.14); vertical-align: top; }
+    .qa-box {
+      background: rgba(15, 23, 42, 0.72); border-left: 4px solid #38bdf8;
+      border-radius: 10px; padding: 0.85rem 1rem; margin: 0.65rem 0; color: #cbd5e1;
+    }
+    .code-box { background: #020617; border: 1px solid rgba(148, 163, 184, 0.22); border-radius: 10px; overflow: hidden; margin: 0.75rem 0 1rem; }
+    .code-head { background: rgba(30, 41, 59, 0.9); padding: 0.45rem 0.85rem; display: flex; justify-content: space-between; align-items: center; font-family: var(--mono); font-size: 0.78rem; color: #94a3b8; }
+    .code-card-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.75rem; border-bottom: 1px solid rgba(148, 163, 184, 0.16); padding-bottom: 0.55rem; }
+    pre {
+      background: #020617; padding: 0.95rem; overflow-x: auto;
+      font-family: var(--mono); font-size: 0.8rem; line-height: 1.55; color: #e2e8f0;
+    }
+    @media print {
+      body { background: #fff !important; color: #000 !important; padding: 0 !important; }
+      .topbar .btn, .btn-copy { display: none !important; }
+      .card { background: #fff !important; border: 1px solid #cbd5e1 !important; color: #000 !important; }
+      h1, h2, h3, h4, p, li, td { color: #0f172a !important; }
+      .qa-box, pre, code { background: #f8fafc !important; color: #0f172a !important; border-color: #cbd5e1 !important; }
+      th { background: #e2e8f0 !important; color: #0f172a !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <span class="badge-teacher"><i class="fa-solid fa-key"></i> คู่มือเฉลยเฉพาะครูผู้สอน (Teacher Solution Guide — lab6)</span>
+      <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+        <a href="index.html" class="btn btn-back"><i class="fa-solid fa-arrow-left"></i> กลับหน้าใบงาน</a>
+        <button type="button" class="btn btn-print" onclick="window.print()"><i class="fa-solid fa-print"></i> พิมพ์ / บันทึก PDF</button>
+      </div>
+    </div>
+
+    <h1>คู่มือการเรียนรู้ Lab 6: การบูรณาการระบบ Hybrid Dual-Mode IoT Node (Local WebSockets &amp; Cloud MQTT)</h1>
+    <p class="subtitle">เอกสารเฉลยใบงาน แนวคำตอบแบบทดสอบ คำถามวิเคราะห์ และซอร์สโค้ดอ้างอิงสำหรับครูผู้สอน</p>
+
+    
+
+    <section class="card">
+      <p>คู่มือนี้อธิบายขั้นตอนการพัฒนาและบูรณาการระบบ IoT ขั้นสูง โดยรวมจุดเด่นของ <strong>Local WebSockets (Lab 4.1)</strong> ที่ทำงานได้รวดเร็วแบบ 0-Latency ภายในวง LAN เข้ากับ <strong>Cloud MQTT (LAB5_Dev)</strong> ที่สามารถควบคุมข้ามเครือข่ายอินเทอร์เน็ตได้จากทุกที่ทั่วโลก ให้อยู่ร่วมกันบนบอร์ดไมโครคอนโทรลเลอร์ (ESP32 / ESP8266) พร้อมการควบคุมผ่านหน้าเว็บแดชบอร์ด <strong>Progressive Web App (PWA)</strong> แบบ Multi-Protocol</p>
+<hr class="divider">
+<h2>สารบัญ</h2>
+<ol>
+<li>[ภาพรวมสถาปัตยกรรมระบบ Dual-Mode Coexistence](#1-ภาพรวมสถาปัตยกรรมระบบ-dual-mode-coexistence)</li>
+<li>[การเชื่อมต่อวงจรฮาร์ดแวร์ (Hardware Pinouts)](#2-การเชื่อมต่อวงจรฮาร์ดแวร์)</li>
+<li>[ขั้นตอนที่ 1: การเขียนโปรแกรมเฟิร์มแวร์ฝั่งบอร์ด (C++ / PlatformIO)](#3-ขั้นตอนที่-1-การเขียนโปรแกรมเฟิร์มแวร์ฝั่งบอร์ด)</li>
+<li>[ขั้นตอนที่ 2: กลไก Bidirectional State Synchronization](#4-ขั้นตอนที่-2-กลไก-bidirectional-state-synchronization)</li>
+<li>[ขั้นตอนที่ 3: การพัฒนาหน้าเว็บแดชบอร์ดและการติดตั้ง PWA](#5-ขั้นตอนที่-3-การพัฒนาหน้าเว็บแดชบอร์ดและการติดตั้ง-pwa)</li>
+<li>[การทดสอบและการวิเคราะห์ผลการทำงาน](#6-การทดสอบและการวิเคราะห์ผลการทำงาน)</li>
+</ol>
+<hr class="divider">
+<h2>1. ภาพรวมสถาปัตยกรรมระบบ Dual-Mode Coexistence</h2>
+<p>ระบบ Hybrid IoT Node ทำหน้าที่เปิดบริการสื่อสาร 2 ช่องทางขนานกันบนอุปกรณ์ตัวเดียว:</p>
+<ol>
+<li><strong>Local WebSockets Server (Port 81):</strong> สื่อสารตรงกับเครื่องลูกข่าย (Clients) ในวง Wi-Fi เดียวกัน ตอบสนองทันทีแบบ 0-Latency แม้อินเทอร์เน็ตภายนอกจะล่ม</li>
+<li><strong>Cloud MQTT Client (Port 1883 / WSS:8084):</strong> เชื่อมต่อกับ Public MQTT Broker (<code>broker.emqx.io</code>) เพื่อรายงานค่าเซ็นเซอร์และรับคำสั่งจากระยะไกล</li>
+</ol>
+<div class="code-box"><div class="code-head"><span>mermaid</span><button type="button" class="btn-copy" onclick="copyText('cb_wqunku')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_wqunku">flowchart TD
+    subgraph LAN [Local Area Network (ภายในบ้าน / โรงงาน)]
+        DashboardLocal[Web Dashboard Local\nPort 80 / WS :81]
+        ESP32[ESP32 Hybrid Node\nDHT11 + Relays + OLED]
+    end
+
+    subgraph WAN [Cloud &amp; Internet (ภายนอก)]
+        Broker((Cloud MQTT Broker\nbroker.emqx.io:1883))
+        DashboardCloud[Web Dashboard Cloud\nWSS :8084 PWA App]
+    end
+
+    DashboardLocal &lt;--&gt;|WebSocket :81\n0-Latency| ESP32
+    ESP32 &lt;--&gt;|MQTT :1883\nTelemetry &amp; Control| Broker
+    Broker &lt;--&gt;|MQTT over WSS :8084| DashboardCloud</pre></div>
+<hr class="divider">
+<h2>2. การเชื่อมต่อวงจรฮาร์ดแวร์</h2>
+<div class="tbl-wrap"><table><thead><tr><th>อุปกรณ์</th><th>ขาพิน ESP32 (IPST-WiFi)</th><th>ขาพิน ESP8266 (AX-WiFi)</th><th>หน้าที่การทำงาน</th></tr></thead><tbody><tr><td><strong>DHT11 Sensor</strong></td><td>GPIO 33</td><td>GPIO 2 (D4)</td><td>วัดอุณหภูมิและความชื้น</td></tr><tr><td><strong>Analog VR (Soil)</strong></td><td>GPIO 36 (VP)</td><td>A0 (ADC0)</td><td>จำลองเซ็นเซอร์ความชื้นในดิน</td></tr><tr><td><strong>Relay 1 (พัดลม)</strong></td><td><strong>GPIO 19</strong></td><td>GPIO 14 (D5)</td><td>รีเลย์ควบคุมพัดลมระบายอากาศ (OUTPUT)</td></tr><tr><td><strong>Relay 2 (พ่นหมอก)</strong></td><td><strong>GPIO 23</strong></td><td>GPIO 12 (D6)</td><td>รีเลย์ควบคุมปั๊มน้ำพ่นหมอก (OUTPUT)</td></tr><tr><td><strong>Switch 1 (SW1)</strong></td><td><strong>GPIO 0</strong></td><td>GPIO 0 (D3)</td><td>สวิตช์ปุ่มกดควบคุมพัดลม (INPUT_PULLUP)</td></tr><tr><td><strong>Switch 2 (SW2)</strong></td><td><strong>GPIO 5</strong></td><td>GPIO 2 (D4)</td><td>สวิตช์ปุ่มกดควบคุมพ่นหมอก (INPUT_PULLUP)</td></tr><tr><td><strong>OLED Display</strong></td><td>SDA: 21, SCL: 22</td><td>SDA: 4, SCL: 5</td><td>แสดงผลค่าและสถานะการเชื่อมต่อ</td></tr></tbody></table></div>
+<hr class="divider">
+<h2>3. ขั้นตอนที่ 1: การเขียนโปรแกรมเฟิร์มแวร์ฝั่งบอร์ด</h2>
+<h3>การประกาศตัวแปรและการจัดการพอร์ต:</h3>
+<div class="code-box"><div class="code-head"><span>cpp</span><button type="button" class="btn-copy" onclick="copyText('cb_dks524')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_dks524">#include &lt;WiFi.h&gt;
+#include &lt;WebServer.h&gt;
+#include &lt;WebSocketsServer.h&gt;
+#include &lt;PubSubClient.h&gt;
+#include &lt;ArduinoJson.h&gt;
+#include &lt;LittleFS.h&gt;
+#include &lt;DHT.h&gt;
+
+WebServer server(80);
+WebSocketsServer webSocket = WebSocketsServer(81);
+WiFiClient espClient;
+PubSubClient mqttClient(espClient);</pre></div>
+<h3>การจัดการ Non-blocking Reconnect Loop ใน <code>loop()</code>:</h3>
+<div class="code-box"><div class="code-head"><span>cpp</span><button type="button" class="btn-copy" onclick="copyText('cb_488h1t')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_488h1t">void loop() {
+  server.handleClient();
+  webSocket.loop();
+  
+  // ตรวจสอบและเชื่อมต่อ MQTT ใหม่แบบ Non-blocking (ห้ามใช้ while / delay)
+  static unsigned long lastMqttCheck = 0;
+  if (!mqttClient.connected() &amp;&amp; (millis() - lastMqttCheck &gt; 5000)) {
+    lastMqttCheck = millis();
+    String clientId = "ESP32-Hybrid-" + String((uint32_t)ESP.getEfuseMac(), HEX);
+    if (mqttClient.connect(clientId.c_str())) {
+      mqttClient.subscribe("esp32-climate-node/control/cmd");
+    }
+  }
+  if (mqttClient.connected()) {
+    mqttClient.loop();
+  }
+
+  // Periodic Heartbeat ส่งค่าทุก 5 วินาที
+  static unsigned long lastMsg = 0;
+  if (millis() - lastMsg &gt; 5000) {
+    lastMsg = millis();
+    broadcastHybridState();
+  }
+}</pre></div>
+<hr class="divider">
+<h2>4. ขั้นตอนที่ 2: กลไก Bidirectional State Synchronization</h2>
+<p>เมื่อมีคำสั่งเปลี่ยนสถานะรีเลย์ (ไม่ว่าจะสั่งผ่าน Local WebSocket หรือ Cloud MQTT) ฟังก์ชัน <code>broadcastHybridState()</code> จะถูกเรียกใช้งานทันที เพื่อส่งสถานะใหม่กระจายไปให้ทุกช่องทาง:</p>
+<div class="code-box"><div class="code-head"><span>cpp</span><button type="button" class="btn-copy" onclick="copyText('cb_26agtu')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_26agtu">void broadcastHybridState() {
+  float t = dht.readTemperature();
+  float h = dht.readHumidity();
+  
+  JsonDocument doc;
+  doc["temp"] = isnan(t) ? 0 : t;
+  doc["humidity"] = isnan(h) ? 0 : h;
+  doc["fan"] = fanState ? 1 : 0;
+  doc["mist"] = mistState ? 1 : 0;
+  doc["mqtt"] = mqttClient.connected();
+  
+  String payload;
+  serializeJson(doc, payload);
+  
+  // 1. Broadcast ส่งหา Client ทุกเครื่องบนวง LAN
+  webSocket.broadcastTXT(payload);
+  
+  // 2. Publish ส่งขึ้น Cloud MQTT Broker
+  if (mqttClient.connected()) {
+    mqttClient.publish("esp32-climate-node/state", payload.c_str());
+  }
+}</pre></div>
+<hr class="divider">
+<h2>5. ขั้นตอนที่ 3: การพัฒนาหน้าเว็บแดชบอร์ดและการติดตั้ง PWA</h2>
+<ol>
+<li><strong>ดาวน์โหลดชุดไฟล์ Web UI:</strong> กดปุ่ม <strong>"โหลด Web UI (data.zip)"</strong> บนหน้าใบงาน</li>
+<li><strong>แตกไฟล์ลงในโฟลเดอร์ <code>data/</code>:</strong> จะประกอบด้วย <code>index.html</code>, <code>styles.css</code>, <code>manifest.json</code>, และ <code>sw.js</code></li>
+<li><strong>การติดตั้งใช้งาน PWA (Progressive Web App):</strong></li>
+</ol>
+<ul>
+<li>บน <strong>Google Chrome / Edge (Desktop):</strong> กดไอคอนรูปคอมพิวเตอร์พร้อมลูกศรดาวน์โหลดบนแถบ Address Bar เพื่อติดตั้งเป็น Standalone App</li>
+<li>บน <strong>สมาร์ตโฟน (Android / iOS):</strong> กดเมนูตัวเลือก (3 จุด) -&gt; เลือก <strong>"เพิ่มลงในหน้าจอหลัก (Add to Home Screen)"</strong> หรือ <strong>"ติดตั้งแอป (Install App)"</strong></li>
+</ul>
+<hr class="divider">
+<h2>6. การทดสอบและการวิเคราะห์ผลการทำงาน</h2>
+<ul>
+<li><strong>การทดสอบ Zero-Latency:</strong> สั่งงานผ่าน Local WebSocket (Port 81) จะพบว่ารีเลย์ทำงานทันทีโดยไม่ต้องพึ่งพาอินเทอร์เน็ต</li>
+<li><strong>การทดสอบ Fault Tolerance (WAN Offline):</strong> เมื่อถอดสายอินเทอร์เน็ตของ Router ออก บอร์ดจะยังคงทำงานในโหมด Local WebSocket ต่อไปได้ 100% โดยไม่เกิดอาการค้าง เนื่องจากใช้ Non-blocking Reconnect Timer</li>
+</ul>
+
+    </section>
+
+    
+    <section class="card">
+      <div class="code-card-top">
+        <h2 style="margin:0;border:none;padding:0;"><i class="fa-solid fa-file-code"></i> ซอร์สโค้ดเฉลยฉบับสมบูรณ์ (solution/src/main.cpp)</h2>
+        <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+          <a href="solution/src/main.cpp" download="main.cpp" class="btn-copy"><i class="fa-solid fa-download"></i> ดาวน์โหลดไฟล์</a>
+          <button type="button" class="btn-copy" onclick="copyText('fullSolCode')"><i class="fa-regular fa-copy"></i> คัดลอกโค้ดทั้งหมด</button>
+        </div>
+      </div>
+      <pre id="fullSolCode" style="max-height:520px;overflow:auto;">/**
+ * Lab 6: Hybrid Dual-Mode IoT Node (Local WebSockets Port 81 + Cloud MQTT Port 1883 Coexistence)
+ * Built on Lab 5 Full System Hardware:
+ *  - DHT11 Sensor:         GPIO 33 (ESP8266: GPIO 2 / D4)
+ *  - Analog VR / Soil:     GPIO 36 (ESP8266: A0)
+ *  - SW0 (Toggle Fan):     GPIO 0  (INPUT_PULLUP, Active LOW)
+ *  - SW1 (Toggle Pump):    GPIO 5  (INPUT_PULLUP, Active LOW)
+ *  - Fan Output (LED/Fan): GPIO 18 หรือเลือกใช้ GPIO 9 (ESP8266: GPIO 13 / D7)
+ *  - Pump Relay Output:    GPIO 23 (ESP8266: GPIO 16 / D0)
+ *  - OLED SSD1306 (I2C):   SDA 21 / SCL 22 (0x3C)
+ */
+
+#include &lt;Arduino.h&gt;
+#include &lt;Wire.h&gt;
+#include &lt;Adafruit_GFX.h&gt;
+#include &lt;Adafruit_SSD1306.h&gt;
+#include &lt;LittleFS.h&gt;
+#include &lt;WebSocketsServer.h&gt;
+#include &lt;PubSubClient.h&gt;
+#include &lt;ArduinoJson.h&gt;
+#include &lt;DHT.h&gt;
+
+#if defined(ESP8266)
+  #include &lt;ESP8266WiFi.h&gt;
+  #include &lt;ESP8266WebServer.h&gt;
+  ESP8266WebServer server(80);
+  #define DHTPIN          2
+  #define ANALOG_PIN      A0
+  #define FAN_PIN         13
+  #define PUMP_RELAY_PIN  16
+  #define SW0_PIN         0
+  #define SW1_PIN         14
+  #define ADC_RESOLUTION  1023.0
+#elif defined(ESP32)
+  #include &lt;WiFi.h&gt;
+  #include &lt;WebServer.h&gt;
+  WebServer server(80);
+  #define DHTPIN          33
+  #define ANALOG_PIN      36
+  #define FAN_PIN         18    // เลือกใช้ GPIO 18 (LED บนบอร์ด) หรือเปลี่ยนเป็น 9 (GPIO 9)
+  #define PUMP_RELAY_PIN  23    // Relay Pump (GPIO 23)
+  #define SW0_PIN         0     // SW0 Toggle Fan
+  #define SW1_PIN         5     // SW1 Toggle Pump
+  #define ADC_RESOLUTION  4095.0
+#endif
+
+// ตั้งค่าตรรกะรีเลย์: false = Active HIGH (Wokwi default), true = Active LOW (บอร์ดรีเลย์จริง / Wokwi pnp)
+#define RELAY_ACTIVE_LOW false
+#if RELAY_ACTIVE_LOW
+  #define RELAY_ON  LOW
+  #define RELAY_OFF HIGH
+#else
+  #define RELAY_ON  HIGH
+  #define RELAY_OFF LOW
+#endif
+
+void setRelay(uint8_t pin, bool state) {
+  digitalWrite(pin, state ? RELAY_ON : RELAY_OFF);
+}
+
+const char* ssid         = "Wokwi-GUEST";
+const char* password     = "";
+const char* mqttServer   = "broker.emqx.io";
+const int   mqttPort     = 1883;
+const char* pubTopic     = "esp-node/state";
+const char* subTopic     = "esp-node/control/cmd";
+const char* mqttUser     = "elec";
+const char* mqttPassword = "elec1234";
+const char* nodeName     = "Smart-Node-01";
+String      nodeId       = "";
+
+WebSocketsServer webSocket(81);
+WiFiClient espClient;
+PubSubClient mqttClient(espClient);
+Adafruit_SSD1306 display(128, 64, &amp;Wire, -1);
+DHT dht(DHTPIN, DHT11);
+
+float temperature   = 0.0;
+float humidity      = 0.0;
+float analogPercent = 0.0;
+bool  fanState      = false;
+bool  pumpState     = false;
+int   toggleCount   = 0;
+
+void updateOledDisplay(const char* note = "") {
+  display.clearDisplay();
+  display.setTextSize(1);
+  display.setTextColor(SSD1306_WHITE);
+  display.setCursor(8, 0);
+  display.print("HYBRID WS + MQTT");
+  display.drawLine(0, 10, 128, 10, SSD1306_WHITE);
+
+  display.setCursor(0, 14);
+  if (isnan(temperature)) display.print("Temp: -- C");
+  else display.printf("T:%.1fC  H:%.1f%%", temperature, humidity);
+
+  display.setCursor(0, 26);
+  display.printf("WS:%d | MQTT:%s", webSocket.connectedClients(), mqttClient.connected() ? "OK" : "OFF");
+
+  display.setCursor(0, 38);
+  if (note &amp;&amp; strlen(note) &gt; 0) display.print(note);
+  else { display.print("IP:"); display.print(WiFi.localIP()); }
+
+  display.drawLine(0, 50, 128, 50, SSD1306_WHITE);
+  display.setCursor(0, 54);
+  display.printf("Fan:%s | Pump:%s", fanState ? "ON " : "OFF", pumpState ? "ON" : "OFF");
+  display.display();
+}
+
+// Instant Dual-Channel Event Sync (WebSocket + MQTT outside 5s loop)
+void broadcastDeviceState(const char* src = "EVENT") {
+  JsonDocument doc;
+  doc["nodeName"] = nodeName;
+  doc["nodeId"]   = nodeId;
+  if (!isnan(temperature)) doc["temp"] = round(temperature * 10.0) / 10.0;
+  if (!isnan(humidity))    doc["humidity"] = round(humidity * 10.0) / 10.0;
+  doc["soil"]   = round(analogPercent * 10.0) / 10.0;
+  doc["fan"]    = fanState ? 1 : 0;
+  doc["pump"]   = pumpState ? 1 : 0;
+  doc["press"]  = toggleCount;
+  doc["source"] = src;
+  doc["mqtt"]   = mqttClient.connected();
+
+  String payload;
+  serializeJson(doc, payload);
+  webSocket.broadcastTXT(payload);
+  if (mqttClient.connected()) {
+    mqttClient.publish(pubTopic, payload.c_str());
+  }
+  Serial.printf("[HYBRID PUB - %s] %s\n", src, payload.c_str());
+}
+
+void broadcastHybridState() {
+  float t = dht.readTemperature();
+  float h = dht.readHumidity();
+  if (!isnan(t)) temperature = t;
+  if (!isnan(h)) humidity = h;
+  analogPercent = (analogRead(ANALOG_PIN) / ADC_RESOLUTION) * 100.0;
+  updateOledDisplay();
+  broadcastDeviceState("PERIODIC");
+}
+
+void applyCommand(JsonDocument&amp; doc, const char* channel) {
+  if (!doc["action"].is&lt;const char*&gt;()) return;
+  String action = doc["action"].as&lt;String&gt;();
+  if (action == "toggle_fan") {
+    fanState = doc["value"].as&lt;bool&gt;();
+    setRelay(FAN_PIN, fanState);
+    updateOledDisplay(fanState ? "Fan: ON" : "Fan: OFF");
+    broadcastDeviceState(channel);
+  } else if (action == "toggle_pump") {
+    pumpState = doc["value"].as&lt;bool&gt;();
+    setRelay(PUMP_RELAY_PIN, pumpState);
+    updateOledDisplay(pumpState ? "Pump: ON" : "Pump: OFF");
+    broadcastDeviceState(channel);
+  }
+}
+
+void mqttCallback(char* topic, byte* payload, unsigned int length) {
+  JsonDocument doc;
+  if (!deserializeJson(doc, payload, length)) applyCommand(doc, "MQTT");
+}
+
+void webSocketEvent(uint8_t num, WStype_t type, uint8_t* payload, size_t length) {
+  if (type == WStype_CONNECTED) {
+    broadcastDeviceState("WS_JOIN");
+  } else if (type == WStype_TEXT) {
+    JsonDocument doc;
+    if (!deserializeJson(doc, payload, length)) applyCommand(doc, "WEBSOCKET");
+  }
+}
+
+void handleFileRequest() {
+  String path = server.uri();
+  if (path.endsWith("/")) path += "index.html";
+  if (LittleFS.exists(path)) {
+    File f = LittleFS.open(path, "r");
+    server.streamFile(f, path.endsWith(".css") ? "text/css" : "text/html; charset=utf-8");
+    f.close();
+    return;
+  }
+  server.send(404, "text/plain", "Upload LittleFS data/index.html");
+}
+
+void setup() {
+  Serial.begin(115200);
+  #if defined(ESP8266)
+    nodeId = "ESP8266-" + String(ESP.getChipId(), HEX);
+  #else
+    nodeId = "ESP32-" + String((uint32_t)ESP.getEfuseMac(), HEX);
+  #endif
+  nodeId.toUpperCase();
+  pinMode(FAN_PIN, OUTPUT);
+  pinMode(PUMP_RELAY_PIN, OUTPUT);
+  pinMode(SW0_PIN, INPUT_PULLUP);
+  pinMode(SW1_PIN, INPUT_PULLUP);
+  setRelay(FAN_PIN, false);
+  setRelay(PUMP_RELAY_PIN, false);
+
+  dht.begin();
+  #if defined(ESP8266)
+    Wire.begin(4, 5);
+    LittleFS.begin();
+  #else
+    Wire.begin(21, 22);
+    analogSetPinAttenuation(ANALOG_PIN, ADC_11db);
+    LittleFS.begin(true);
+  #endif
+
+  display.begin(SSD1306_SWITCHCAPVCC, 0x3C);
+  updateOledDisplay("Connecting WiFi...");
+
+  WiFi.begin(ssid, password);
+  while (WiFi.status() != WL_CONNECTED) { delay(400); Serial.print("."); }
+
+  server.onNotFound(handleFileRequest);
+  server.begin();
+  webSocket.begin();
+  webSocket.onEvent(webSocketEvent);
+
+  mqttClient.setServer(mqttServer, mqttPort);
+  mqttClient.setCallback(mqttCallback);
+  updateOledDisplay("Hybrid Ready!");
+}
+
+void loop() {
+  server.handleClient();
+  webSocket.loop();
+
+  // Non-blocking MQTT Reconnection (never blocks WebSocket or Buttons)
+  static unsigned long lastMqttTry = 0;
+  if (!mqttClient.connected() &amp;&amp; (millis() - lastMqttTry &gt;= 5000)) {
+    lastMqttTry = millis();
+    #if defined(ESP8266)
+      String cid = "ESP8266-Hybrid-" + String(ESP.getChipId(), HEX);
+    #else
+      String cid = "ESP32-Hybrid-" + String((uint32_t)ESP.getEfuseMac(), HEX);
+    #endif
+    if (mqttClient.connect(cid.c_str(), mqttUser, mqttPassword)) {
+      mqttClient.subscribe(subTopic);
+      broadcastDeviceState("MQTT_ONLINE");
+    }
+  }
+  if (mqttClient.connected()) mqttClient.loop();
+
+  // SW0 (GPIO 0) Toggle Fan + Instant WS &amp; MQTT Sync
+  static bool lastSw0 = HIGH, currSw0 = HIGH;
+  static unsigned long deb0 = 0;
+  bool r0 = digitalRead(SW0_PIN);
+  if (r0 != lastSw0) deb0 = millis();
+  if ((millis() - deb0) &gt; 50 &amp;&amp; r0 != currSw0) {
+    currSw0 = r0;
+    if (currSw0 == LOW) {
+      fanState = !fanState; toggleCount++;
+      setRelay(FAN_PIN, fanState);
+      updateOledDisplay(fanState ? "SW0: Fan ON" : "SW0: Fan OFF");
+      broadcastDeviceState("SW0");
+    }
+  }
+  lastSw0 = r0;
+
+  // SW1 (GPIO 5) Toggle Pump Relay (GPIO 23) + Instant WS &amp; MQTT Sync
+  static bool lastSw1 = HIGH, currSw1 = HIGH;
+  static unsigned long deb1 = 0;
+  bool r1 = digitalRead(SW1_PIN);
+  if (r1 != lastSw1) deb1 = millis();
+  if ((millis() - deb1) &gt; 50 &amp;&amp; r1 != currSw1) {
+    currSw1 = r1;
+    if (currSw1 == LOW) {
+      pumpState = !pumpState; toggleCount++;
+      setRelay(PUMP_RELAY_PIN, pumpState);
+      updateOledDisplay(pumpState ? "SW1: Pump ON" : "SW1: Pump OFF");
+      broadcastDeviceState("SW1");
+    }
+  }
+  lastSw1 = r1;
+
+  // Periodic Full Telemetry every 5s
+  static unsigned long lastMsg = 0;
+  if (millis() - lastMsg &gt;= 5000) {
+    lastMsg = millis();
+    broadcastHybridState();
+  }
+  delay(1);
+}
+</pre>
+    </section>
+  </div>
+
+  <script>
+    function copyText(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      navigator.clipboard.writeText(el.innerText).then(() => alert('คัดลอกโค้ดเรียบร้อยแล้ว!'));
+    }
+  </script>
+</body>
+</html>

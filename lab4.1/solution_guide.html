@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🔑 คู่มือเฉลย (ผู้สอน): คู่มือการปฏิบัติการ ใบงานที่ 4.1: การควบคุมอุปกรณ์และการอ่านค่าเซ็นเซอร์ผ่าน HTTP GET / POST (REST API)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Sarabun:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --card: rgba(30, 41, 59, 0.84);
+      --border: rgba(148, 163, 184, 0.2);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --cyan: #38bdf8;
+      --mono: 'JetBrains Mono', monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Sarabun', sans-serif;
+      background: linear-gradient(135deg, #0f172a, #020617);
+      color: var(--text);
+      line-height: 1.7;
+      padding: 2rem 1rem 3rem;
+    }
+    .container { max-width: 1020px; margin: 0 auto; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1.4rem; }
+    .badge-teacher {
+      display: inline-flex; align-items: center; gap: 0.45rem;
+      background: rgba(245, 158, 11, 0.16); color: #fbbf24;
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      padding: 0.35rem 0.9rem; border-radius: 999px; font-size: 0.82rem; font-weight: 700;
+    }
+    .btn {
+      border: none; border-radius: 9px; padding: 0.5rem 0.95rem;
+      font-family: inherit; font-size: 0.85rem; font-weight: 600;
+      cursor: pointer; color: #fff; text-decoration: none;
+      display: inline-flex; align-items: center; gap: 0.4rem;
+    }
+    .btn-print { background: linear-gradient(135deg, #6366f1, #4f46e5); }
+    .btn-back { background: rgba(51, 65, 85, 0.9); }
+    .btn-copy {
+      background: rgba(56, 189, 248, 0.18); border: 1px solid rgba(56, 189, 248, 0.45);
+      color: #7dd3fc; font-size: 0.78rem; padding: 0.3rem 0.7rem; border-radius: 7px;
+      cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 0.35rem;
+    }
+    h1 { font-family: 'Outfit', 'Sarabun', sans-serif; font-size: 1.75rem; color: #38bdf8; margin-bottom: 0.35rem; }
+    .subtitle { color: var(--muted); font-size: 0.92rem; margin-bottom: 1.4rem; }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 1.4rem 1.55rem; margin-bottom: 1.25rem;
+      backdrop-filter: blur(10px);
+    }
+    h2 {
+      font-family: 'Outfit', 'Sarabun', sans-serif; font-size: 1.18rem; color: #7dd3fc;
+      margin: 1.25rem 0 0.75rem; border-bottom: 1px solid rgba(148, 163, 184, 0.16); padding-bottom: 0.45rem;
+    }
+    .card > h2:first-child { margin-top: 0; }
+    h3 { font-size: 1.03rem; color: #bae6fd; margin: 1rem 0 0.5rem; }
+    h4 { font-size: 0.95rem; color: #a5b4fc; margin: 0.85rem 0 0.4rem; }
+    p { margin-bottom: 0.65rem; color: #e2e8f0; }
+    ul, ol { margin: 0.4rem 0 0.85rem 1.4rem; color: #e2e8f0; }
+    li { margin-bottom: 0.35rem; }
+    hr.divider { border: none; border-top: 1px solid rgba(148, 163, 184, 0.16); margin: 1.25rem 0; }
+    code {
+      font-family: var(--mono); background: rgba(15, 23, 42, 0.85); color: #34d399;
+      padding: 0.12rem 0.4rem; border-radius: 5px; font-size: 0.84rem;
+    }
+    .pin-badge {
+      font-family: var(--mono); font-size: 0.8rem; padding: 0.12rem 0.45rem;
+      border-radius: 5px; background: rgba(99, 102, 241, 0.22); color: #c7d2fe;
+      border: 1px solid rgba(129, 140, 248, 0.38);
+    }
+    .ans-pill {
+      display: inline-block; background: rgba(16, 185, 129, 0.16); color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.4); padding: 0.15rem 0.6rem;
+      border-radius: 6px; font-weight: 700; font-family: var(--mono); font-size: 0.84rem;
+    }
+    .tbl-wrap { overflow-x: auto; margin: 0.65rem 0 1rem; border-radius: 10px; border: 1px solid rgba(148, 163, 184, 0.18); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th { background: rgba(15, 23, 42, 0.92); color: #bae6fd; padding: 0.6rem 0.75rem; text-align: left; }
+    td { padding: 0.55rem 0.75rem; border-top: 1px solid rgba(148, 163, 184, 0.14); vertical-align: top; }
+    .qa-box {
+      background: rgba(15, 23, 42, 0.72); border-left: 4px solid #38bdf8;
+      border-radius: 10px; padding: 0.85rem 1rem; margin: 0.65rem 0; color: #cbd5e1;
+    }
+    .code-box { background: #020617; border: 1px solid rgba(148, 163, 184, 0.22); border-radius: 10px; overflow: hidden; margin: 0.75rem 0 1rem; }
+    .code-head { background: rgba(30, 41, 59, 0.9); padding: 0.45rem 0.85rem; display: flex; justify-content: space-between; align-items: center; font-family: var(--mono); font-size: 0.78rem; color: #94a3b8; }
+    .code-card-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.75rem; border-bottom: 1px solid rgba(148, 163, 184, 0.16); padding-bottom: 0.55rem; }
+    pre {
+      background: #020617; padding: 0.95rem; overflow-x: auto;
+      font-family: var(--mono); font-size: 0.8rem; line-height: 1.55; color: #e2e8f0;
+    }
+    @media print {
+      body { background: #fff !important; color: #000 !important; padding: 0 !important; }
+      .topbar .btn, .btn-copy { display: none !important; }
+      .card { background: #fff !important; border: 1px solid #cbd5e1 !important; color: #000 !important; }
+      h1, h2, h3, h4, p, li, td { color: #0f172a !important; }
+      .qa-box, pre, code { background: #f8fafc !important; color: #0f172a !important; border-color: #cbd5e1 !important; }
+      th { background: #e2e8f0 !important; color: #0f172a !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <span class="badge-teacher"><i class="fa-solid fa-key"></i> คู่มือเฉลยเฉพาะครูผู้สอน (Teacher Solution Guide — lab4.1)</span>
+      <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+        <a href="index.html" class="btn btn-back"><i class="fa-solid fa-arrow-left"></i> กลับหน้าใบงาน</a>
+        <button type="button" class="btn btn-print" onclick="window.print()"><i class="fa-solid fa-print"></i> พิมพ์ / บันทึก PDF</button>
+      </div>
+    </div>
+
+    <h1>คู่มือการปฏิบัติการ ใบงานที่ 4.1: การควบคุมอุปกรณ์และการอ่านค่าเซ็นเซอร์ผ่าน HTTP GET / POST (REST API)</h1>
+    <p class="subtitle">เอกสารเฉลยใบงาน แนวคำตอบแบบทดสอบ คำถามวิเคราะห์ และซอร์สโค้ดอ้างอิงสำหรับครูผู้สอน</p>
+
+    
+    <section class="card">
+      <h2><i class="fa-solid fa-check-double"></i> ตารางเฉลยแบบทดสอบอัตโนมัติ (อ้างอิงจาก Code.gs)</h2>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th style="width:90px;">ข้อที่</th><th style="width:120px;">รหัสคำตอบ</th><th>คำอธิบาย / หมายเหตุ</th></tr></thead>
+          <tbody>
+            <tr><td><strong>ข้อ 1</strong></td><td><span class="ans-pill">1b</span></td><td>GET is idempotent read without side-effects, POST mutates state with payload</td></tr>
+<tr><td><strong>ข้อ 2</strong></td><td><span class="ans-pill">2a</span></td><td>Content-Type: application/json tells browser to parse as JSON</td></tr>
+<tr><td><strong>ข้อ 3</strong></td><td><span class="ans-pill">3a</span></td><td>server.arg("plain") retrieves raw HTTP POST Request Body (JSON payload)</td></tr>
+<tr><td><strong>ข้อ 4</strong></td><td><span class="ans-pill">4a</span></td><td>HTTP Polling overhead from headers and repeated TCP handshakes</td></tr>
+<tr><td><strong>ข้อ 5</strong></td><td><span class="ans-pill">5a</span></td><td>ArduinoJson JsonDocument avoids syntax errors and safely manages memory</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <p>คู่มือการทดลองสร้าง Web Server บนไมโครคอนโทรลเลอร์ ESP32 / ESP8266 เพื่อให้บริการ REST API ด้วยเมธอด <strong>HTTP GET</strong> สำหรับอ่านค่าเซ็นเซอร์ DHT11 และ <strong>HTTP POST</strong> สำหรับสั่งการเปิด-ปิดรีเลย์ พร้อมเชื่อมโยงการต่อวงจรและพินฮาร์ดแวร์จากใบงานที่ 1 และ 2</p>
+<hr class="divider">
+<h2>🎯 1. วัตถุประสงค์การเรียนรู้ (Objectives)</h2>
+<ol>
+<li>เข้าใจหลักการทำงานของโปรโตคอล <strong>HTTP (Request-Response Lifecycle)</strong> และความแตกต่างระหว่างเมธอด <strong>GET</strong> และ <strong>POST</strong></li>
+<li>สามารถสร้าง <strong>Web Server (Port 80)</strong> บน ESP32 / ESP8266 เพื่อสร้าง REST API Endpoints:</li>
+</ol>
+<ul>
+<li><code>GET /api/data</code>: ส่งคืนข้อมูลอุณหภูมิ, ความชื้น, สถานะรีเลย์, และจำนวนกดปุ่มในรูปแบบ JSON</li>
+<li><code>POST /api/relay</code>: รับข้อมูล JSON Payload เพื่อสั่งควบคุมเปิด-ปิดรีเลย์พัดลม</li>
+</ul>
+<ol>
+<li>สามารถเชื่อมต่อและใช้งานอุปกรณ์ฮาร์ดแวร์ร่วมกัน ได้แก่ เซ็นเซอร์ DHT11, รีเลย์, ปุ่มกดสวิตช์ GPIO 0, และจอแสดงผล OLED SSD1306 (I2C)</li>
+<li>สามารถพัฒนาหน้าเว็บ HTML/JavaScript Client เพื่ออ่านค่าด้วยเทคนิค <strong>HTTP Polling (<code>fetch GET</code>)</strong> และส่งคำสั่งควบคุมด้วย <strong><code>fetch POST</code></strong></li>
+</ol>
+<hr class="divider">
+<h2>🔌 2. รายการอุปกรณ์และการเชื่อมต่อวงจร (Hardware Wiring)</h2>
+<div class="tbl-wrap"><table><thead><tr><th>อุปกรณ์ / โมดูล</th><th>ขาสัญญาณ</th><th>ESP32 (IPST-WiFi)</th><th>ESP8266 (AX-WiFi)</th><th>คำอธิบายและหมายเหตุ</th></tr></thead><tbody><tr><td><strong>DHT11 Sensor</strong></td><td>DATA (Out)</td><td><span class="pin-badge">GPIO 33</span></td><td><span class="pin-badge">GPIO 2 (D4)</span></td><td>วัดอุณหภูมิและความชื้นสัมพัทธ์ (ไฟเลี้ยง 3.3V)</td></tr><tr><td><strong>Relay 1 (พัดลม)</strong></td><td>IN (Signal)</td><td><span class="pin-badge">GPIO 5</span></td><td><span class="pin-badge">GPIO 13 (D7)</span></td><td>ควบคุมเปิด-ปิดพัดลมระบายความร้อน (Active HIGH)</td></tr><tr><td><strong>ปุ่มกดสวิตช์</strong></td><td>SW / Input</td><td><span class="pin-badge">GPIO 0 (SW1)</span></td><td><span class="pin-badge">GPIO 0 (FLASH)</span></td><td>สลับสถานะรีเลย์บนบอร์ดแบบ Manual (Active LOW)</td></tr><tr><td><strong>จอ OLED SSD1306</strong></td><td>SDA / SCL</td><td><span class="pin-badge">GPIO 21 / 22</span></td><td><span class="pin-badge">GPIO 4 / 5 (D2/D1)</span></td><td>I2C Address <code>0x3C</code> แสดง IP และสถานะระบบ</td></tr><tr><td><strong>Onboard LED</strong></td><td>LED</td><td><span class="pin-badge">GPIO 18</span></td><td><span class="pin-badge">GPIO 2 (D4)</span></td><td>แสดงสถานะการทำงานของบอร์ด</td></tr></tbody></table></div>
+<hr class="divider">
+<h2>🌐 3. สถาปัตยกรรม REST API Endpoints</h2>
+<div class="code-box"><div class="code-head"><span>mermaid</span><button type="button" class="btn-copy" onclick="copyText('cb_pnpfd4')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_pnpfd4">sequenceDiagram
+    autonumber
+    actor Client as 🌐 Web Browser (Client)
+    participant Server as ⚡ ESP32 / ESP8266 Web Server
+
+    Note over Client,Server: 1. อ่านข้อมูลเซ็นเซอร์ (HTTP GET Polling ทุกๆ 2 วินาที)
+    Client-&gt;&gt;Server: HTTP GET /api/data
+    Server--&gt;&gt;Client: HTTP 200 OK (Content-Type: application/json)&lt;br/&gt;{"temp": 28.5, "humidity": 65.0, "relay": false, "press": 3}
+
+    Note over Client,Server: 2. ควบคุมรีเลย์ (HTTP POST เมื่อผู้ใช้กดสวิตช์บนหน้าเว็บ)
+    Client-&gt;&gt;Server: HTTP POST /api/relay (Body: {"relay": true})
+    Server-&gt;&gt;Server: สั่งงาน GPIO รีเลย์ = HIGH
+    Server--&gt;&gt;Client: HTTP 200 OK&lt;br/&gt;{"success": true, "relay": true, "message": "Relay ON"}</pre></div>
+<hr class="divider">
+<h2>✍️ 4. เฉลยช่องว่างโค้ดโปรแกรม (Code Blanks)</h2>
+<ol>
+<li><strong>ช่องที่ 1:</strong> <code>server.on("/api/data", HTTP_GET, handleGetData)</code> &rarr; ลงทะเบียน Endpoint สำหรับ HTTP GET</li>
+<li><strong>ช่องที่ 2:</strong> <code>server.on("/api/relay", HTTP_POST, handleSetRelay)</code> &rarr; ลงทะเบียน Endpoint สำหรับ HTTP POST</li>
+<li><strong>ช่องที่ 3:</strong> <code>serializeJson(doc, jsonStr)</code> &rarr; แปลงข้อมูล JSON Document เป็น String</li>
+<li><strong>ช่องที่ 4:</strong> <code>server.send(200, "application/json", jsonStr)</code> &rarr; ส่ง HTTP Response ตอบกลับไคลเอนต์</li>
+<li><strong>ช่องที่ 5:</strong> <code>deserializeJson(doc, server.arg("plain"))</code> &rarr; ถอดรหัสข้อความ JSON Payload จาก HTTP POST Request Body</li>
+</ol>
+<hr class="divider">
+<h2>🧠 5. เฉลยแบบทดสอบและคำถามท้ายการทดลอง</h2>
+<h3>แบบทดสอบปรนัย (Quiz):</h3>
+<ul>
+<li><strong>ข้อที่ 1 (ตอบ ข - 1b):</strong> GET เป็นการร้องขออ่านข้อมูลโดยไม่มี Side Effect (Idempotent) ส่วน POST ใช้ส่ง Payload เพื่อเปลี่ยนแปลงสถานะของระบบ</li>
+<li><strong>ข้อที่ 2 (ตอบ ก - 2a):</strong> <code>Content-Type: application/json</code> บอกให้ Web Browser ทราบว่าข้อมูลตอบกลับเป็นโครงสร้าง JSON เพื่อให้ JavaScript ถอดรหัสได้ทันที</li>
+<li><strong>ข้อที่ 3 (ตอบ ก - 3a):</strong> <code>server.arg("plain")</code> ดึงข้อมูลดิบในส่วน Request Body (JSON Payload) ที่ส่งมาจาก Client</li>
+<li><strong>ข้อที่ 4 (ตอบ ก - 4a):</strong> ข้อจำกัดของ HTTP Polling คือสิ้นเปลืองแบนด์วิดท์จาก HTTP Header และเกิดการเปิด-ปิด TCP Connection ซ้ำๆ ทำให้ไมโครคอนโทรลเลอร์มีภาระสูง</li>
+<li><strong>ข้อที่ 5 (ตอบ ก - 5a):</strong> <code>JsonDocument doc</code> ช่วยป้องกันข้อผิดพลาดของไวยากรณ์ JSON และจัดการ Memory Buffer อัตโนมัติอย่างปลอดภัย</li>
+</ul>
+<h3>คำถามวิเคราะห์เชิงลึก:</h3>
+<ol>
+<li><strong>เหตุใดการอ่านค่าจึงใช้ GET และการควบคุมจึงใช้ POST?</strong></li>
+</ol>
+<div class="qa-box">ตามมาตรฐาน HTTP เมธอด GET เป็น Safe &amp; Idempotent Method คือการเรียกซ้ำกี่ครั้งก็ไม่เปลี่ยนแปลงสถานะของเซิร์ฟเวอร์ เหมาะกับการอ่านค่าเซ็นเซอร์ ส่วน POST ใช้สำหรับส่งข้อมูลไปประมวลผลและสร้างความเปลี่ยนแปลงแก่สถานะฮาร์ดแวร์ (State Mutation) เช่น การสั่งเปิด-ปิดรีเลย์</div>
+<ol>
+<li><strong>ผลกระทบของ HTTP Polling ต่อไมโครคอนโทรลเลอร์?</strong></li>
+</ol>
+<div class="qa-box">HTTP Polling ทำให้บอร์ดต้องรับและตอบคำขอพร้อม HTTP Header ขนาดใหญ่ซ้ำๆ ทุก 1-2 วินาที ต้องจัดสรร Buffer และประมวลผล TCP Handshake ตลอดเวลา ทำให้สูญเสียรอบการทำงานของ CPU และเปลือง RAM หากต้องการส่งข้อมูลแบบสองทางเรียลไทม์ ควรเลือกใช้ <strong>WebSockets (Port 81)</strong> แทน</div>
+<ol>
+<li>**ความจำเป็นของ Header CORS (<code>Access-Control-Allow-Origin: *</code>)?**</li>
+</ol>
+<div class="qa-box">เป็นมาตรฐานความปลอดภัยของเบราว์เซอร์ (Same-Origin Policy) ที่ป้องกันไม่ให้สคริปต์จากโดเมนหนึ่งส่งคำขอไปยังอีกโดเมนหนึ่ง หากไม่ใส่ Header นี้ เบราว์เซอร์จะบล็อกคำขอ AJAX/Fetch และแจ้งข้อผิดพลาด CORS Policy ทันที</div>
+
+    </section>
+
+    
+    <section class="card">
+      <div class="code-card-top">
+        <h2 style="margin:0;border:none;padding:0;"><i class="fa-solid fa-file-code"></i> ซอร์สโค้ดเฉลยฉบับสมบูรณ์ (solution/lab4_1_solution.ino)</h2>
+        <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+          <a href="solution/lab4_1_solution.ino" download="lab4_1_solution.ino" class="btn-copy"><i class="fa-solid fa-download"></i> ดาวน์โหลดไฟล์</a>
+          <button type="button" class="btn-copy" onclick="copyText('fullSolCode')"><i class="fa-regular fa-copy"></i> คัดลอกโค้ดทั้งหมด</button>
+        </div>
+      </div>
+      <pre id="fullSolCode" style="max-height:520px;overflow:auto;">/**
+ * Lab 4.1: HTTP GET / POST Web Server &amp; REST API (Arduino IDE Sketch)
+ * Features:
+ *  - REST API on Port 80 (GET /api/data, POST /api/relay).
+ *  - SSD1306 OLED Display (I2C 0x3C).
+ *  - DHT11 temperature/humidity, Fan Relay, and GPIO 0 debounced button.
+ *  - CORS support for cross-domain web app calls.
+ */
+
+#include &lt;Arduino.h&gt;
+#include &lt;Wire.h&gt;
+#include &lt;Adafruit_GFX.h&gt;
+#include &lt;Adafruit_SSD1306.h&gt;
+#if defined(ESP8266)
+  #include &lt;ESP8266WiFi.h&gt;
+  #include &lt;ESP8266WebServer.h&gt;
+  ESP8266WebServer server(80);
+  #define DHTPIN 2
+  #define FAN_RELAY_PIN 13
+  #define BUTTON_PIN 0
+#elif defined(ESP32)
+  #include &lt;WiFi.h&gt;
+  #include &lt;WebServer.h&gt;
+  WebServer server(80);
+  #define DHTPIN 33
+  #define FAN_RELAY_PIN 5
+  #define BUTTON_PIN 0
+#endif
+#include &lt;ArduinoJson.h&gt;
+#include &lt;DHT.h&gt;
+#include &lt;LittleFS.h&gt;
+
+const char* ssid = "iot_512";
+const char* password = "iot123456";
+
+Adafruit_SSD1306 display(128, 64, &amp;Wire, -1);
+DHT dht(DHTPIN, DHT11);
+
+float temperature = 0.0;
+float humidity = 0.0;
+bool relayState = false;
+int toggleCount = 0;
+bool oledAvailable = false;
+
+void updateOledDisplay(const char* statusMsg = "") {
+  if (!oledAvailable) return;
+  display.clearDisplay();
+  display.setTextSize(1);
+  display.setTextColor(SSD1306_WHITE);
+  display.setCursor(8, 0);
+  display.print("HTTP REST SERVER");
+  display.drawLine(0, 10, 128, 10, SSD1306_WHITE);
+  
+  display.setCursor(0, 14);
+  if (isnan(temperature)) display.print("Temp: -- C");
+  else display.printf("Temp: %.1f C", temperature);
+  
+  display.setCursor(0, 24);
+  if (isnan(humidity)) display.print("Humid: -- %%");
+  else display.printf("Humid: %.1f %%", humidity);
+  
+  display.setCursor(0, 35);
+  if (statusMsg &amp;&amp; strlen(statusMsg) &gt; 0) display.print(statusMsg);
+  else { display.print("IP: "); display.print(WiFi.localIP()); }
+  
+  display.drawLine(0, 48, 128, 48, SSD1306_WHITE);
+  display.setCursor(0, 52);
+  display.printf("Fan:%s | Cnt:%d", relayState ? "ON" : "OFF", toggleCount);
+  display.display();
+}
+
+void handleGetData() {
+  server.sendHeader("Access-Control-Allow-Origin", "*");
+  server.sendHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
+  server.sendHeader("Access-Control-Allow-Headers", "Content-Type");
+
+  JsonDocument doc;
+  doc["temp"] = isnan(temperature) ? 0.0 : (round(temperature * 10.0) / 10.0);
+  doc["humidity"] = isnan(humidity) ? 0.0 : (round(humidity * 10.0) / 10.0);
+  doc["relay"] = relayState;
+  doc["press"] = toggleCount;
+  doc["ip"] = WiFi.localIP().toString();
+  
+  String jsonStr;
+  serializeJson(doc, jsonStr);
+  server.send(200, "application/json", jsonStr);
+}
+
+void handleSetRelay() {
+  server.sendHeader("Access-Control-Allow-Origin", "*");
+  server.sendHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
+  server.sendHeader("Access-Control-Allow-Headers", "Content-Type");
+
+  if (!server.hasArg("plain")) {
+    server.send(400, "application/json", "{\"error\": \"Missing Request Body\"}");
+    return;
+  }
+
+  JsonDocument doc;
+  DeserializationError error = deserializeJson(doc, server.arg("plain"));
+  if (error) {
+    server.send(400, "application/json", "{\"error\": \"Invalid JSON\"}");
+    return;
+  }
+
+  if (doc["relay"].is&lt;JsonVariant&gt;()) {
+    relayState = doc["relay"];
+  } else if (doc["action"].is&lt;JsonVariant&gt;() &amp;&amp; doc["action"] == "toggle") {
+    relayState = !relayState;
+  }
+
+  digitalWrite(FAN_RELAY_PIN, relayState ? HIGH : LOW);
+  updateOledDisplay("Relay Updated!");
+
+  JsonDocument resDoc;
+  resDoc["success"] = true;
+  resDoc["relay"] = relayState;
+  resDoc["message"] = relayState ? "Fan Relay Turned ON" : "Fan Relay Turned OFF";
+
+  String resStr;
+  serializeJson(resDoc, resStr);
+  server.send(200, "application/json", resStr);
+}
+
+void handleOptions() {
+  server.sendHeader("Access-Control-Allow-Origin", "*");
+  server.sendHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
+  server.sendHeader("Access-Control-Allow-Headers", "Content-Type");
+  server.send(204);
+}
+
+void handleFileRequest() {
+  String path = server.uri();
+  if (path.endsWith("/")) path += "index.html";
+
+  String contentType = "text/plain";
+  if (path.endsWith(".html")) contentType = "text/html";
+  else if (path.endsWith(".css")) contentType = "text/css";
+  else if (path.endsWith(".js")) contentType = "application/javascript";
+  else if (path.endsWith(".json")) contentType = "application/json";
+
+  if (LittleFS.exists(path)) {
+    File file = LittleFS.open(path, "r");
+    server.streamFile(file, contentType);
+    file.close();
+    return;
+  }
+
+  if (server.uri() == "/") {
+    String html = "&lt;!DOCTYPE html&gt;&lt;html lang='th'&gt;&lt;head&gt;&lt;meta charset='UTF-8'&gt;"
+                  "&lt;title&gt;ESP32 HTTP REST Dashboard&lt;/title&gt;&lt;/head&gt;&lt;body&gt;"
+                  "&lt;h2&gt;ESP REST API Server is Online&lt;/h2&gt;&lt;/body&gt;&lt;/html&gt;";
+    server.send(200, "text/html; charset=utf-8", html);
+    return;
+  }
+  server.send(404, "text/plain", "404 Not Found");
+}
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(FAN_RELAY_PIN, OUTPUT);
+  pinMode(BUTTON_PIN, INPUT_PULLUP);
+  digitalWrite(FAN_RELAY_PIN, LOW);
+  
+  dht.begin();
+  
+  if (display.begin(SSD1306_SWITCHCAPVCC, 0x3C)) {
+    oledAvailable = true;
+    display.clearDisplay();
+    display.setTextSize(1);
+    display.setTextColor(SSD1306_WHITE);
+    display.setCursor(0, 20);
+    display.println("Connecting WiFi...");
+    display.display();
+  }
+
+  WiFi.begin(ssid, password);
+  while (WiFi.status() != WL_CONNECTED) {
+    delay(500);
+    Serial.print(".");
+  }
+  Serial.println("\nWiFi Connected: " + WiFi.localIP().toString());
+
+  #if defined(ESP8266)
+  LittleFS.begin();
+  #elif defined(ESP32)
+  LittleFS.begin(true);
+  #endif
+
+  server.on("/api/data", HTTP_GET, handleGetData);
+  server.on("/api/relay", HTTP_POST, handleSetRelay);
+  server.on("/api/data", HTTP_OPTIONS, handleOptions);
+  server.on("/api/relay", HTTP_OPTIONS, handleOptions);
+  server.onNotFound(handleFileRequest);
+  server.begin();
+
+  updateOledDisplay("Server Ready");
+}
+
+void loop() {
+  server.handleClient();
+
+  int reading = digitalRead(BUTTON_PIN);
+  static bool lastButtonState = HIGH;
+  static bool currentButtonState = HIGH;
+  static unsigned long lastDebounceTime = 0;
+
+  if (reading != lastButtonState) {
+    lastDebounceTime = millis();
+  }
+
+  if ((millis() - lastDebounceTime) &gt; 50) {
+    if (reading != currentButtonState) {
+      currentButtonState = reading;
+      if (currentButtonState == LOW) {
+        relayState = !relayState;
+        toggleCount++;
+        digitalWrite(FAN_RELAY_PIN, relayState ? HIGH : LOW);
+        updateOledDisplay("Button Toggled!");
+      }
+    }
+  }
+  lastButtonState = reading;
+
+  static unsigned long lastSensorRead = 0;
+  if (millis() - lastSensorRead &gt; 2000) {
+    lastSensorRead = millis();
+    temperature = dht.readTemperature();
+    humidity = dht.readHumidity();
+    updateOledDisplay();
+  }
+  delay(1);
+}
+</pre>
+    </section>
+  </div>
+
+  <script>
+    function copyText(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      navigator.clipboard.writeText(el.innerText).then(() => alert('คัดลอกโค้ดเรียบร้อยแล้ว!'));
+    }
+  </script>
+</body>
+</html>

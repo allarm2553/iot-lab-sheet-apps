@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🔑 คู่มือเฉลยใบงานที่ 4.2 (สำหรับครูผู้สอน): ระบบ Web Server พร้อม Interactive Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Sarabun:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --bg: #0b1120;
+      --card: rgba(30, 41, 59, 0.82);
+      --border: rgba(148, 163, 184, 0.2);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --cyan: #38bdf8;
+      --emerald: #34d399;
+      --amber: #fbbf24;
+      --indigo: #818cf8;
+      --mono: 'JetBrains Mono', monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Sarabun', sans-serif;
+      background: linear-gradient(135deg, #0f172a, #020617);
+      color: var(--text);
+      line-height: 1.65;
+      padding: 2rem 1rem 3rem;
+    }
+    .container { max-width: 1020px; margin: 0 auto; }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-bottom: 1.5rem;
+    }
+    .badge-teacher {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      background: rgba(245, 158, 11, 0.16);
+      color: #fbbf24;
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      padding: 0.35rem 0.9rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+    .btn {
+      border: none;
+      border-radius: 9px;
+      padding: 0.5rem 0.95rem;
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      color: #fff;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .btn-print { background: linear-gradient(135deg, #6366f1, #4f46e5); }
+    .btn-back { background: rgba(51, 65, 85, 0.9); }
+    .btn-copy { background: rgba(56, 189, 248, 0.2); border: 1px solid rgba(56, 189, 248, 0.45); color: #7dd3fc; font-size: 0.78rem; padding: 0.3rem 0.7rem; }
+
+    h1 {
+      font-family: 'Outfit', 'Sarabun', sans-serif;
+      font-size: 1.85rem;
+      color: #38bdf8;
+      margin-bottom: 0.35rem;
+    }
+    .subtitle { color: var(--muted); font-size: 0.95rem; margin-bottom: 1.5rem; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.35rem 1.5rem;
+      margin-bottom: 1.25rem;
+      backdrop-filter: blur(10px);
+    }
+    h2 {
+      font-family: 'Outfit', 'Sarabun', sans-serif;
+      font-size: 1.18rem;
+      color: #7dd3fc;
+      margin-bottom: 0.85rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+      padding-bottom: 0.55rem;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; margin-top: 0.4rem; }
+    th { background: rgba(15, 23, 42, 0.9); color: #bae6fd; padding: 0.65rem 0.75rem; text-align: left; }
+    td { padding: 0.6rem 0.75rem; border-top: 1px solid rgba(148, 163, 184, 0.14); vertical-align: top; }
+    code {
+      font-family: var(--mono);
+      background: rgba(15, 23, 42, 0.85);
+      color: #34d399;
+      padding: 0.12rem 0.42rem;
+      border-radius: 5px;
+      font-size: 0.84rem;
+    }
+    .ans-pill {
+      display: inline-block;
+      background: rgba(16, 185, 129, 0.16);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      padding: 0.15rem 0.55rem;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 0.82rem;
+    }
+    .qa-box {
+      background: rgba(15, 23, 42, 0.7);
+      border-left: 4px solid #38bdf8;
+      border-radius: 10px;
+      padding: 0.9rem 1.05rem;
+      margin-bottom: 0.85rem;
+    }
+    .qa-box strong { color: #e2e8f0; display: block; margin-bottom: 0.35rem; }
+    .qa-box p { color: #cbd5e1; font-size: 0.92rem; }
+    pre {
+      background: #020617;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 10px;
+      padding: 1rem;
+      overflow-x: auto;
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      line-height: 1.55;
+      color: #e2e8f0;
+      margin-top: 0.5rem;
+    }
+    @media print {
+      body { background: #fff !important; color: #000 !important; padding: 0 !important; }
+      .topbar .btn, .btn-copy { display: none !important; }
+      .card { background: #fff !important; border: 1px solid #cbd5e1 !important; color: #000 !important; page-break-inside: avoid; }
+      h1, h2 { color: #0f172a !important; }
+      .qa-box, pre, code { background: #f8fafc !important; color: #0f172a !important; border-color: #cbd5e1 !important; }
+      th { background: #e2e8f0 !important; color: #0f172a !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <span class="badge-teacher"><i class="fa-solid fa-key"></i> เอกสารเฉพาะครูผู้สอน (Teacher Solution &amp; Grading Guide)</span>
+      <div style="display:flex;gap:0.5rem;">
+        <a href="index.html" class="btn btn-back"><i class="fa-solid fa-arrow-left"></i> กลับหน้าใบงาน 4.2</a>
+        <button type="button" class="btn btn-print" onclick="window.print()"><i class="fa-solid fa-print"></i> พิมพ์ / บันทึก PDF</button>
+      </div>
+    </div>
+
+    <h1>คู่มือเฉลยใบงานที่ 4.2: การสร้างระบบ Web Server พร้อม Interactive Dashboard</h1>
+    <p class="subtitle">เฉลยคำตอบครบทุกส่วน (Code Blanks, Quiz 5 ข้อ, คำถามวิเคราะห์ 3 ข้อ, โค้ดเฉลยฉบับสมบูรณ์ และเกณฑ์การให้คะแนน 10.0 คะแนน)</p>
+
+    <!-- 1. Rubric -->
+    <section class="card">
+      <h2><i class="fa-solid fa-scale-balanced"></i> 1. เกณฑ์การให้คะแนน (10.0-Point Grading Rubric)</h2>
+      <table>
+        <thead>
+          <tr><th>องค์ประกอบการประเมิน</th><th style="width:120px;text-align:center;">คะแนนเต็ม</th><th>เกณฑ์การตรวจอัตโนมัติ / ครูผู้สอน</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>1. เติมคำในโครงสร้างโค้ด 5 ช่อง (Code Blanks)</td><td style="text-align:center;"><strong>1.50</strong></td><td>ข้อละ 0.30 คะแนน ตรวจความถูกต้องด้วย Regex</td></tr>
+          <tr><td>2. แบบทดสอบปรนัย 5 ข้อ (Quiz)</td><td style="text-align:center;"><strong>2.00</strong></td><td>ข้อละ 0.40 คะแนน (เฉลย: 1ข, 2ก, 3ค, 4ข, 5ก)</td></tr>
+          <tr><td>3. โค้ดโจทย์ท้าทาย (Challenge Code)</td><td style="text-align:center;"><strong>2.50</strong></td><td>ตรวจองค์ประกอบ 5 ด้าน (ด้านละ 0.50): <code>LittleFS</code>, REST Routes, <code>ArduinoJson</code>, Mode/Relay Control, และ Fail-Safe/Health (<code>isnan</code>/<code>RSSI</code>/<code>getFreeHeap</code>)</td></tr>
+          <tr><td>4. คำถามวิเคราะห์เชิงลึก 3 ข้อ</td><td style="text-align:center;"><strong>2.50</strong></td><td>ข้อ 1 (0.85) + ข้อ 2 (0.85) + ข้อ 3 (0.80) พิมพ์อธิบายครบประเด็น</td></tr>
+          <tr><td>5. แนบหลักฐานการทดลอง (Attachments)</td><td style="text-align:center;"><strong>1.00</strong></td><td>ภาพหน้าจอ Dashboard (0.50) + ไฟล์โค้ด <code>.ino/.cpp/.zip</code> (0.50)</td></tr>
+          <tr><td>6. สรุปผลการทดลอง (Conclusion)</td><td style="text-align:center;"><strong>0.50</strong></td><td>สรุปผลการทดลองอย่างชัดเจน (ความยาว &ge; 80–100 ตัวอักษร)</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- 2. Code Blanks -->
+    <section class="card">
+      <h2><i class="fa-solid fa-code"></i> 2. เฉลยช่องว่างโค้ดโปรแกรม 5 จุด (1.50 คะแนน)</h2>
+      <table>
+        <thead>
+          <tr><th style="width:90px;">ช่องที่</th><th>คำตอบที่ถูกต้อง</th><th>คำอธิบายหน้าที่การทำงาน</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>ช่องที่ 1</strong></td><td><code>LittleFS.open(path, "r")</code></td><td>เปิดไฟล์หน้าเว็บจากระบบไฟล์ LittleFS ในโหมดอ่าน (Read-Only)</td></tr>
+          <tr><td><strong>ช่องที่ 2</strong></td><td><code>server.streamFile(file, getContentType(path))</code><br><small style="color:#94a3b8;">(หรือ <code>server.streamFile(file, contentType)</code>)</small></td><td>สตรีมไฟล์ไปยังเบราว์เซอร์ทีละก้อน (Chunked) เพื่อประหยัด Heap RAM</td></tr>
+          <tr><td><strong>ช่องที่ 3</strong></td><td><code>server.on("/api/dashboard", HTTP_GET, handleDashboard)</code></td><td>ลงทะเบียน REST API เมธอด GET สำหรับส่งข้อมูล JSON Telemetry</td></tr>
+          <tr><td><strong>ช่องที่ 4</strong></td><td><code>server.on("/api/control", HTTP_POST, handleControl)</code></td><td>ลงทะเบียน REST API เมธอด POST สำหรับรับคำสั่งควบคุมโหมด/รีเลย์</td></tr>
+          <tr><td><strong>ช่องที่ 5</strong></td><td><code>fetch('/api/dashboard')</code></td><td>ฝั่ง JavaScript Dashboard เรียกขอข้อมูล JSON แบบ Asynchronous</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- 3. Quiz -->
+    <section class="card">
+      <h2><i class="fa-solid fa-list-check"></i> 3. เฉลยแบบทดสอบปรนัย 5 ข้อ (2.00 คะแนน)</h2>
+      <table>
+        <thead>
+          <tr><th style="width:75px;">ข้อที่</th><th style="width:110px;">คำตอบ</th><th>เหตุผลประกอบ</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>ข้อ 1</strong></td><td><span class="ans-pill">ข (1b)</span></td><td>การเก็บ HTML/CSS/JS ใน LittleFS แยกส่วนหน้าเว็บออกจาก C++ ช่วยประหยัด RAM ลดการเกิด Heap Fragmentation และแก้ไขหน้าตา Dashboard ได้โดยไม่ต้องคอมไพล์เฟิร์มแวร์ใหม่ทั้งหมด</td></tr>
+          <tr><td><strong>ข้อ 2</strong></td><td><span class="ans-pill">ก (2a)</span></td><td><code>server.streamFile()</code> อ่านและส่งข้อมูลจาก Flash ทีละก้อน (Chunked Streaming) ไม่ต้องจอง RAM ก้อนใหญ่สำหรับไฟล์ทั้งไฟล์ ช่วยป้องกันบอร์ดค้างหรือ Out-of-Memory Reboot</td></tr>
+          <tr><td><strong>ข้อ 3</strong></td><td><span class="ans-pill">ค (3c)</span></td><td>การวาดมาตรวัดด้วย SVG และกราฟด้วย HTML5 Canvas เองทำให้ Dashboard โหลดเร็วและทำงานได้ 100% ในเครือข่าย Local LAN แบบออฟไลน์ที่ไม่มีอินเทอร์เน็ต</td></tr>
+          <tr><td><strong>ข้อ 4</strong></td><td><span class="ans-pill">ข (4b)</span></td><td>การเปลี่ยนสถานะฮาร์ดแวร์ (State Mutation) ต้องใช้ <code>HTTP POST /api/control</code> พร้อมส่ง JSON Payload เช่น <code>{"autoMode":false,"fan":true}</code> ใน Request Body</td></tr>
+          <tr><td><strong>ข้อ 5</strong></td><td><span class="ans-pill">ก (5a)</span></td><td>ค่า <code>rssi</code>, <code>freeHeap</code> และ <code>uptimeSec</code> เป็นข้อมูล System Health ช่วยเฝ้าระวังความแรง Wi-Fi ตรวจจับปัญหา Memory Leak (RAM ลดลงเรื่อยๆ) และความเสถียรของระบบ</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- 4. Analytical Questions -->
+    <section class="card">
+      <h2><i class="fa-solid fa-brain"></i> 4. แนวคำตอบคำถามวิเคราะห์เชิงลึก 3 ข้อ (2.50 คะแนน) &amp; สรุปผล (0.50 คะแนน)</h2>
+      <div class="qa-box">
+        <strong>ข้อ 1. เหตุใดการเก็บไฟล์หน้าเว็บ Dashboard ไว้ใน LittleFS และส่งด้วย <code>server.streamFile()</code> จึงเสถียรกว่าการต่อ String HTML ยาวๆ ในโค้ด C++?</strong>
+        <p><strong>แนวคำตอบ:</strong> การต่อตัวแปร <code>String html += "..."</code> ยาวๆ ในโค้ด C++ จะเกิดการจองและคืนหน่วยความจำ Heap RAM ซ้ำๆ ทำให้เกิด <strong>Heap Fragmentation</strong> จนหน่วยความจำไม่ต่อเนื่องและบอร์ดรีสตาร์ทเอง (Watchdog/OOM Reset) ส่วนการเก็บไฟล์ไว้ใน Flash (LittleFS) แล้วใช้ <code>server.streamFile()</code> จะอ่านส่งทีละก้อนเล็กๆ ใช้ RAM น้อยและคงที่ รวมถึงแก้ไขดีไซน์หน้าเว็บได้สะดวกกว่า</p>
+      </div>
+      <div class="qa-box">
+        <strong>ข้อ 2. การออกแบบ Dashboard แบบ Offline-First (วาดกราฟด้วย SVG/Canvas เองแทนการโหลดจาก CDN) มีความสำคัญอย่างไรในงาน IoT จริง?</strong>
+        <p><strong>แนวคำตอบ:</strong> ระบบ IoT ในโรงเรือน โรงงาน หรือพื้นที่ห่างไกลมักทำงานในเครือข่าย Local Wi-Fi ที่ไม่มีอินเทอร์เน็ตหรืออินเทอร์เน็ตไม่เสถียร หากหน้าเว็บอ้างอิงไลบรารีจาก CDN ภายนอก (เช่น Chart.js, Bootstrap) เมื่อเน็ตหลุดหน้าเว็บจะโหลดค้างหรือกราฟไม่แสดงผล การออกแบบแบบ Offline-First ด้วย SVG/Canvas และ CSS ภายในไฟล์เองจึงรับประกันได้ว่าผู้ใช้งานจะควบคุมและดูข้อมูลได้ตลอดเวลา 100%</p>
+      </div>
+      <div class="qa-box">
+        <strong>ข้อ 3. หากสังเกตเห็นค่า <code>freeHeap</code> บนหน้า Dashboard ลดลงเรื่อยๆ ทุกนาทีจนบอร์ดรีสตาร์ทเอง เกิดจากสาเหตุใดได้บ้าง และควรแก้ไขอย่างไร?</strong>
+        <p><strong>แนวคำตอบ:</strong> เกิดจากปัญหา <strong>Memory Leak</strong> หรือ <strong>Heap Fragmentation</strong> เช่น การสร้างตัวแปร <code>String</code> ขนาดใหญ่ซ้ำๆ ใน <code>loop()</code>, การไม่ปิดไฟล์หลังเปิดอ่าน (<code>file.close()</code>), หรือการจองหน่วยความจำ Dynamic (<code>new</code>/<code>malloc</code>) แล้วไม่คืน <strong>แนวทางแก้ไข:</strong> ปิด File/Client ทุกครั้งหลังใช้งาน, หลีกเลี่ยงการต่อ String ในลูป (ใช้ <code>char[]</code> / <code>snprintf</code> หรือ <code>JsonDocument</code> แบบ Local Scope), และลดความถี่ในการ Polling ให้อยู่ในระดับที่เหมาะสม (1–2 วินาที)</p>
+      </div>
+      <div class="qa-box" style="border-left-color:#10b981;">
+        <strong>แนวคำตอบสรุปผลการทดลอง (0.50 คะแนน):</strong>
+        <p>จากการทดลองสามารถสร้างระบบ Embedded Web Server บน ESP32/ESP8266 โดยเก็บหน้าเว็บ Dashboard (HTML/CSS/JS) ไว้ใน LittleFS และเชื่อมต่อข้อมูลผ่าน REST API (<code>GET /api/dashboard</code> และ <code>POST /api/control</code>) ได้สำเร็จ หน้าเว็บสามารถแสดงค่าอุณหภูมิ ความชื้น ค่า VR ผ่านมาตรวัด SVG Gauge และกราฟ Canvas แบบเรียลไทม์ สั่งสลับโหมด AUTO/MANUAL และควบคุมรีเลย์พัดลม/พ่นหมอกได้พร้อมแสดงสถานะบนจอ OLED SSD1306 รวมถึงมีระบบ Fail-Safe ตัดการทำงานรีเลย์เมื่อเซ็นเซอร์หลุด</p>
+      </div>
+    </section>
+
+    <!-- 5. Reference Code -->
+    <section class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;margin-bottom:0.65rem;border-bottom:1px solid rgba(148,163,184,0.16);padding-bottom:0.55rem;">
+        <h2 style="margin:0;border:none;padding:0;"><i class="fa-solid fa-microchip"></i> 5. โค้ดเฉลยหลัก (Challenge Solution — 2.50 คะแนน)</h2>
+        <div style="display:flex;gap:0.4rem;">
+          <a href="solution/lab4_2_solution.ino" download="lab4_2_solution.ino" class="btn btn-copy"><i class="fa-solid fa-download"></i> โหลด .ino ฉบับเต็ม</a>
+          <button type="button" class="btn btn-copy" onclick="copySolutionSnippet()"><i class="fa-regular fa-copy"></i> คัดลอกโค้ดส่วนสำคัญ</button>
+        </div>
+      </div>
+      <pre id="solSnippet">// 1. GET /api/dashboard (Telemetry + System Health)
+void handleDashboard() {
+  sendCorsHeaders();
+  JsonDocument doc;
+  doc["temp"]          = isnan(temperature) ? 0.0 : (round(temperature * 10.0) / 10.0);
+  doc["humidity"]      = isnan(humidity) ? 0.0 : (round(humidity * 10.0) / 10.0);
+  doc["vrRaw"]         = vrRaw;
+  doc["vrPercent"]     = round(vrPercent * 10.0) / 10.0;
+  doc["autoMode"]      = autoMode;
+  doc["fan"]           = fanState;
+  doc["mist"]          = mistState;
+  doc["tempThreshold"] = tempThreshold;
+  doc["humThreshold"]  = humThreshold;
+  doc["ip"]            = WiFi.localIP().toString();
+  doc["rssi"]          = WiFi.RSSI();
+  doc["freeHeap"]      = ESP.getFreeHeap();
+  doc["uptimeSec"]     = millis() / 1000;
+  String jsonStr;
+  serializeJson(doc, jsonStr);
+  server.send(200, "application/json", jsonStr);
+}
+
+// 2. POST /api/control (AUTO/MANUAL + Relays + Thresholds)
+void handleControl() {
+  sendCorsHeaders();
+  JsonDocument doc;
+  if (deserializeJson(doc, server.arg("plain"))) {
+    server.send(400, "application/json", "{\"error\":\"Invalid JSON\"}");
+    return;
+  }
+  if (doc["autoMode"].is&lt;bool&gt;())      autoMode = doc["autoMode"];
+  if (doc["tempThreshold"].is&lt;float&gt;()) tempThreshold = doc["tempThreshold"];
+  if (doc["humThreshold"].is&lt;float&gt;())  humThreshold = doc["humThreshold"];
+  if (!autoMode) {
+    if (doc["fan"].is&lt;bool&gt;())  fanState = doc["fan"];
+    if (doc["mist"].is&lt;bool&gt;()) mistState = doc["mist"];
+  }
+  applyOutputs();
+  updateOled("Dashboard Updated!");
+  server.send(200, "application/json", "{\"success\":true}");
+}
+
+// 3. Static LittleFS File Server
+void handleFileRequest() {
+  String path = server.uri();
+  if (path.endsWith("/")) path += "index.html";
+  if (LittleFS.exists(path)) {
+    File file = LittleFS.open(path, "r");
+    server.streamFile(file, getContentType(path));
+    file.close();
+    return;
+  }
+  server.send(404, "text/plain", "404 Not Found");
+}
+
+// 4. Hysteresis &amp; Fail-Safe inside loop()
+if (isnan(t) || isnan(h)) {
+  fanState = false; mistState = false; applyOutputs();
+  updateOled("SENSOR ERROR!");
+  return;
+}
+if (autoMode) {
+  if (temperature &gt;= tempThreshold) fanState = true;
+  else if (temperature &lt;= tempThreshold - 0.5) fanState = false;
+  if (humidity &lt;= humThreshold) mistState = true;
+  else if (humidity &gt;= humThreshold + 5.0) mistState = false;
+  applyOutputs();
+}</pre>
+    </section>
+  </div>
+
+  <script>
+    function copySolutionSnippet() {
+      const txt = document.getElementById('solSnippet').innerText;
+      navigator.clipboard.writeText(txt).then(() => alert('คัดลอกโค้ดเฉลยเรียบร้อยแล้ว!'));
+    }
+  </script>
+</body>
+</html>

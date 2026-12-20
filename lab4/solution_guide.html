@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🔑 คู่มือเฉลย (ผู้สอน): คู่มือการปฏิบัติการ ใบงานที่ 4: การส่งข้อมูลสองทางแบบเรียลไทม์ (Local WebSockets)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Sarabun:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --card: rgba(30, 41, 59, 0.84);
+      --border: rgba(148, 163, 184, 0.2);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --cyan: #38bdf8;
+      --mono: 'JetBrains Mono', monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Sarabun', sans-serif;
+      background: linear-gradient(135deg, #0f172a, #020617);
+      color: var(--text);
+      line-height: 1.7;
+      padding: 2rem 1rem 3rem;
+    }
+    .container { max-width: 1020px; margin: 0 auto; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1.4rem; }
+    .badge-teacher {
+      display: inline-flex; align-items: center; gap: 0.45rem;
+      background: rgba(245, 158, 11, 0.16); color: #fbbf24;
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      padding: 0.35rem 0.9rem; border-radius: 999px; font-size: 0.82rem; font-weight: 700;
+    }
+    .btn {
+      border: none; border-radius: 9px; padding: 0.5rem 0.95rem;
+      font-family: inherit; font-size: 0.85rem; font-weight: 600;
+      cursor: pointer; color: #fff; text-decoration: none;
+      display: inline-flex; align-items: center; gap: 0.4rem;
+    }
+    .btn-print { background: linear-gradient(135deg, #6366f1, #4f46e5); }
+    .btn-back { background: rgba(51, 65, 85, 0.9); }
+    .btn-copy {
+      background: rgba(56, 189, 248, 0.18); border: 1px solid rgba(56, 189, 248, 0.45);
+      color: #7dd3fc; font-size: 0.78rem; padding: 0.3rem 0.7rem; border-radius: 7px;
+      cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 0.35rem;
+    }
+    h1 { font-family: 'Outfit', 'Sarabun', sans-serif; font-size: 1.75rem; color: #38bdf8; margin-bottom: 0.35rem; }
+    .subtitle { color: var(--muted); font-size: 0.92rem; margin-bottom: 1.4rem; }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 1.4rem 1.55rem; margin-bottom: 1.25rem;
+      backdrop-filter: blur(10px);
+    }
+    h2 {
+      font-family: 'Outfit', 'Sarabun', sans-serif; font-size: 1.18rem; color: #7dd3fc;
+      margin: 1.25rem 0 0.75rem; border-bottom: 1px solid rgba(148, 163, 184, 0.16); padding-bottom: 0.45rem;
+    }
+    .card > h2:first-child { margin-top: 0; }
+    h3 { font-size: 1.03rem; color: #bae6fd; margin: 1rem 0 0.5rem; }
+    h4 { font-size: 0.95rem; color: #a5b4fc; margin: 0.85rem 0 0.4rem; }
+    p { margin-bottom: 0.65rem; color: #e2e8f0; }
+    ul, ol { margin: 0.4rem 0 0.85rem 1.4rem; color: #e2e8f0; }
+    li { margin-bottom: 0.35rem; }
+    hr.divider { border: none; border-top: 1px solid rgba(148, 163, 184, 0.16); margin: 1.25rem 0; }
+    code {
+      font-family: var(--mono); background: rgba(15, 23, 42, 0.85); color: #34d399;
+      padding: 0.12rem 0.4rem; border-radius: 5px; font-size: 0.84rem;
+    }
+    .pin-badge {
+      font-family: var(--mono); font-size: 0.8rem; padding: 0.12rem 0.45rem;
+      border-radius: 5px; background: rgba(99, 102, 241, 0.22); color: #c7d2fe;
+      border: 1px solid rgba(129, 140, 248, 0.38);
+    }
+    .ans-pill {
+      display: inline-block; background: rgba(16, 185, 129, 0.16); color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.4); padding: 0.15rem 0.6rem;
+      border-radius: 6px; font-weight: 700; font-family: var(--mono); font-size: 0.84rem;
+    }
+    .tbl-wrap { overflow-x: auto; margin: 0.65rem 0 1rem; border-radius: 10px; border: 1px solid rgba(148, 163, 184, 0.18); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th { background: rgba(15, 23, 42, 0.92); color: #bae6fd; padding: 0.6rem 0.75rem; text-align: left; }
+    td { padding: 0.55rem 0.75rem; border-top: 1px solid rgba(148, 163, 184, 0.14); vertical-align: top; }
+    .qa-box {
+      background: rgba(15, 23, 42, 0.72); border-left: 4px solid #38bdf8;
+      border-radius: 10px; padding: 0.85rem 1rem; margin: 0.65rem 0; color: #cbd5e1;
+    }
+    .code-box { background: #020617; border: 1px solid rgba(148, 163, 184, 0.22); border-radius: 10px; overflow: hidden; margin: 0.75rem 0 1rem; }
+    .code-head { background: rgba(30, 41, 59, 0.9); padding: 0.45rem 0.85rem; display: flex; justify-content: space-between; align-items: center; font-family: var(--mono); font-size: 0.78rem; color: #94a3b8; }
+    .code-card-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.75rem; border-bottom: 1px solid rgba(148, 163, 184, 0.16); padding-bottom: 0.55rem; }
+    pre {
+      background: #020617; padding: 0.95rem; overflow-x: auto;
+      font-family: var(--mono); font-size: 0.8rem; line-height: 1.55; color: #e2e8f0;
+    }
+    @media print {
+      body { background: #fff !important; color: #000 !important; padding: 0 !important; }
+      .topbar .btn, .btn-copy { display: none !important; }
+      .card { background: #fff !important; border: 1px solid #cbd5e1 !important; color: #000 !important; }
+      h1, h2, h3, h4, p, li, td { color: #0f172a !important; }
+      .qa-box, pre, code { background: #f8fafc !important; color: #0f172a !important; border-color: #cbd5e1 !important; }
+      th { background: #e2e8f0 !important; color: #0f172a !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <span class="badge-teacher"><i class="fa-solid fa-key"></i> คู่มือเฉลยเฉพาะครูผู้สอน (Teacher Solution Guide — lab4)</span>
+      <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+        <a href="index.html" class="btn btn-back"><i class="fa-solid fa-arrow-left"></i> กลับหน้าใบงาน</a>
+        <button type="button" class="btn btn-print" onclick="window.print()"><i class="fa-solid fa-print"></i> พิมพ์ / บันทึก PDF</button>
+      </div>
+    </div>
+
+    <h1>คู่มือการปฏิบัติการ ใบงานที่ 4: การส่งข้อมูลสองทางแบบเรียลไทม์ (Local WebSockets)</h1>
+    <p class="subtitle">เอกสารเฉลยใบงาน แนวคำตอบแบบทดสอบ คำถามวิเคราะห์ และซอร์สโค้ดอ้างอิงสำหรับครูผู้สอน</p>
+
+    
+    <section class="card">
+      <h2><i class="fa-solid fa-check-double"></i> ตารางเฉลยแบบทดสอบอัตโนมัติ (อ้างอิงจาก Code.gs)</h2>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th style="width:90px;">ข้อที่</th><th style="width:120px;">รหัสคำตอบ</th><th>คำอธิบาย / หมายเหตุ</th></tr></thead>
+          <tbody>
+            <tr><td><strong>ข้อ 1</strong></td><td><span class="ans-pill">1b</span></td><td>Full-Duplex persistent TCP connection on Port 81 reducing header overhead</td></tr>
+<tr><td><strong>ข้อ 2</strong></td><td><span class="ans-pill">2b</span></td><td>webSocket.broadcastTXT() broadcasts JSON payload to all connected clients</td></tr>
+<tr><td><strong>ข้อ 3</strong></td><td><span class="ans-pill">3a</span></td><td>ArduinoJson consolidates multiple sensor values into standard key-value</td></tr>
+<tr><td><strong>ข้อ 4</strong></td><td><span class="ans-pill">4c</span></td><td>WStype_TEXT event for incoming text messages from client</td></tr>
+<tr><td><strong>ข้อ 5</strong></td><td><span class="ans-pill">5a</span></td><td>Client sends JSON via ws.send() for immediate non-blocking hysteresis control</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <p>คู่มือการทดลองสร้างระบบควบคุมและแสดงผลแบบสองทาง (Full-Duplex Communication) ระหว่างหน้าเว็บแดชบอร์ดกับไมโครคอนโทรลเลอร์ ESP32 / ESP8266 ผ่านโปรโตคอล <strong>WebSockets (Port 81)</strong> ร่วมกับการแลกเปลี่ยนข้อมูลแบบ <strong>JSON (ArduinoJson v7)</strong></p>
+<hr class="divider">
+<h2>🎯 1. วัตถุประสงค์การเรียนรู้ (Objectives)</h2>
+<ol>
+<li>เข้าใจความแตกต่างระหว่าง <strong>HTTP Polling (Request-Response)</strong> และ <strong>WebSockets (Event-Driven Full-Duplex)</strong></li>
+<li>สามารถสร้าง <strong>WebSocketsServer (Port 81)</strong> บน ESP32 / ESP8266 เพื่อรับส่งข้อมูลกับเว็บบราวเซอร์ได้แบบเรียลไทม์</li>
+<li>สามารถเข้ารหัสและถอดรหัสข้อความ JSON ผ่านไลบรารี <code>ArduinoJson v7</code></li>
+<li>สามารถควบคุมเปิด-ปิดรีเลย์พัดลมและปั๊มหมอก และปรับค่าเกณฑ์อุณหภูมิ (Temperature Threshold) จากสไลเดอร์บนหน้าเว็บ พร้อมกระจายข้อมูลเซ็นเซอร์ (<code>broadcastTXT</code>) ไปยังทุกบราวเซอร์ที่เปิดอยู่พร้อมกัน</li>
+</ol>
+<hr class="divider">
+<h2>🔌 2. รายการอุปกรณ์และการเชื่อมต่อวงจร (Hardware Wiring)</h2>
+<div class="tbl-wrap"><table><thead><tr><th>อุปกรณ์ / สัญญาณ</th><th>หน้าที่ทางตรรกะ</th><th>ESP32 (IPST-WiFi)</th><th>ESP8266 (AX-WiFi)</th><th>คำอธิบายและหมายเหตุ</th></tr></thead><tbody><tr><td><strong>DHT11 Sensor</strong></td><td>วัดอุณหภูมิและความชื้น</td><td><span class="pin-badge">GPIO 33</span></td><td><span class="pin-badge">GPIO 2 (D4)</span></td><td>Data Line (Pull-up 10k)</td></tr><tr><td><strong>Potentiometer (VR)</strong></td><td>อินพุตแอนะล็อกปรับเกณฑ์</td><td><span class="pin-badge">GPIO 36 (KNOB)</span></td><td><span class="pin-badge">A0 (ADC0)</span></td><td>0-4095 (12-bit) / 0-1023 (10-bit)</td></tr><tr><td><strong>Fan Relay</strong></td><td>รีเลย์ขับพัดลมระบายความร้อน</td><td><span class="pin-badge">GPIO 5</span></td><td><span class="pin-badge">GPIO 13 (D7)</span></td><td>ควบคุมพัดลมอัตโนมัติ (Active HIGH)</td></tr><tr><td><strong>Mist Relay</strong></td><td>รีเลย์ปั๊มพ่นหมอก</td><td><span class="pin-badge">GPIO 23</span></td><td><span class="pin-badge">GPIO 16 (D0)</span></td><td>ควบคุมความชื้น (Active HIGH)</td></tr><tr><td><strong>Push Button</strong></td><td>ปุ่มกดสวิตช์ Manual Input</td><td><span class="pin-badge">GPIO 0 (SW1)</span></td><td><span class="pin-badge">GPIO 0 (D3)</span></td><td>Active LOW (Internal Pull-up)</td></tr><tr><td><strong>OLED Display</strong></td><td>จอแสดงผล I2C (0x3C)</td><td><span class="pin-badge">SDA: 21 / SCL: 22</span></td><td><span class="pin-badge">SDA: 4 / SCL: 5</span></td><td>SSD1306 128x64 พิกเซล</td></tr></tbody></table></div>
+<hr class="divider">
+<h2>🌐 3. สถาปัตยกรรมการสื่อสาร WebSockets vs HTTP Polling</h2>
+<div class="code-box"><div class="code-head"><span>text</span><button type="button" class="btn-copy" onclick="copyText('cb_l9h05v')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_l9h05v">[วิธีแบบเดิม: HTTP Polling ทุก 2 วินาที]
+Browser ── [GET /api/data + HTTP Header 500 Bytes] ──&gt; ESP32 ──&gt; [HTTP 200 OK + JSON] ──&gt; Browser
+(สิ้นเปลืองแบนด์วิดท์ เสียรอบ CPU และเกิด Latency สูง)
+
+[วิธีแบบ Real-time: WebSockets Port 81]
+Browser ── [HTTP Upgrade Request] ──&gt; ESP32 ── [101 Switching Protocols] ──&gt; Browser
+   │                                                                            │
+   ▼                                                                            ▼
+Browser &lt;═════════════════ [ Persistent TCP Full-Duplex Tunnel ] ════════════════&gt; ESP32
+(ส่งข้อมูลสองทางทันทีเมื่อมี Event ด้วย Overhead เพียง 2-6 Bytes ตอบสนองระดับมิลลิวินาที)</pre></div>
+<hr class="divider">
+<h2>✍️ 4. เฉลยช่องว่างโค้ดโปรแกรม (Code Blanks)</h2>
+<ol>
+<li><strong>ช่องที่ 1:</strong> <code>LittleFS.open(path, "r")</code> &rarr; เปิดอ่านไฟล์ HTML/CSS/JS จาก Flash Memory</li>
+<li><strong>ช่องที่ 2:</strong> <code>deserializeJson(doc, payload, length)</code> &rarr; ถอดรหัสข้อความ JSON Payload ที่ส่งมาจาก Client</li>
+<li><strong>ช่องที่ 3:</strong> <code>serializeJson(doc, output)</code> &rarr; แปลง JSON Document เป็น String เพื่อเตรียมส่งออก</li>
+<li><strong>ช่องที่ 4:</strong> <code>webSocket.broadcastTXT(output)</code> &rarr; ส่งข้อความกระจายไปยังทุก Web Browser ที่เชื่อมต่ออยู่</li>
+<li><strong>ช่องที่ 5:</strong> <code>JSON.stringify(msg)</code> &rarr; แปลง JavaScript Object เป็น JSON String ในฝั่ง Client</li>
+</ol>
+<hr class="divider">
+<h2>🧠 5. เฉลยแบบทดสอบและคำถามท้ายการทดลอง</h2>
+<h3>แบบทดสอบปรนัย (Quiz):</h3>
+<ul>
+<li><strong>ข้อที่ 1 (ตอบ ข - 1b):</strong> WebSockets ทำงานแบบ Full-Duplex ผ่านการเชื่อมต่อ TCP ครั้งเดียว ทำให้ส่งข้อมูลสองทางได้ทันทีโดยไม่ต้องส่ง HTTP Header ซ้ำๆ</li>
+<li><strong>ข้อที่ 2 (ตอบ ข - 2b):</strong> ฟังก์ชัน <code>broadcastTXT()</code> กระจายข้อความ JSON ไปยังทุก Web Browser Client ที่เชื่อมต่ออยู่พร้อมกันแบบเรียลไทม์</li>
+<li><strong>ข้อที่ 3 (ตอบ ก - 3a):</strong> <code>ArduinoJson</code> ช่วยรวมข้อมูลหลายค่าเป็นโครงสร้าง Key-Value ที่เป็นมาตรฐาน และฝั่ง JavaScript แปลงค่าได้ทันทีด้วย <code>JSON.parse()</code></li>
+<li><strong>ข้อที่ 4 (ตอบ ค - 4c):</strong> เหตุการณ์ที่ระบุว่ามีข้อความ String ส่งมาจาก Client คือ <code>WStype_TEXT</code></li>
+<li><strong>ข้อที่ 5 (ตอบ ก - 5a):</strong> บราวเซอร์ส่งข้อความ JSON ผ่าน <code>ws.send()</code> ไปยัง ESP ทันที เพื่อนำค่าใหม่ไปคำนวณ Hysteresis โดยไม่ต้องโหลดหน้าเว็บใหม่</li>
+</ul>
+<h3>คำถามวิเคราะห์เชิงลึก:</h3>
+<ol>
+<li><strong>เปรียบเทียบความแตกต่างระหว่าง HTTP Request-Response และ WebSocket Full-Duplex?</strong></li>
+</ol>
+<div class="qa-box">HTTP ต้องสร้างการเชื่อมต่อใหม่และส่ง Header ขนาดใหญ่ทุกครั้งที่ต้องการข้อมูล ทำให้เกิด Latency สูง ส่วน WebSocket ทำ Handshake ครั้งเดียวแล้วเปิดท่อ TCP ค้างไว้ ทำให้ส่งข้อมูลได้ทั้งสองทางทันทีที่มีการเปลี่ยนแปลงสถานะ ช่วยประหยัดแบนด์วิดท์และลด Latency ลงเหลือหลักมิลลิวินาที</div>
+<ol>
+<li><strong>โครงสร้าง JSON มีประโยชน์อย่างไรในงาน IoT?</strong></li>
+</ol>
+<div class="qa-box">JSON เป็นรูปแบบข้อความ Key-Value มาตรฐานที่อ่านง่ายและขยายได้สะดวก สามารถรวมค่าเซ็นเซอร์หลายตัว เช่น <code>{"temp":28.5, "humidity":65.0, "fan":true}</code> ส่งไปในแพ็กเก็ตเดียว ฝั่งรับสามารถดึงเฉพาะฟิลด์ที่ต้องการไปใช้งานได้ทันที</div>
+<ol>
+<li><strong>การสั่ง <code>broadcastTXT()</code> เมื่อมี Client 10 เครื่องส่งผลกระทบต่อ Heap RAM อย่างไร และป้องกันอย่างไร?</strong></li>
+</ol>
+<div class="qa-box">การ Broadcast จะต้องจัดสรร TCP Socket Buffer ให้กับทุก Client พร้อมกัน หาก Client มีจำนวนมากอาจทำให้ Heap RAM ของไมโครคอนโทรลเลอร์เหลือน้อยหรือเกิด Heap Fragmentation ได้ แนวทางป้องกันคือการจำกัดจำนวน Client สูงสุด (Max Clients), หลีกเลี่ยงการสร้าง String Object ซ้ำซ้อนในลูป, และกำหนดอัตราการ Broadcast ไม่ให้ถี่เกินไป (เช่น ทุก 1–2 วินาที)</div>
+
+    </section>
+
+    
+    <section class="card">
+      <div class="code-card-top">
+        <h2 style="margin:0;border:none;padding:0;"><i class="fa-solid fa-file-code"></i> ซอร์สโค้ดเฉลยฉบับสมบูรณ์ (solution/lab4_solution.ino)</h2>
+        <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+          <a href="solution/lab4_solution.ino" download="lab4_solution.ino" class="btn-copy"><i class="fa-solid fa-download"></i> ดาวน์โหลดไฟล์</a>
+          <button type="button" class="btn-copy" onclick="copyText('fullSolCode')"><i class="fa-regular fa-copy"></i> คัดลอกโค้ดทั้งหมด</button>
+        </div>
+      </div>
+      <pre id="fullSolCode" style="max-height:520px;overflow:auto;">/**
+ * Lab 4: Local WebSockets Full-Duplex Server (Arduino IDE Sketch)
+ * Features:
+ *  - Serves HTML/CSS/JS dashboard from LittleFS on Port 80.
+ *  - Handles real-time WebSockets communication on Port 81.
+ *  - Real-time Fan/Mist relay control, DHT11 &amp; Potentiometer broadcast, and Slider Hysteresis threshold.
+ */
+
+#include &lt;Arduino.h&gt;
+#if defined(ESP8266)
+  #include &lt;ESP8266WiFi.h&gt;
+  #include &lt;ESP8266WebServer.h&gt;
+  ESP8266WebServer server(80);
+  #define DHTPIN 2
+  #define ANALOG_PIN A0
+  #define FAN_RELAY_PIN 13
+  #define MIST_RELAY_PIN 16
+  #define BUTTON_PIN 0
+  #define ADC_RESOLUTION 1023.0
+#elif defined(ESP32)
+  #include &lt;WiFi.h&gt;
+  #include &lt;WebServer.h&gt;
+  WebServer server(80);
+  #define DHTPIN 33
+  #define ANALOG_PIN 36
+  #define FAN_RELAY_PIN 5
+  #define MIST_RELAY_PIN 23
+  #define BUTTON_PIN 0
+  #define ADC_RESOLUTION 4095.0
+#endif
+
+#include &lt;WebSocketsServer.h&gt;
+#include &lt;ArduinoJson.h&gt;
+#include &lt;LittleFS.h&gt;
+#include &lt;DHT.h&gt;
+
+const char* ssid = "iot_512";
+const char* password = "iot123456";
+
+WebSocketsServer webSocket = WebSocketsServer(81);
+DHT dht(DHTPIN, DHT11);
+
+float temperature = 0;
+float humidity = 0;
+float analogPercent = 0;
+
+float tempThreshold = 30.0;
+float humThreshold = 50.0;
+bool fanState = false;
+bool mistState = false;
+int toggleCount = 0;
+bool autoMode = true;
+bool autoMistMode = true;
+
+void broadcastSensorData(float temp, float hum, float soil, bool fan, bool mist, float threshold, float hum_threshold, int press, bool mode, bool mist_mode) {
+  JsonDocument doc;
+  doc["temp"] = isnan(temp) ? 0.0 : (round(temp * 10.0) / 10.0);
+  doc["humidity"] = isnan(hum) ? 0.0 : (round(hum * 10.0) / 10.0);
+  doc["soil"] = round(soil * 10.0) / 10.0;
+  doc["fan"] = fan;
+  doc["mist"] = mist;
+  doc["threshold"] = round(threshold * 10.0) / 10.0;
+  doc["hum_threshold"] = round(hum_threshold * 10.0) / 10.0;
+  doc["press"] = press;
+  doc["mode"] = mode;
+  doc["mist_mode"] = mist_mode;
+  
+  String output;
+  serializeJson(doc, output);
+  webSocket.broadcastTXT(output);
+}
+
+void broadcastState() {
+  broadcastSensorData(temperature, humidity, analogPercent, fanState, mistState, tempThreshold, humThreshold, toggleCount, autoMode, autoMistMode);
+}
+
+void webSocketEvent(uint8_t num, WStype_t type, uint8_t * payload, size_t length) {
+  if (type == WStype_CONNECTED) {
+    IPAddress ip = webSocket.remoteIP(num);
+    Serial.printf("[%u] Connected from %d.%d.%d.%d\n", num, ip[0], ip[1], ip[2], ip[3]);
+    broadcastState();
+  } else if (type == WStype_TEXT) {
+    JsonDocument doc;
+    DeserializationError error = deserializeJson(doc, payload, length);
+    if (error) return;
+    
+    if (doc["action"].is&lt;JsonVariant&gt;()) {
+      String action = doc["action"];
+      if (action == "toggle_fan") {
+        fanState = doc["value"];
+        autoMode = false;
+        digitalWrite(FAN_RELAY_PIN, fanState ? HIGH : LOW);
+        broadcastState();
+      } else if (action == "toggle_mist") {
+        mistState = doc["value"];
+        autoMistMode = false;
+        digitalWrite(MIST_RELAY_PIN, mistState ? HIGH : LOW);
+        broadcastState();
+      } else if (action == "toggle_mode") {
+        autoMode = doc["value"];
+        broadcastState();
+      } else if (action == "set_threshold") {
+        tempThreshold = doc["value"];
+        autoMode = true;
+        broadcastState();
+      }
+    }
+    
+    if (doc["threshold"].is&lt;JsonVariant&gt;()) {
+      tempThreshold = doc["threshold"];
+      autoMode = true;
+      broadcastState();
+    }
+  }
+}
+
+void handleFileRequest() {
+  String path = server.uri();
+  if (path.endsWith("/")) path += "index.html";
+  
+  String dataType = "text/plain";
+  if (path.endsWith(".html")) dataType = "text/html";
+  else if (path.endsWith(".css")) dataType = "text/css";
+  else if (path.endsWith(".js")) dataType = "application/javascript";
+  
+  if (LittleFS.exists(path)) {
+    File file = LittleFS.open(path, "r");
+    server.streamFile(file, dataType);
+    file.close();
+  } else {
+    server.send(404, "text/plain", "File Not Found");
+  }
+}
+
+void setup() {
+  Serial.begin(115200);
+  dht.begin();
+  
+  pinMode(FAN_RELAY_PIN, OUTPUT);
+  pinMode(MIST_RELAY_PIN, OUTPUT);
+  pinMode(BUTTON_PIN, INPUT_PULLUP);
+  digitalWrite(FAN_RELAY_PIN, LOW);
+  digitalWrite(MIST_RELAY_PIN, LOW);
+  
+  #if defined(ESP32)
+  analogSetPinAttenuation(ANALOG_PIN, ADC_11db);
+  #endif
+  
+  WiFi.begin(ssid, password);
+  while (WiFi.status() != WL_CONNECTED) {
+    delay(500);
+    Serial.print(".");
+  }
+  Serial.println("\nWi-Fi Connected: " + WiFi.localIP().toString());
+  
+  #if defined(ESP8266)
+  LittleFS.begin();
+  #elif defined(ESP32)
+  LittleFS.begin(true);
+  #endif
+  
+  server.onNotFound(handleFileRequest);
+  server.begin();
+  
+  webSocket.begin();
+  webSocket.onEvent(webSocketEvent);
+  Serial.println("WebSockets server running on Port 81.");
+}
+
+void loop() {
+  server.handleClient();
+  webSocket.loop();
+  
+  int reading = digitalRead(BUTTON_PIN);
+  static bool lastButtonState = HIGH;
+  static bool currentButtonState = HIGH;
+  static unsigned long lastDebounceTime = 0;
+  
+  if (reading != lastButtonState) {
+    lastDebounceTime = millis();
+  }
+  
+  if ((millis() - lastDebounceTime) &gt; 50) {
+    if (reading != currentButtonState) {
+      currentButtonState = reading;
+      if (currentButtonState == LOW) {
+        fanState = !fanState;
+        autoMode = false;
+        toggleCount++;
+        digitalWrite(FAN_RELAY_PIN, fanState ? HIGH : LOW);
+        broadcastState();
+      }
+    }
+  }
+  lastButtonState = reading;
+  
+  static unsigned long lastUpdate = 0;
+  if (millis() - lastUpdate &gt; 2000) {
+    lastUpdate = millis();
+    temperature = dht.readTemperature();
+    humidity = dht.readHumidity();
+    int rawAnalog = analogRead(ANALOG_PIN);
+    analogPercent = (rawAnalog / ADC_RESOLUTION) * 100.0;
+    
+    if (autoMode &amp;&amp; !isnan(temperature) &amp;&amp; !isnan(humidity)) {
+      if (temperature &gt; tempThreshold) {
+        fanState = true;
+      } else if (temperature &lt; (tempThreshold - 0.5)) {
+        fanState = false;
+      }
+      digitalWrite(FAN_RELAY_PIN, fanState ? HIGH : LOW);
+    }
+    
+    broadcastState();
+  }
+  delay(1);
+}
+</pre>
+    </section>
+  </div>
+
+  <script>
+    function copyText(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      navigator.clipboard.writeText(el.innerText).then(() => alert('คัดลอกโค้ดเรียบร้อยแล้ว!'));
+    }
+  </script>
+</body>
+</html>

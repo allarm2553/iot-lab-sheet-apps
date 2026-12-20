@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ESP IoT Web Server Dashboard (Lab 4.2)</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <h1>Smart IoT Web Server Dashboard</h1>
+        <p>ESP32 / ESP8266 Embedded LittleFS Web Server + REST API</p>
+      </div>
+      <div class="status-pills">
+        <span id="connPill" class="pill">Connecting...</span>
+        <span id="modePill" class="pill">MODE: AUTO</span>
+      </div>
+    </header>
+
+    <!-- Sensor Gauges -->
+    <section class="grid-3">
+      <div class="card">
+        <div class="card-title"><span>อุณหภูมิ (Temperature)</span><span style="color:#38bdf8;">DHT11</span></div>
+        <div class="gauge-wrap">
+          <svg class="gauge-svg" viewBox="0 0 180 105">
+            <path d="M 20 90 A 70 70 0 0 1 160 90" fill="none" stroke="rgba(148,163,184,0.2)" stroke-width="14" stroke-linecap="round"/>
+            <path id="tempArc" d="M 20 90 A 70 70 0 0 1 160 90" fill="none" stroke="#38bdf8" stroke-width="14" stroke-linecap="round" stroke-dasharray="220" stroke-dashoffset="220"/>
+          </svg>
+          <div class="gauge-val" id="tempVal" style="color:#38bdf8;">--.- °C</div>
+          <div class="gauge-sub">เกณฑ์เปิดพัดลม: <span id="tempThText">30.0</span> °C</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>ความชื้นสัมพัทธ์ (Humidity)</span><span style="color:#c084fc;">DHT11</span></div>
+        <div class="gauge-wrap">
+          <svg class="gauge-svg" viewBox="0 0 180 105">
+            <path d="M 20 90 A 70 70 0 0 1 160 90" fill="none" stroke="rgba(148,163,184,0.2)" stroke-width="14" stroke-linecap="round"/>
+            <path id="humArc" d="M 20 90 A 70 70 0 0 1 160 90" fill="none" stroke="#c084fc" stroke-width="14" stroke-linecap="round" stroke-dasharray="220" stroke-dashoffset="220"/>
+          </svg>
+          <div class="gauge-val" id="humVal" style="color:#c084fc;">--.- %</div>
+          <div class="gauge-sub">เกณฑ์เปิดพ่นหมอก: &lt; <span id="humThText">55.0</span> %</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>ปุ่มหมุนแอนะล็อก (KNOB / VR)</span><span style="color:#fbbf24;">ADC</span></div>
+        <div style="padding-top:0.5rem;">
+          <div class="gauge-val" id="vrVal" style="color:#fbbf24; margin-top:0;">0 %</div>
+          <div class="progress-track"><div id="vrBar" class="progress-fill"></div></div>
+          <div class="gauge-sub">ADC Raw Value: <strong id="vrRaw" style="color:#f8fafc;">0</strong></div>
+          <div class="gauge-sub" style="margin-top:0.5rem;">สถานะ LED บอร์ด: <strong id="ledText" style="color:#34d399;">STANDBY</strong></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Chart & Controls -->
+    <section class="grid-2">
+      <div class="card">
+        <div class="card-title">
+          <span>กราฟแนวโน้มแบบเรียลไทม์ (Offline Canvas Chart)</span>
+          <span style="font-size:0.75rem; color:#94a3b8;">ฟ้า: Temp (°C) | ม่วง: Humid (%)</span>
+        </div>
+        <canvas id="trendChart" width="560" height="220"></canvas>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>แผงควบคุมอุปกรณ์ (Actuator Control)</span></div>
+
+        <div class="control-row">
+          <div>
+            <strong>โหมดการทำงาน</strong>
+            <div style="font-size:0.76rem; color:#94a3b8;">AUTO ควบคุมตามเกณฑ์ / MANUAL สั่งเอง</div>
+          </div>
+          <button id="btnMode" class="btn btn-auto" onclick="toggleMode()">AUTO</button>
+        </div>
+
+        <div class="control-row">
+          <div>
+            <strong>Relay 1: พัดลมระบายอากาศ</strong>
+            <div style="font-size:0.76rem; color:#94a3b8;">ESP32: GPIO 5 | ESP8266: D7</div>
+          </div>
+          <button id="btnFan" class="btn btn-off" onclick="toggleRelay('fan')">OFF</button>
+        </div>
+
+        <div class="control-row">
+          <div>
+            <strong>Relay 2: ปั๊มพ่นหมอก</strong>
+            <div style="font-size:0.76rem; color:#94a3b8;">ESP32: GPIO 23 | ESP8266: D0</div>
+          </div>
+          <button id="btnMist" class="btn btn-off" onclick="toggleRelay('mist')">OFF</button>
+        </div>
+
+        <div class="slider-group">
+          <label><span>เกณฑ์อุณหภูมิเปิดพัดลม</span><strong id="sliderTempLabel">30.0 °C</strong></label>
+          <input type="range" id="tempThreshold" min="20" max="45" step="0.5" value="30" onchange="updateThresholds()">
+        </div>
+        <div class="slider-group">
+          <label><span>เกณฑ์ความชื้นเปิดพ่นหมอก</span><strong id="sliderHumLabel">55.0 %</strong></label>
+          <input type="range" id="humThreshold" min="30" max="85" step="1" value="55" onchange="updateThresholds()">
+        </div>
+      </div>
+    </section>
+
+    <!-- System Health -->
+    <section class="card">
+      <div class="card-title"><span>สถานะสุขภาพระบบ (System Health Telemetry)</span></div>
+      <div class="health-bar">
+        <div class="health-item"><div class="health-label">IP Address</div><div class="health-val" id="sysIp">-</div></div>
+        <div class="health-item"><div class="health-label">Wi-Fi Signal (RSSI)</div><div class="health-val" id="sysRssi">- dBm</div></div>
+        <div class="health-item"><div class="health-label">Free Heap RAM</div><div class="health-val" id="sysHeap">- KB</div></div>
+        <div class="health-item"><div class="health-label">System Uptime</div><div class="health-val" id="sysUptime">0 s</div></div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const state = { autoMode: true, fan: false, mist: false };
+    const historyTemp = [];
+    const historyHum = [];
+    const MAX_POINTS = 30;
+
+    function setGauge(arcId, value, min, max) {
+      const ratio = Math.max(0, Math.min(1, (value - min) / (max - min)));
+      const arc = document.getElementById(arcId);
+      if (arc) arc.setAttribute('stroke-dashoffset', (220 - ratio * 220).toFixed(1));
+    }
+
+    function drawChart() {
+      const canvas = document.getElementById('trendChart');
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width, h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      // Grid lines
+      ctx.strokeStyle = 'rgba(148,163,184,0.15)';
+      ctx.lineWidth = 1;
+      for (let i = 1; i <= 4; i++) {
+        const y = (h / 5) * i;
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+      }
+
+      const drawSeries = (arr, maxVal, color) => {
+        if (arr.length < 2) return;
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        arr.forEach((v, idx) => {
+          const x = (idx / (MAX_POINTS - 1)) * (w - 20) + 10;
+          const y = h - 15 - (Math.min(maxVal, Math.max(0, v)) / maxVal) * (h - 30);
+          if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+      };
+
+      drawSeries(historyTemp, 50, '#38bdf8');
+      drawSeries(historyHum, 100, '#c084fc');
+    }
+
+    async function fetchDashboard() {
+      try {
+        const res = await fetch('/api/dashboard');
+        const data = await res.json();
+
+        document.getElementById('connPill').textContent = 'ONLINE';
+        document.getElementById('connPill').className = 'pill online';
+
+        state.autoMode = !!data.autoMode;
+        state.fan = !!data.fan;
+        state.mist = !!data.mist;
+
+        document.getElementById('tempVal').textContent = Number(data.temp).toFixed(1) + ' °C';
+        document.getElementById('humVal').textContent = Number(data.humidity).toFixed(1) + ' %';
+        document.getElementById('vrVal').textContent = Number(data.vrPercent).toFixed(0) + ' %';
+        document.getElementById('vrBar').style.width = Number(data.vrPercent).toFixed(0) + '%';
+        document.getElementById('vrRaw').textContent = data.vrRaw;
+        document.getElementById('ledText').textContent = (state.fan || state.mist) ? 'ACTIVE (ON)' : 'STANDBY';
+
+        setGauge('tempArc', data.temp, 0, 50);
+        setGauge('humArc', data.humidity, 0, 100);
+
+        document.getElementById('tempThText').textContent = Number(data.tempThreshold).toFixed(1);
+        document.getElementById('humThText').textContent = Number(data.humThreshold).toFixed(1);
+        document.getElementById('sliderTempLabel').textContent = Number(data.tempThreshold).toFixed(1) + ' °C';
+        document.getElementById('sliderHumLabel').textContent = Number(data.humThreshold).toFixed(1) + ' %';
+
+        const btnMode = document.getElementById('btnMode');
+        btnMode.textContent = state.autoMode ? 'AUTO' : 'MANUAL';
+        btnMode.className = 'btn ' + (state.autoMode ? 'btn-auto' : 'btn-manual');
+        document.getElementById('modePill').textContent = 'MODE: ' + (state.autoMode ? 'AUTO' : 'MANUAL');
+
+        const btnFan = document.getElementById('btnFan');
+        btnFan.textContent = state.fan ? 'ON' : 'OFF';
+        btnFan.className = 'btn ' + (state.fan ? 'btn-on' : 'btn-off');
+
+        const btnMist = document.getElementById('btnMist');
+        btnMist.textContent = state.mist ? 'ON' : 'OFF';
+        btnMist.className = 'btn ' + (state.mist ? 'btn-on' : 'btn-off');
+
+        document.getElementById('sysIp').textContent = data.ip || '-';
+        document.getElementById('sysRssi').textContent = (data.rssi || 0) + ' dBm';
+        document.getElementById('sysHeap').textContent = ((data.freeHeap || 0) / 1024).toFixed(1) + ' KB';
+        document.getElementById('sysUptime').textContent = (data.uptimeSec || 0) + ' s';
+
+        historyTemp.push(Number(data.temp));
+        historyHum.push(Number(data.humidity));
+        if (historyTemp.length > MAX_POINTS) historyTemp.shift();
+        if (historyHum.length > MAX_POINTS) historyHum.shift();
+        drawChart();
+      } catch (err) {
+        document.getElementById('connPill').textContent = 'OFFLINE';
+        document.getElementById('connPill').className = 'pill offline';
+      }
+    }
+
+    async function sendControl(payload) {
+      await fetch('/api/control', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      fetchDashboard();
+    }
+
+    function toggleMode() { sendControl({ autoMode: !state.autoMode }); }
+    function toggleRelay(target) {
+      if (target === 'fan') sendControl({ autoMode: false, fan: !state.fan });
+      if (target === 'mist') sendControl({ autoMode: false, mist: !state.mist });
+    }
+    function updateThresholds() {
+      const t = parseFloat(document.getElementById('tempThreshold').value);
+      const h = parseFloat(document.getElementById('humThreshold').value);
+      document.getElementById('sliderTempLabel').textContent = t.toFixed(1) + ' °C';
+      document.getElementById('sliderHumLabel').textContent = h.toFixed(1) + ' %';
+      sendControl({ tempThreshold: t, humThreshold: h });
+    }
+
+    fetchDashboard();
+    setInterval(fetchDashboard, 2000);
+  </script>
+</body>
+</html>

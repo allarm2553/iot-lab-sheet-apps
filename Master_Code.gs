@@ -190,6 +190,12 @@ var LAB_REGISTRY = {
     color: "#f43f5e",
     title: "Embedded HTTP REST API & JSON Endpoint"
   },
+  "lab4.2": {
+    name: "Lab 4.2",
+    sheetName: "Lab 4.2 Submissions",
+    color: "#0ea5e9",
+    title: "Embedded Web Server & Interactive Dashboard"
+  },
   "lab5": {
     name: "Lab 5",
     sheetName: "Lab 5 Submissions",
@@ -501,6 +507,7 @@ function getSummaryLabColumns() {
     { key: "lab3.2_Wifi_UI_config", label: "Lab 3.2", sheetName: "Lab 3.2 Submissions" },
     { key: "lab4", label: "Lab 4", sheetName: "Lab 4 Submissions" },
     { key: "lab4.1", label: "Lab 4.1", sheetName: "Lab 4.1 Submissions" },
+    { key: "lab4.2", label: "Lab 4.2", sheetName: "Lab 4.2 Submissions" },
     { key: "lab5", label: "Lab 5", sheetName: "Lab 5 Submissions" },
     { key: "LAB5_Dev", label: "Lab 5 Dev", sheetName: "Lab 5 Dev Submissions" },
     { key: "lab6", label: "Lab 6", sheetName: "Lab 6 Submissions" },
@@ -551,6 +558,18 @@ function syncAllScoresToMasterRoster(ss, useFormulas) {
   var sheet = getOrCreateSummarySheet(ss);
   var labColumns = getSummaryLabColumns();
   var totalLabsCount = labColumns.length;
+
+  // 0. อัปเดตหัวตารางแถวที่ 1 ให้ตรงกับรายการแล็บล่าสุดเสมอ (เช่น เมื่อเพิ่ม Lab 4.2) โดยไม่กระทบข้อมูลในแถวรายชื่อและแท็บย่อย
+  var expectedHeaders = ["รหัสนักศึกษา", "ชื่อ-นามสกุล", "กลุ่ม/ห้อง"];
+  labColumns.forEach(function(c) { expectedHeaders.push(c.label); });
+  expectedHeaders.push("คะแนนรวมทั้งหมด");
+  expectedHeaders.push("จำนวนแล็บที่ส่ง");
+  expectedHeaders.push("อัปเดตล่าสุด");
+  sheet.getRange(1, 1, 1, expectedHeaders.length)
+    .setValues([expectedHeaders])
+    .setFontWeight("bold")
+    .setBackground("#0f172a")
+    .setFontColor("#38bdf8");
 
   // 1. กวาดคะแนนจากทุกแท็บใบงานที่มีอยู่ในไฟล์เข้าสู่หน่วยความจำ (Index by normalized studentId)
   var scoreMap = {}; // scoreMap[labKey][studentId] = score

@@ -46,6 +46,7 @@ const LAB_CONFIG = {
   "lab3.2_Wifi_UI_config": "YOUR_GAS_URL_FOR_LAB3_2",
   "lab4": "YOUR_GAS_URL_FOR_LAB4",
   "lab4.1": "YOUR_GAS_URL_FOR_LAB4_1",
+  "lab4.2": "YOUR_GAS_URL_FOR_LAB4_2",
 
   // หมวดที่ 3: สื่อสารระดับคลาวด์และโครงงานบูรณาการ (Module 3)
   "lab5": "YOUR_GAS_URL_FOR_LAB5",

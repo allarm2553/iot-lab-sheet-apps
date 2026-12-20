@@ -1,13 +1,19 @@
 /**
- * Lab 5: Cloud MQTT (Complete Code Solution with OLED Display)
- * Features:
- *  - Interfacing SSD1306 OLED via I2C to show states.
- *  - Connecting to Wi-Fi and displaying local IP.
- *  - Connecting to public EMQX MQTT Broker (broker.emqx.io, port 1883).
- *  - Subscribing to "esp-node/control/cmd" to receive remote controls (action/value in JSON).
- *  - Toggles GPIO 13 (Fan) upon receiving {"action":"toggle_fan", "value":true/false}.
- *  - Publishes full sensor data in JSON format to "esp-node/state" every 5 seconds.
- *  - Includes Temperature, Humidity, Soil Moisture (Analog Sensor %), Fan Relay status, and Button press count.
+ * Lab 5: Cloud MQTT Full System Solution (ESP32 / ESP8266 + OLED + Dual Switch + Fan & Pump Relay)
+ * Hardware Pinout (ESP32 IPST-WiFi Full System):
+ *  - DHT11 Sensor:         GPIO 33 (ESP8266: GPIO 2 / D4)
+ *  - Analog VR / Soil:     GPIO 36 (ESP8266: A0)
+ *  - SW0 (Toggle Fan):     GPIO 0  (INPUT_PULLUP, Active LOW)
+ *  - SW1 (Toggle Pump):    GPIO 5  (INPUT_PULLUP, Active LOW)
+ *  - Fan Output (LED/Fan): GPIO 18 หรือ GPIO 9 (ESP8266: GPIO 13 / D7)
+ *  - Pump Relay Output:    GPIO 23 (ESP8266: GPIO 16 / D0)
+ *  - OLED SSD1306 (I2C):   SDA 21 / SCL 22 (0x3C)
+ *
+ * MQTT Topics (broker.emqx.io:1883):
+ *  - Publish (Telemetry & Event State): esp-node/state
+ *  - Subscribe (Remote Control):        esp-node/control/cmd
+ *    {"action":"toggle_fan","value":true/false}
+ *    {"action":"toggle_pump","value":true/false}
  */
 
 #include <Arduino.h>
@@ -15,301 +21,242 @@
 #include <Adafruit_GFX.h>
 #include <Adafruit_SSD1306.h>
 #if defined(ESP8266)
-#include <ESP8266WiFi.h>
-#else
-#include <WiFi.h>
+  #include <ESP8266WiFi.h>
+  #define DHTPIN          2     // GPIO 2 / D4
+  #define ANALOG_PIN      A0
+  #define FAN_PIN         13    // D7 / GPIO 13
+  #define PUMP_RELAY_PIN  16    // D0 / GPIO 16
+  #define SW0_PIN         0     // D3 / GPIO 0 (FLASH)
+  #define SW1_PIN         14    // D5 / GPIO 14
+  #define ADC_RESOLUTION  1023.0
+#elif defined(ESP32)
+  #include <WiFi.h>
+  #define DHTPIN          33    // GPIO 33
+  #define ANALOG_PIN      36    // GPIO 36 / KNOB-S
+  #define FAN_PIN         18    // เลือกใช้ GPIO 18 (LED บนบอร์ด) หรือเปลี่ยนเป็น 9 (GPIO 9)
+  #define PUMP_RELAY_PIN  23    // GPIO 23 (Relay Pump)
+  #define SW0_PIN         0     // GPIO 0 (SW0 Toggle Fan)
+  #define SW1_PIN         5     // GPIO 5 (SW1 Toggle Pump)
+  #define ADC_RESOLUTION  4095.0
 #endif
 #include <PubSubClient.h>
 #include <ArduinoJson.h>
 #include <DHT.h>
 
-const char* ssid = "Wokwi-GUEST";
-const char* password = "";
+// ตั้งค่าตรรกะรีเลย์: false = Active HIGH (Wokwi default), true = Active LOW (บอร์ดรีเลย์จริง / Wokwi pnp)
+#define RELAY_ACTIVE_LOW false
+#if RELAY_ACTIVE_LOW
+  #define RELAY_ON  LOW
+  #define RELAY_OFF HIGH
+#else
+  #define RELAY_ON  HIGH
+  #define RELAY_OFF LOW
+#endif
 
-// MQTT settings
-const char* mqttServer = "broker.emqx.io";
-const int mqttPort = 1883;
-const char* subTopic = "esp-node/control/cmd";
-const char* pubTopic = "esp-node/state";
-const char* mqttUser = "elec";
+void setRelay(uint8_t pin, bool state) {
+  digitalWrite(pin, state ? RELAY_ON : RELAY_OFF);
+}
+
+const char* ssid         = "Wokwi-GUEST";
+const char* password     = "";
+const char* mqttServer   = "broker.emqx.io";
+const int   mqttPort     = 1883;
+const char* subTopic     = "esp-node/control/cmd";
+const char* pubTopic     = "esp-node/state";
+const char* mqttUser     = "elec";
 const char* mqttPassword = "elec1234";
+const char* nodeName     = "Smart-Node-01";
+String      nodeId       = "";
 
 WiFiClient espClient;
 PubSubClient mqttClient(espClient);
+Adafruit_SSD1306 display(128, 64, &Wire, -1);
+DHT dht(DHTPIN, DHT11);
 
-#define SCREEN_WIDTH 128
-#define SCREEN_HEIGHT 64
-#define OLED_RESET -1
-Adafruit_SSD1306 display(SCREEN_WIDTH, SCREEN_HEIGHT, &Wire, OLED_RESET);
+float temperature   = 0.0;
+float humidity      = 0.0;
+float analogPercent = 0.0;
+bool  fanState      = false;
+bool  pumpState     = false;
+int   toggleCount   = 0;
 
-#if defined(ESP8266)
-#define DHTPIN 2            // GPIO 2 / D4 สำหรับ ESP8266 (NodeMCU / AX-WiFi)
-#define ANALOG_PIN A0       // A0 (ตัวต้านทานปรับค่าได้ VR สำหรับ AX-WiFi)
-#define FAN_RELAY_PIN 13    // D7/GPIO 13 สำหรับ AX-WiFi
-#define BUTTON_PIN 0        // D3/GPIO 0 (ปุ่ม FLASH บนบอร์ด AX-WiFi)
-#define ADC_RESOLUTION 1023.0
-#elif defined(ESP32)
-#define DHTPIN 33           // พอร์ต 33 สำหรับ IPST-WiFi
-#define ANALOG_PIN 36       // GPIO 36 / KNOB-S สำหรับ IPST-WiFi
-#define FAN_RELAY_PIN 5     // พอร์ต 5 สำหรับ IPST-WiFi
-#define BUTTON_PIN 0        // GPIO 0 (ปุ่ม SW1 บนบอร์ด IPST-WiFi)
-#define ADC_RESOLUTION 4095.0
-#endif
-#define DHTTYPE DHT11
-
-DHT dht(DHTPIN, DHTTYPE);
-
-// Environmental data
-float temperature = 0;
-float humidity = 0;
-float analogPercent = 0;
-
-// Device states
-bool fanState = false;
-int toggleCount = 0;
-
-// Helper to draw OLED interface
 void updateOledDisplay(const char* statusMsg = "") {
   display.clearDisplay();
-  
-  // 1. Header
-  display.setCursor(15, 0);
-  display.print("CLOUD MQTT NODE");
+  display.setTextSize(1);
+  display.setTextColor(SSD1306_WHITE);
+
+  display.setCursor(10, 0);
+  display.print("MQTT FULL SYSTEM");
   display.drawLine(0, 10, 128, 10, SSD1306_WHITE);
-  
-  // 2. Sensor Values
+
   display.setCursor(0, 14);
-  if (isnan(temperature)) {
-    display.print("Temp: -- C");
-  } else {
-    display.printf("Temp: %.1f C", temperature);
-  }
-  
-  display.setCursor(0, 24);
-  if (isnan(humidity)) {
-    display.print("Humid: -- %%");
-  } else {
-    display.printf("Humid: %.1f %%", humidity);
-  }
-  
-  display.setCursor(0, 34);
-  display.printf("Analog: %.1f %%", analogPercent);
-  
-  // 3. Network Connection Status
-  display.setCursor(0, 44);
-  if (statusMsg && strlen(statusMsg) > 0) {
-    display.print(statusMsg);
-  } else {
-    display.printf("MQTT: %s", mqttClient.connected() ? "Connected" : "Offline");
-  }
-  
-  // 4. Relay and Button Press Count
-  display.drawLine(0, 53, 128, 53, SSD1306_WHITE);
-  display.setCursor(0, 56);
-  display.printf("Fan:%s | Press:%d", fanState ? "ON" : "OFF", toggleCount);
-  
+  if (isnan(temperature)) display.print("Temp: -- C");
+  else display.printf("T:%.1fC  H:%.1f%%", temperature, humidity);
+
+  display.setCursor(0, 26);
+  display.printf("Soil/VR: %.1f %%", analogPercent);
+
+  display.setCursor(0, 38);
+  if (statusMsg && strlen(statusMsg) > 0) display.print(statusMsg);
+  else display.printf("MQTT: %s", mqttClient.connected() ? "Connected" : "Offline");
+
+  display.drawLine(0, 50, 128, 50, SSD1306_WHITE);
+  display.setCursor(0, 54);
+  display.printf("Fan:%s | Pump:%s", fanState ? "ON " : "OFF", pumpState ? "ON" : "OFF");
   display.display();
 }
 
-// MQTT Callback Function
-// Publish Sensor & State Data (Event-driven and Periodic)
-void publishSensorState() {
-  temperature = dht.readTemperature();
-  humidity = dht.readHumidity();
-  int rawAnalog = analogRead(ANALOG_PIN);
-  analogPercent = (rawAnalog / ADC_RESOLUTION) * 100.0;
-  
-  updateOledDisplay();
-
+// Event-Driven Instant Publish (does NOT wait for 5s loop or block on DHT)
+void publishDeviceState(const char* src = "EVENT") {
   JsonDocument doc;
-  doc["temp"] = isnan(temperature) ? 0 : temperature;
-  doc["humidity"] = isnan(humidity) ? 0 : humidity;
-  doc["soil"] = analogPercent;
-  doc["fan"] = fanState;
-  doc["press"] = toggleCount;
-  
+  doc["nodeName"] = nodeName;
+  doc["nodeId"]   = nodeId;
+  if (!isnan(temperature)) doc["temp"] = round(temperature * 10.0) / 10.0;
+  if (!isnan(humidity))    doc["humidity"] = round(humidity * 10.0) / 10.0;
+  doc["analog"] = round(analogPercent * 10.0) / 10.0;
+  doc["soil"]   = round(analogPercent * 10.0) / 10.0;
+  doc["fan"]    = fanState ? 1 : 0;
+  doc["pump"]   = pumpState ? 1 : 0;
+  doc["press"]  = toggleCount;
+  doc["source"] = src;
+
   String output;
   serializeJson(doc, output);
   mqttClient.publish(pubTopic, output.c_str());
-  Serial.print("[MQTT PUB] Payload: ");
-  Serial.println(output);
-  Serial.printf("MQTT Published: %s -> Topic: %s\n", output.c_str(), pubTopic);
+  Serial.printf("[MQTT EVENT PUB - %s] %s\n", src, output.c_str());
+}
+
+// Periodic Full Sensor Telemetry (every 5 seconds)
+void publishSensorState() {
+  float t = dht.readTemperature();
+  float h = dht.readHumidity();
+  if (!isnan(t)) temperature = t;
+  if (!isnan(h)) humidity = h;
+  analogPercent = (analogRead(ANALOG_PIN) / ADC_RESOLUTION) * 100.0;
+
+  updateOledDisplay();
+  publishDeviceState("PERIODIC");
 }
 
 void mqttCallback(char* topic, byte* payload, unsigned int length) {
-  Serial.print("Message arrived on topic: [");
-  Serial.print(topic);
-  Serial.print("] ");
-  
-  // Parse incoming JSON payload
+  Serial.printf("[MQTT SUB <- %s] ", topic);
   JsonDocument doc;
-  DeserializationError error = deserializeJson(doc, payload, length);
-  if (error) {
-    Serial.print(F("deserializeJson() failed: "));
-    Serial.println(error.f_str());
+  if (deserializeJson(doc, payload, length)) {
+    Serial.println("Invalid JSON");
     return;
   }
-  
-  // Handle control actions
-  if (String(topic) == subTopic) {
-    if (doc.containsKey("action")) {
-      String action = doc["action"];
-      if (action == "toggle_fan") {
-        fanState = doc["value"];
-        digitalWrite(FAN_RELAY_PIN, fanState ? HIGH : LOW);
-        Serial.printf("MQTT Control: Fan toggled to %s\n", fanState ? "ON" : "OFF");
-        updateOledDisplay("Command Recv!");
-        publishSensorState(); // ⚡ Event-driven Instant Publish!
-      }
+
+  if (String(topic) == subTopic && doc["action"].is<const char*>()) {
+    String action = doc["action"].as<String>();
+    if (action == "toggle_fan") {
+      fanState = doc["value"].as<bool>();
+      setRelay(FAN_PIN, fanState);
+      updateOledDisplay(fanState ? "MQTT: Fan ON" : "MQTT: Fan OFF");
+      publishDeviceState("MQTT_FAN");
+    } else if (action == "toggle_pump") {
+      pumpState = doc["value"].as<bool>();
+      setRelay(PUMP_RELAY_PIN, pumpState);
+      updateOledDisplay(pumpState ? "MQTT: Pump ON" : "MQTT: Pump OFF");
+      publishDeviceState("MQTT_PUMP");
     }
   }
 }
 
-// Reconnect helper
 void reconnectMqtt() {
   while (!mqttClient.connected()) {
-    Serial.print("Connecting to MQTT...");
-    display.clearDisplay();
-    display.setCursor(10, 10);
-    display.print("MQTT Connecting...");
-    display.display();
-    
-    // Generate unique Client ID from Chip ID
     #if defined(ESP8266)
-    String clientId = "ESP8266-" + String(ESP.getChipId(), HEX);
-    #elif defined(ESP32)
-    String clientId = "ESP32-" + String((uint32_t)ESP.getEfuseMac(), HEX);
+      String clientId = "ESP8266-" + String(ESP.getChipId(), HEX);
+    #else
+      String clientId = "ESP32-" + String((uint32_t)ESP.getEfuseMac(), HEX);
     #endif
-    
     if (mqttClient.connect(clientId.c_str(), mqttUser, mqttPassword)) {
-      Serial.println("connected");
-      display.clearDisplay();
-      display.setCursor(10, 10);
-      display.print("MQTT Connected!");
-      display.display();
-      delay(1000);
-      
-      // Subscribe to control topic
       mqttClient.subscribe(subTopic);
-      Serial.printf("Subscribed to: %s\n", subTopic);
       updateOledDisplay("Broker Connected");
+      publishSensorState();
     } else {
-      Serial.printf("failed, rc=%d. Trying again in 5 seconds...\n", mqttClient.state());
-      display.clearDisplay();
-      display.setCursor(10, 10);
-      display.print("MQTT Failed!");
-      display.setCursor(10, 25);
-      display.printf("State: %d", mqttClient.state());
-      display.display();
-      delay(5000);
+      delay(2000);
     }
   }
 }
 
 void setup() {
   Serial.begin(115200);
+  #if defined(ESP8266)
+    nodeId = "ESP8266-" + String(ESP.getChipId(), HEX);
+  #else
+    nodeId = "ESP32-" + String((uint32_t)ESP.getEfuseMac(), HEX);
+  #endif
+  nodeId.toUpperCase();
   dht.begin();
-  
-  // Set Pin Modes
-  pinMode(FAN_RELAY_PIN, OUTPUT);
-  pinMode(BUTTON_PIN, INPUT_PULLUP);
-  digitalWrite(FAN_RELAY_PIN, LOW);
-  
-  #if defined(ESP32)
-  analogSetPinAttenuation(ANALOG_PIN, ADC_11db);
+
+  pinMode(FAN_PIN, OUTPUT);
+  pinMode(PUMP_RELAY_PIN, OUTPUT);
+  pinMode(SW0_PIN, INPUT_PULLUP);
+  pinMode(SW1_PIN, INPUT_PULLUP);
+  setRelay(FAN_PIN, false);
+  setRelay(PUMP_RELAY_PIN, false);
+
+  #if defined(ESP8266)
+    Wire.begin(4, 5);
+  #else
+    Wire.begin(21, 22);
+    analogSetPinAttenuation(ANALOG_PIN, ADC_11db);
   #endif
 
-  // Initialize I2C and OLED Display
-  #if defined(ESP8266)
-  Wire.begin(4, 5); // SDA = GPIO 4 (D2), SCL = GPIO 5 (D1) สำหรับ AX-WiFi
-  #else
-  Wire.begin(21, 22); // SDA = GPIO 21, SCL = GPIO 22 สำหรับ IPST-WiFi
-  #endif
-  if(!display.begin(SSD1306_SWITCHCAPVCC, 0x3C)) { 
-    Serial.println(F("SSD1306 allocation failed"));
-  } else {
-    display.clearDisplay();
-    display.setTextSize(1);
-    display.setTextColor(SSD1306_WHITE);
-    display.setCursor(10, 20);
-    display.print("System Booting...");
-    display.display();
-    delay(1500);
-  }
-  
-  // Wi-Fi Connection
-  Serial.printf("Connecting to %s...", ssid);
+  display.begin(SSD1306_SWITCHCAPVCC, 0x3C);
+  updateOledDisplay("Connecting WiFi...");
+
   WiFi.begin(ssid, password);
-  while (WiFi.status() != WL_CONNECTED) {
-    display.clearDisplay();
-    display.setCursor(10, 10);
-    display.print("WiFi Connecting...");
-    display.display();
-    delay(500);
-    Serial.print(".");
-  }
-  Serial.println("\nWi-Fi Connected.");
-  display.clearDisplay();
-  display.setCursor(10, 10);
-  display.print("WiFi Connected!");
-  display.setCursor(10, 25);
-  display.print(WiFi.localIP().toString());
-  display.display();
-  delay(1500);
-  
-  // Setup MQTT client
+  while (WiFi.status() != WL_CONNECTED) { delay(400); Serial.print("."); }
+  Serial.println("\n[WiFi] IP: " + WiFi.localIP().toString());
+
   mqttClient.setServer(mqttServer, mqttPort);
   mqttClient.setCallback(mqttCallback);
 }
 
 void loop() {
-  if (!mqttClient.connected()) {
-    reconnectMqtt();
-  }
+  if (!mqttClient.connected()) reconnectMqtt();
   mqttClient.loop();
-  
-  // Physical Button Press handling
-  int reading = digitalRead(BUTTON_PIN);
-  static bool lastButtonState = HIGH;
-  static bool currentButtonState = HIGH;
-  static unsigned long lastDebounceTime = 0;
-  static unsigned long debounceDelay = 50;
-  
-  if (reading != lastButtonState) {
-    lastDebounceTime = millis();
-  }
-  
-  if ((millis() - lastDebounceTime) > debounceDelay) {
-    if (reading != currentButtonState) {
-      currentButtonState = reading;
-      if (currentButtonState == LOW) {
-        fanState = !fanState;
-        toggleCount++;
-        digitalWrite(FAN_RELAY_PIN, fanState ? HIGH : LOW);
-        Serial.printf("Button Pressed. Fan toggled to: %d, Count: %d\n", fanState, toggleCount);
-        
-        // Update OLED immediately
-        updateOledDisplay("Button Pressed!");
-        
-        publishSensorState(); // ⚡ Event-driven Instant Publish!
-      }
+
+  // 1. SW0 (GPIO 0) -> Toggle FAN + Instant MQTT Publish (outside 5s loop)
+  static bool lastSw0 = HIGH, currSw0 = HIGH;
+  static unsigned long debSw0 = 0;
+  bool r0 = digitalRead(SW0_PIN);
+  if (r0 != lastSw0) debSw0 = millis();
+  if ((millis() - debSw0) > 50 && r0 != currSw0) {
+    currSw0 = r0;
+    if (currSw0 == LOW) {
+      fanState = !fanState;
+      toggleCount++;
+      setRelay(FAN_PIN, fanState);
+      updateOledDisplay(fanState ? "SW0: Fan ON" : "SW0: Fan OFF");
+      publishDeviceState("SW0");
     }
   }
-  lastButtonState = reading;
-  
-  // Periodic sensor publishing
-  static unsigned long lastUpdate = 0;
-  if (millis() - lastUpdate > 5000) {
-    lastUpdate = millis();
-    
-    // Read sensor values
-    temperature = dht.readTemperature();
-    humidity = dht.readHumidity();
-    int rawAnalog = analogRead(ANALOG_PIN);
-    analogPercent = (rawAnalog / ADC_RESOLUTION) * 100.0;
-    
-    publishSensorState(); // Periodic Telemetry
+  lastSw0 = r0;
+
+  // 2. SW1 (GPIO 5) -> Toggle PUMP Relay (GPIO 23) + Instant MQTT Publish (outside 5s loop)
+  static bool lastSw1 = HIGH, currSw1 = HIGH;
+  static unsigned long debSw1 = 0;
+  bool r1 = digitalRead(SW1_PIN);
+  if (r1 != lastSw1) debSw1 = millis();
+  if ((millis() - debSw1) > 50 && r1 != currSw1) {
+    currSw1 = r1;
+    if (currSw1 == LOW) {
+      pumpState = !pumpState;
+      toggleCount++;
+      setRelay(PUMP_RELAY_PIN, pumpState);
+      updateOledDisplay(pumpState ? "SW1: Pump ON" : "SW1: Pump OFF");
+      publishDeviceState("SW1");
+    }
   }
-  
+  lastSw1 = r1;
+
+  // 3. Periodic Full Telemetry Publish every 5 seconds
+  static unsigned long lastUpdate = 0;
+  if (millis() - lastUpdate >= 5000) {
+    lastUpdate = millis();
+    publishSensorState();
+  }
   delay(1);
 }

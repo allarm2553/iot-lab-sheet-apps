@@ -174,9 +174,13 @@
     /* 2-Column Dashboard Grid */
     .dashboard-grid {
       display: grid;
-      grid-template-columns: 1.15fr 0.85fr;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
       gap: 1.5rem;
       align-items: start;
+    }
+
+    .dashboard-grid > .glass-card {
+      min-width: 0;
     }
 
     @media (max-width: 1080px) {
@@ -1183,13 +1187,13 @@
               </tr>
               <tr>
                 <td><b>สวิตช์ปุ่มกดพัดลม (SW_FAN)</b></td>
-                <td><code style="color:#f43f5e; font-weight:bold;">GPIO 18</code></td>
-                <td>GPIO 13 (D7)</td>
-                <td>ปรับเปลี่ยนได้อิสระผ่าน WebConfig (INPUT_PULLUP)</td>
+                <td><code style="color:#f43f5e; font-weight:bold;">GPIO 0</code></td>
+                <td>GPIO 0 (D3)</td>
+                <td>ใช้ร่วมกับปุ่ม Reset: กดสั้นสลับ Fan / กดค้าง &ge; 3s เข้าโหมด AP Config ใหม่ (INPUT_PULLUP)</td>
               </tr>
               <tr>
                 <td><b>สวิตช์ปุ่มกดพ่นหมอก (SW_MIST)</b></td>
-                <td><code style="color:#f43f5e; font-weight:bold;">GPIO 19</code></td>
+                <td><code style="color:#f43f5e; font-weight:bold;">GPIO 9</code></td>
                 <td>GPIO 15 (D8)</td>
                 <td>ปรับเปลี่ยนได้อิสระผ่าน WebConfig (INPUT_PULLUP)</td>
               </tr>
@@ -1299,205 +1303,186 @@
 
           <!-- Interactive Realistic Vector SVG Wiring Diagram -->
           <div class="wokwi-diagram-wrapper" id="wokwiDiagramWrapper" style="display: none; padding: 1rem; background: #0f172a; text-align: center;">
-            <svg viewBox="0 0 1000 500" style="width: 100%; max-width: 880px; height: auto; border-radius: 10px; box-shadow: 0 4px 20px rgba(0,0,0,0.4);" xmlns="http://www.w3.org/2000/svg">
-              <defs>
-                <linearGradient id="metalShield61" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stop-color="#e2e8f0"/>
-                  <stop offset="50%" stop-color="#94a3b8"/>
-                  <stop offset="100%" stop-color="#64748b"/>
-                </linearGradient>
-                <linearGradient id="oledGrad61" x1="0%" y1="0%" x2="0%" y2="100%">
-                  <stop offset="0%" stop-color="#030712"/>
-                  <stop offset="100%" stop-color="#0b1329"/>
-                </linearGradient>
-                <linearGradient id="webCfgGrad61" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stop-color="#f59e0b"/>
-                  <stop offset="100%" stop-color="#d97706"/>
-                </linearGradient>
-                <linearGradient id="macMqttGrad61" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stop-color="#38bdf8"/>
-                  <stop offset="100%" stop-color="#2563eb"/>
-                </linearGradient>
-              </defs>
+            <svg viewBox="0 0 940 470" style="width: 100%; max-width: 820px; height: auto; border-radius: 8px; box-shadow: 0 4px 20px rgba(0,0,0,0.4);" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <filter id="sh61_1" x="-5%" y="-5%" width="110%" height="110%">
+      <feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#000000" flood-opacity="0.25"/>
+    </filter>
+    <linearGradient id="ms61_1" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#e2e8f0"/><stop offset="50%" stop-color="#cbd5e1"/><stop offset="100%" stop-color="#94a3b8"/>
+    </linearGradient>
+    <linearGradient id="ob61_1" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a"/><stop offset="100%" stop-color="#020617"/>
+    </linearGradient>
+    <linearGradient id="rb61_1" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#7c3aed"/><stop offset="100%" stop-color="#5b21b6"/>
+    </linearGradient>
+  </defs>
 
-              <!-- Background Canvas -->
-              <rect width="1000" height="500" fill="#0b1120" rx="10"/>
-              <rect x="10" y="10" width="980" height="480" fill="none" stroke="#1e293b" stroke-width="1.5" rx="8"/>
+  <rect width="940" height="470" fill="#090d16" rx="10"/>
+  <rect x="0" y="0" width="940" height="38" fill="#1e293b" rx="10"/>
+  <text x="22" y="24" fill="#38bdf8" font-family="'Outfit', sans-serif" font-size="13" font-weight="700">ESP32 CLOUD MQTT FULL SYSTEM (SW0/SW1 + FAN/PUMP + OLED) SCHEMATIC</text>
+  <text x="916" y="24" fill="#94a3b8" font-family="'JetBrains Mono', monospace" font-size="11" text-anchor="end">LAB 6.1 AP/STA HYBRID PWA</text>
 
-              <!-- Title & Legend -->
-              <text x="30" y="36" fill="#f8fafc" font-size="16" font-weight="bold" font-family="'Outfit', 'Sarabun', sans-serif">ESP32 Industrial Node: WebConfig Portal &amp; Auto MAC-Based MQTT Topics</text>
-              <text x="30" y="54" fill="#94a3b8" font-size="11.5" font-family="'Sarabun', sans-serif">Relay 1 (Pin 5) | Relay 2 (Pin 23) | SW_FAN (Pin 18) | SW_MIST (Pin 19) | Reset Button (Pin 0) | DHT (Pin 33) | Analog (Pin 36)</text>
+  <!-- LEFT 1: OLED SSD1306 -->
+  <g transform="translate(26, 52)" filter="url(#sh61_1)">
+    <rect width="184" height="112" rx="6" fill="#1e293b" stroke="#3b82f6" stroke-width="1.8"/>
+    <rect x="14" y="26" width="156" height="76" rx="3" fill="url(#ob61_1)" stroke="#334155"/>
+    <rect x="18" y="30" width="148" height="12" fill="#38bdf8"/>
+    <text x="92" y="39" fill="#000" font-family="'JetBrains Mono', monospace" font-size="7.5" font-weight="bold" text-anchor="middle">MQTT FULL SYSTEM</text>
+    <text x="24" y="54" fill="#fff" font-family="'JetBrains Mono', monospace" font-size="8">T:28.5C H:65.0%</text>
+    <text x="24" y="66" fill="#fbbf24" font-family="'JetBrains Mono', monospace" font-size="7.5">Soil: 50.0% (VR)</text>
+    <text x="24" y="79" fill="#38bdf8" font-family="'JetBrains Mono', monospace" font-size="7.5">Fan:ON | Pump:OFF</text>
+    <text x="24" y="92" fill="#34d399" font-family="'JetBrains Mono', monospace" font-size="7">MQTT: Connected ✓</text>
+    <circle cx="42" cy="13" r="3.5" fill="#ef4444"/><text x="42" y="22" fill="#ef4444" font-family="'JetBrains Mono', monospace" font-size="6.5" text-anchor="middle">VCC</text>
+    <circle cx="74" cy="13" r="3.5" fill="#000" stroke="#64748b"/><text x="74" y="22" fill="#94a3b8" font-family="'JetBrains Mono', monospace" font-size="6.5" text-anchor="middle">GND</text>
+    <circle cx="106" cy="13" r="3.5" fill="#eab308"/><text x="106" y="22" fill="#eab308" font-family="'JetBrains Mono', monospace" font-size="6.5" text-anchor="middle">SCL</text>
+    <circle cx="138" cy="13" r="3.5" fill="#22c55e"/><text x="138" y="22" fill="#22c55e" font-family="'JetBrains Mono', monospace" font-size="6.5" text-anchor="middle">SDA</text>
+  </g>
 
-              <!-- 1. ESP32 Dev Board (Left) -->
-              <g transform="translate(35, 80)">
-                <rect width="260" height="380" rx="10" fill="#0f172a" stroke="#334155" stroke-width="2"/>
-                <rect x="5" y="5" width="250" height="370" rx="8" fill="#1e293b"/>
-                
-                <!-- ESP32 Metal Shield -->
-                <rect x="75" y="50" width="110" height="135" rx="6" fill="url(#metalShield61)" stroke="#475569" stroke-width="1.5"/>
-                <text x="130" y="105" fill="#0f172a" font-size="13" font-weight="bold" text-anchor="middle" font-family="sans-serif">ESP-WROOM-32</text>
-                <path d="M 95 135 Q 130 120 165 135" fill="none" stroke="#1e293b" stroke-width="2"/>
-                <path d="M 105 145 Q 130 135 155 145" fill="none" stroke="#1e293b" stroke-width="2"/>
-                <path d="M 115 155 Q 130 150 145 155" fill="none" stroke="#1e293b" stroke-width="2"/>
+  <!-- LEFT 2: POT 10k (GPIO 36) -->
+  <g transform="translate(26, 176)" filter="url(#sh61_1)">
+    <rect width="184" height="78" rx="6" fill="#1e293b" stroke="#06b6d4" stroke-width="1.5"/>
+    <circle cx="46" cy="39" r="19" fill="#334155" stroke="#06b6d4" stroke-width="2"/>
+    <circle cx="46" cy="39" r="6" fill="#06b6d4"/>
+    <line x1="46" y1="39" x2="58" y2="30" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
+    <text x="122" y="30" fill="#f8fafc" font-family="'Outfit', sans-serif" font-size="11" font-weight="600" text-anchor="middle">POT 10kΩ (VR)</text>
+    <text x="122" y="44" fill="#94a3b8" font-family="'JetBrains Mono', monospace" font-size="8" text-anchor="middle">Soil ADC: GPIO 36</text>
+    <circle cx="154" cy="66" r="3.5" fill="#06b6d4"/><text x="154" y="60" fill="#06b6d4" font-family="'JetBrains Mono', monospace" font-size="7" text-anchor="middle">SIG</text>
+    <circle cx="122" cy="66" r="3.5" fill="#ef4444"/><text x="122" y="60" fill="#ef4444" font-family="'JetBrains Mono', monospace" font-size="7" text-anchor="middle">VCC</text>
+    <circle cx="90" cy="66" r="3.5" fill="#000" stroke="#64748b"/><text x="90" y="60" fill="#94a3b8" font-family="'JetBrains Mono', monospace" font-size="7" text-anchor="middle">GND</text>
+  </g>
 
-                <!-- Micro USB Port -->
-                <rect x="100" y="355" width="60" height="25" rx="3" fill="#cbd5e1" stroke="#64748b"/>
-                <text x="130" y="372" fill="#0f172a" font-size="9" font-weight="bold" text-anchor="middle">USB / SERIAL</text>
+  <!-- LEFT 3: SW0 (GPIO 0 -> Toggle Fan) -->
+  <g transform="translate(26, 266)" filter="url(#sh61_1)">
+    <rect width="184" height="86" rx="6" fill="#1e293b" stroke="#10b981" stroke-width="1.5"/>
+    <rect x="18" y="16" width="38" height="38" rx="4" fill="#0f172a" stroke="#475569" stroke-width="1.5"/>
+    <circle cx="37" cy="35" r="13" fill="#10b981"/>
+    <text x="122" y="30" fill="#f8fafc" font-family="'Outfit', sans-serif" font-size="11" font-weight="700" text-anchor="middle">SW0 (Fan / 3s AP)</text>
+    <text x="122" y="44" fill="#34d399" font-family="'JetBrains Mono', monospace" font-size="8" text-anchor="middle">GPIO 0 (PULLUP)</text>
+    <circle cx="136" cy="72" r="3.5" fill="#10b981"/><text x="136" y="65" fill="#10b981" font-family="'JetBrains Mono', monospace" font-size="7" text-anchor="middle">OUT (0)</text>
+    <circle cx="76" cy="72" r="3.5" fill="#000" stroke="#64748b"/><text x="76" y="65" fill="#94a3b8" font-family="'JetBrains Mono', monospace" font-size="7" text-anchor="middle">GND</text>
+  </g>
 
-                <!-- Pin Headers Left -->
-                <g font-size="9" fill="#94a3b8" font-family="monospace">
-                  <circle cx="15" cy="45" r="4" fill="#e2e8f0"/> <text x="25" y="48">3V3</text>
-                  <circle cx="15" cy="70" r="4" fill="#e2e8f0"/> <text x="25" y="73">EN</text>
-                  <circle cx="15" cy="95" r="4" fill="#a78bfa"/> <text x="25" y="98" fill="#a78bfa" font-weight="bold">GPIO 36 (VP)</text>
-                  <circle cx="15" cy="120" r="4" fill="#e2e8f0"/> <text x="25" y="123">GPIO 39</text>
-                  <circle cx="15" cy="145" r="4" fill="#e2e8f0"/> <text x="25" y="148">GPIO 34</text>
-                  <circle cx="15" cy="170" r="4" fill="#e2e8f0"/> <text x="25" y="173">GPIO 35</text>
-                  <circle cx="15" cy="195" r="4" fill="#38bdf8"/> <text x="25" y="198" fill="#38bdf8" font-weight="bold">GPIO 33 (DHT)</text>
-                  <circle cx="15" cy="220" r="4" fill="#e2e8f0"/> <text x="25" y="223">GPIO 25</text>
-                  <circle cx="15" cy="245" r="4" fill="#e2e8f0"/> <text x="25" y="248">GPIO 26</text>
-                  <circle cx="15" cy="270" r="4" fill="#e2e8f0"/> <text x="25" y="273">GND</text>
-                  <circle cx="15" cy="295" r="4" fill="#e2e8f0"/> <text x="25" y="298">VIN (5V)</text>
-                  <circle cx="15" cy="320" r="4" fill="#fbbf24"/> <text x="25" y="323" fill="#fbbf24" font-weight="bold">GPIO 0 (Reset)</text>
-                </g>
+  <!-- LEFT 4: SW1 (GPIO 5 -> Toggle Pump) -->
+  <g transform="translate(26, 364)" filter="url(#sh61_1)">
+    <rect width="184" height="86" rx="6" fill="#1e293b" stroke="#3b82f6" stroke-width="1.5"/>
+    <rect x="18" y="16" width="38" height="38" rx="4" fill="#0f172a" stroke="#475569" stroke-width="1.5"/>
+    <circle cx="37" cy="35" r="13" fill="#3b82f6"/>
+    <text x="122" y="30" fill="#f8fafc" font-family="'Outfit', sans-serif" font-size="11" font-weight="700" text-anchor="middle">SW_MIST (Pump)</text>
+    <text x="122" y="44" fill="#60a5fa" font-family="'JetBrains Mono', monospace" font-size="8" text-anchor="middle">GPIO 9 (PULLUP)</text>
+    <circle cx="136" cy="72" r="3.5" fill="#3b82f6"/><text x="136" y="65" fill="#60a5fa" font-family="'JetBrains Mono', monospace" font-size="7" text-anchor="middle">OUT (9)</text>
+    <circle cx="76" cy="72" r="3.5" fill="#000" stroke="#64748b"/><text x="76" y="65" fill="#94a3b8" font-family="'JetBrains Mono', monospace" font-size="7" text-anchor="middle">GND</text>
+  </g>
 
-                <!-- Pin Headers Right -->
-                <g font-size="9" fill="#94a3b8" font-family="monospace" text-anchor="end">
-                  <circle cx="245" cy="45" r="4" fill="#e2e8f0"/> <text x="235" y="48">GND</text>
-                  <circle cx="245" cy="70" r="4" fill="#4ade80"/> <text x="235" y="73" fill="#4ade80" font-weight="bold">GPIO 23 (Mist)</text>
-                  <circle cx="245" cy="95" r="4" fill="#fbbf24"/> <text x="235" y="98" fill="#fbbf24" font-weight="bold">GPIO 22 (SCL)</text>
-                  <circle cx="245" cy="120" r="4" fill="#e2e8f0"/> <text x="235" y="123">GPIO 1</text>
-                  <circle cx="245" cy="145" r="4" fill="#e2e8f0"/> <text x="235" y="148">GPIO 3</text>
-                  <circle cx="245" cy="170" r="4" fill="#fbbf24"/> <text x="235" y="173" fill="#fbbf24" font-weight="bold">GPIO 21 (SDA)</text>
-                  <circle cx="245" cy="195" r="4" fill="#f43f5e"/> <text x="235" y="198" fill="#f43f5e" font-weight="bold">GPIO 19 (SW_M)</text>
-                  <circle cx="245" cy="220" r="4" fill="#f43f5e"/> <text x="235" y="223" fill="#f43f5e" font-weight="bold">GPIO 18 (SW_F)</text>
-                  <circle cx="245" cy="245" r="4" fill="#4ade80"/> <text x="235" y="248" fill="#4ade80" font-weight="bold">GPIO 5 (Fan)</text>
-                  <circle cx="245" cy="270" r="4" fill="#e2e8f0"/> <text x="235" y="273">GPIO 17</text>
-                  <circle cx="245" cy="295" r="4" fill="#e2e8f0"/> <text x="235" y="298">3V3</text>
-                </g>
-              </g>
+  <!-- CENTER: ESP32 DEVKITC -->
+  <g transform="translate(345, 52)" filter="url(#sh61_1)">
+    <rect width="250" height="398" rx="10" fill="#1e293b" stroke="#475569" stroke-width="2"/>
+    <rect x="42" y="18" width="166" height="96" rx="6" fill="url(#ms61_1)" stroke="#94a3b8" stroke-width="1.5"/>
+    <text x="125" y="54" fill="#1e293b" font-family="'Outfit', sans-serif" font-size="16" font-weight="800" text-anchor="middle">ESP32</text>
+    <text x="125" y="72" fill="#334155" font-family="'JetBrains Mono', monospace" font-size="8.5" text-anchor="middle">WROOM-32 Wi-Fi + BLE</text>
+    <text x="125" y="90" fill="#0369a1" font-family="'JetBrains Mono', monospace" font-size="8" font-weight="700" text-anchor="middle">AP Config -> STA Hybrid</text>
 
-              <!-- 2. DHT11 / DHT22 Sensor (Top Middle) -->
-              <g transform="translate(340, 75)">
-                <rect width="135" height="95" rx="8" fill="#0284c7" stroke="#38bdf8" stroke-width="1.5"/>
-                <rect x="22" y="10" width="90" height="48" rx="4" fill="#0369a1" stroke="#bae6fd"/>
-                <line x1="38" y1="15" x2="38" y2="52" stroke="#bae6fd" stroke-width="1.5"/>
-                <line x1="53" y1="15" x2="53" y2="52" stroke="#bae6fd" stroke-width="1.5"/>
-                <line x1="68" y1="15" x2="68" y2="52" stroke="#bae6fd" stroke-width="1.5"/>
-                <line x1="83" y1="15" x2="83" y2="52" stroke="#bae6fd" stroke-width="1.5"/>
-                <text x="67" y="74" fill="#f0f9ff" font-size="10.5" font-weight="bold" text-anchor="middle">DHT11 / DHT22</text>
-                <text x="67" y="88" fill="#bae6fd" font-size="8.5" text-anchor="middle">DATA: GPIO 33</text>
-              </g>
+    <rect x="28" y="360" width="28" height="20" rx="3" fill="#0f172a" stroke="#64748b"/><text x="42" y="373" fill="#94a3b8" font-family="'JetBrains Mono', monospace" font-size="7" text-anchor="middle">EN</text>
+    <rect x="194" y="360" width="28" height="20" rx="3" fill="#0f172a" stroke="#64748b"/><text x="208" y="373" fill="#94a3b8" font-family="'JetBrains Mono', monospace" font-size="7" text-anchor="middle">BOOT</text>
+    <rect x="95" y="366" width="60" height="24" rx="3" fill="#64748b"/><rect x="105" y="373" width="40" height="13" fill="#0f172a"/>
 
-              <!-- 3. Dual Relays (Top Right) -->
-              <g transform="translate(505, 75)">
-                <rect width="210" height="135" rx="8" fill="#1e293b" stroke="#475569" stroke-width="1.5"/>
-                <!-- Relay 1 (Fan - Pin 5) -->
-                <rect x="15" y="12" width="85" height="75" rx="5" fill="#0284c7" stroke="#38bdf8"/>
-                <text x="57" y="38" fill="#ffffff" font-size="10" font-weight="bold" text-anchor="middle">RELAY 1 (Fan)</text>
-                <text x="57" y="55" fill="#facc15" font-size="10" font-weight="bold" text-anchor="middle">GPIO 5</text>
-                <circle cx="57" cy="72" r="5" fill="#10b981"/>
-                
-                <!-- Relay 2 (Mist - Pin 23) -->
-                <rect x="110" y="12" width="85" height="75" rx="5" fill="#0284c7" stroke="#38bdf8"/>
-                <text x="152" y="38" fill="#ffffff" font-size="10" font-weight="bold" text-anchor="middle">RELAY 2 (Mist)</text>
-                <text x="152" y="55" fill="#facc15" font-size="10" font-weight="bold" text-anchor="middle">GPIO 23</text>
-                <circle cx="152" cy="72" r="5" fill="#10b981"/>
+    <!-- Left Pins -->
+    <circle cx="14" cy="142" r="4" fill="#ef4444"/><text x="24" y="145" fill="#ef4444" font-family="'JetBrains Mono', monospace" font-size="8" font-weight="bold">3V3</text>
+    <circle cx="14" cy="170" r="4" fill="#000" stroke="#64748b"/><text x="24" y="173" fill="#94a3b8" font-family="'JetBrains Mono', monospace" font-size="8">GND</text>
+    <circle cx="14" cy="200" r="4" fill="#06b6d4"/><text x="24" y="203" fill="#06b6d4" font-family="'JetBrains Mono', monospace" font-size="8">GPIO 36 (VR)</text>
+    <circle cx="14" cy="232" r="4" fill="#10b981"/><text x="24" y="235" fill="#10b981" font-family="'JetBrains Mono', monospace" font-size="8">GPIO 0 (SW0)</text>
+    <circle cx="14" cy="264" r="4" fill="#3b82f6"/><text x="24" y="267" fill="#60a5fa" font-family="'JetBrains Mono', monospace" font-size="8">GPIO 9 (SW_MIST)</text>
+    <circle cx="14" cy="296" r="4" fill="#22c55e"/><text x="24" y="299" fill="#22c55e" font-family="'JetBrains Mono', monospace" font-size="8">GPIO 21 (SDA)</text>
+    <circle cx="14" cy="328" r="4" fill="#eab308"/><text x="24" y="331" fill="#eab308" font-family="'JetBrains Mono', monospace" font-size="8">GPIO 22 (SCL)</text>
 
-                <text x="105" y="108" fill="#f8fafc" font-size="10" font-weight="bold" text-anchor="middle">Dynamic Config Relays</text>
-                <text x="105" y="122" fill="#94a3b8" font-size="8.5" text-anchor="middle">IN1: Pin 5 | IN2: Pin 23 | VCC 5V</text>
-              </g>
+    <!-- Right Pins -->
+    <circle cx="236" cy="142" r="4" fill="#ef4444"/><text x="226" y="145" fill="#ef4444" font-family="'JetBrains Mono', monospace" font-size="8" font-weight="bold" text-anchor="end">5V (VIN)</text>
+    <circle cx="236" cy="170" r="4" fill="#000" stroke="#64748b"/><text x="226" y="173" fill="#94a3b8" font-family="'JetBrains Mono', monospace" font-size="8" text-anchor="end">GND</text>
+    <circle cx="236" cy="205" r="4" fill="#fbbf24"/><text x="226" y="208" fill="#fbbf24" font-family="'JetBrains Mono', monospace" font-size="8" text-anchor="end">GPIO 33 (DHT)</text>
+    <circle cx="236" cy="245" r="4" fill="#38bdf8"/><text x="226" y="248" fill="#38bdf8" font-family="'JetBrains Mono', monospace" font-size="8" text-anchor="end">GPIO 18/9 (Fan)</text>
+    <circle cx="236" cy="285" r="4" fill="#a855f7"/><text x="226" y="288" fill="#c084fc" font-family="'JetBrains Mono', monospace" font-size="8" text-anchor="end">GPIO 23 (Pump)</text>
+  </g>
 
-              <!-- 4. Push Buttons: SW_FAN (GPIO 18) & SW_MIST (GPIO 19) -->
-              <g transform="translate(340, 185)">
-                <rect width="135" height="95" rx="8" fill="#1e293b" stroke="#f43f5e" stroke-width="1.5"/>
-                <!-- SW_FAN -->
-                <circle cx="38" cy="38" r="14" fill="#0f172a" stroke="#f43f5e" stroke-width="2"/>
-                <circle cx="38" cy="38" r="7" fill="#f43f5e"/>
-                <text x="38" y="65" fill="#fecdd3" font-size="8.5" font-weight="bold" text-anchor="middle">SW_F (18)</text>
+  <!-- RIGHT 1: DHT11 Sensor (GPIO 33) -->
+  <g transform="translate(726, 52)" filter="url(#sh61_1)">
+    <rect width="188" height="90" rx="6" fill="#1e293b" stroke="#fbbf24" stroke-width="1.5"/>
+    <rect x="14" y="14" width="40" height="60" rx="3" fill="#ffffff" stroke="#cbd5e1"/>
+    <line x1="20" y1="24" x2="48" y2="24" stroke="#94a3b8" stroke-width="2"/>
+    <line x1="20" y1="36" x2="48" y2="36" stroke="#94a3b8" stroke-width="2"/>
+    <line x1="20" y1="48" x2="48" y2="48" stroke="#94a3b8" stroke-width="2"/>
+    <line x1="20" y1="60" x2="48" y2="60" stroke="#94a3b8" stroke-width="2"/>
+    <text x="68" y="34" fill="#f8fafc" font-family="'Outfit', sans-serif" font-size="11.5" font-weight="600">DHT11 SENSOR</text>
+    <text x="68" y="49" fill="#94a3b8" font-family="'JetBrains Mono', monospace" font-size="8.5">DATA: GPIO 33</text>
+    <circle cx="76" cy="76" r="3.5" fill="#ef4444"/><text x="76" y="70" fill="#ef4444" font-family="'JetBrains Mono', monospace" font-size="7" text-anchor="middle">VCC</text>
+    <circle cx="112" cy="76" r="3.5" fill="#fbbf24"/><text x="112" y="70" fill="#fbbf24" font-family="'JetBrains Mono', monospace" font-size="7" text-anchor="middle">DATA</text>
+    <circle cx="152" cy="76" r="3.5" fill="#000" stroke="#64748b"/><text x="152" y="70" fill="#94a3b8" font-family="'JetBrains Mono', monospace" font-size="7" text-anchor="middle">GND</text>
+  </g>
 
-                <!-- SW_MIST -->
-                <circle cx="97" cy="38" r="14" fill="#0f172a" stroke="#f43f5e" stroke-width="2"/>
-                <circle cx="97" cy="38" r="7" fill="#f43f5e"/>
-                <text x="97" y="65" fill="#fecdd3" font-size="8.5" font-weight="bold" text-anchor="middle">SW_M (19)</text>
-                <text x="67" y="84" fill="#94a3b8" font-size="8.5" text-anchor="middle">Dedicated Buttons</text>
-              </g>
+  <!-- RIGHT 2: FAN / LED Output (GPIO 18) -->
+  <g transform="translate(726, 154)" filter="url(#sh61_1)">
+    <rect width="188" height="82" rx="6" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+    <circle cx="40" cy="40" r="15" fill="#38bdf8" stroke="#ffffff" stroke-width="1.5"/>
+    <rect x="65" y="34" width="24" height="12" fill="#475569" stroke="#94a3b8"/>
+    <text x="77" y="43" fill="#fff" font-family="'JetBrains Mono', monospace" font-size="6.5" text-anchor="middle">220Ω</text>
+    <text x="138" y="32" fill="#f8fafc" font-family="'Outfit', sans-serif" font-size="11" font-weight="700" text-anchor="middle">FAN / LED</text>
+    <text x="138" y="46" fill="#38bdf8" font-family="'JetBrains Mono', monospace" font-size="8" text-anchor="middle">GPIO 18 / 9 (SW0)</text>
+    <circle cx="40" cy="68" r="3.5" fill="#38bdf8"/><text x="40" y="62" fill="#38bdf8" font-family="'JetBrains Mono', monospace" font-size="7" text-anchor="middle">IN (18/9)</text>
+    <circle cx="116" cy="68" r="3.5" fill="#000" stroke="#64748b"/><text x="116" y="62" fill="#94a3b8" font-family="'JetBrains Mono', monospace" font-size="7" text-anchor="middle">GND</text>
+  </g>
 
-              <!-- 5. I2C OLED SSD1306 -->
-              <g transform="translate(340, 295)">
-                <rect width="155" height="120" rx="8" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5"/>
-                <rect x="10" y="10" width="135" height="72" rx="4" fill="url(#oledGrad61)" stroke="#1e293b"/>
-                <text x="77" y="28" fill="#fbbf24" font-size="8.5" font-weight="bold" text-anchor="middle" font-family="monospace">MAC: 246F28ABCDEF</text>
-                <text x="77" y="44" fill="#38bdf8" font-size="8" text-anchor="middle" font-family="monospace">WebConfig: /config</text>
-                <text x="77" y="58" fill="#4ade80" font-size="8" text-anchor="middle" font-family="monospace">Fan: 5 | Mist: 23</text>
-                <text x="77" y="72" fill="#a855f7" font-size="8" text-anchor="middle" font-family="monospace">Auto MAC MQTT OK</text>
-                <text x="77" y="102" fill="#94a3b8" font-size="8.5" text-anchor="middle">I2C OLED (SDA:21, SCL:22)</text>
-              </g>
+  <!-- RIGHT 3: PUMP RELAY (GPIO 23) -->
+  <g transform="translate(726, 248)" filter="url(#sh61_1)">
+    <rect width="188" height="86" rx="6" fill="#1e293b" stroke="#a855f7" stroke-width="1.5"/>
+    <rect x="14" y="16" width="56" height="44" rx="4" fill="url(#rb61_1)"/>
+    <text x="42" y="36" fill="#fff" font-family="'Outfit', sans-serif" font-size="9.5" font-weight="700" text-anchor="middle">RELAY</text>
+    <text x="42" y="49" fill="#e9d5ff" font-family="'JetBrains Mono', monospace" font-size="7.5" text-anchor="middle">PUMP</text>
+    <text x="82" y="32" fill="#f8fafc" font-family="'Outfit', sans-serif" font-size="11" font-weight="700">Pump (ปั๊มน้ำ)</text>
+    <text x="82" y="46" fill="#c084fc" font-family="'JetBrains Mono', monospace" font-size="8">IN: GPIO 23 (SW1)</text>
+    <circle cx="96" cy="70" r="3.5" fill="#ef4444"/><text x="96" y="64" fill="#ef4444" font-family="'JetBrains Mono', monospace" font-size="7" text-anchor="middle">5V</text>
+    <circle cx="126" cy="70" r="3.5" fill="#a855f7"/><text x="126" y="64" fill="#c084fc" font-family="'JetBrains Mono', monospace" font-size="7" text-anchor="middle">IN</text>
+    <circle cx="156" cy="70" r="3.5" fill="#000" stroke="#64748b"/><text x="156" y="64" fill="#94a3b8" font-family="'JetBrains Mono', monospace" font-size="7" text-anchor="middle">GND</text>
+  </g>
 
-              <!-- 6. Analog MQ Gas Sensor / Potentiometer (GPIO 36) -->
-              <g transform="translate(505, 225)">
-                <rect width="210" height="90" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
-                <circle cx="55" cy="45" r="26" fill="#0f172a" stroke="#64748b" stroke-width="2"/>
-                <circle cx="55" cy="45" r="14" fill="#3b82f6"/>
-                <line x1="55" y1="45" x2="67" y2="35" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/>
-                <text x="135" y="38" fill="#f8fafc" font-size="10" font-weight="bold">MQ Gas / Analog VR</text>
-                <text x="135" y="54" fill="#38bdf8" font-size="9" font-family="monospace">GPIO 36 (VP)</text>
-                <text x="135" y="70" fill="#94a3b8" font-size="8">VCC | OUT | GND</text>
-              </g>
+  <!-- RIGHT 4: EMQX CLOUD BROKER -->
+  <g transform="translate(726, 346)" filter="url(#sh61_1)">
+    <rect width="188" height="104" rx="6" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5"/>
+    <text x="94" y="20" fill="#38bdf8" font-family="'Outfit', sans-serif" font-size="10.5" font-weight="700" text-anchor="middle">AP CONFIG + WS + MQTT</text>
+    <text x="12" y="38" fill="#cbd5e1" font-family="'JetBrains Mono', monospace" font-size="7.8">• Host: broker.emqx.io:1883</text>
+    <text x="12" y="53" fill="#34d399" font-family="'JetBrains Mono', monospace" font-size="7.8">• Pub : esp-node/state</text>
+    <text x="12" y="68" fill="#fbbf24" font-family="'JetBrains Mono', monospace" font-size="7.8">• Sub : esp-node/control/cmd</text>
+    <text x="12" y="83" fill="#c084fc" font-family="'JetBrains Mono', monospace" font-size="7.8">• WSS : Port 8084 (Dashboard)</text>
+    <text x="12" y="96" fill="#94a3b8" font-family="'JetBrains Mono', monospace" font-size="7.2">  toggle_fan + toggle_pump</text>
+  </g>
 
-              <!-- 7. Architecture Badges (Far Right) -->
-              <!-- WebConfig Portal Badge -->
-              <g transform="translate(740, 75)">
-                <rect width="225" height="160" rx="10" fill="#0f172a" stroke="#f59e0b" stroke-width="1.5"/>
-                <rect x="15" y="15" width="195" height="32" rx="6" fill="url(#webCfgGrad61)"/>
-                <text x="112" y="36" fill="#ffffff" font-size="11.5" font-weight="bold" text-anchor="middle">⚙️ Dynamic WebConfig</text>
-                
-                <text x="25" y="72" fill="#f59e0b" font-size="10" font-weight="bold">• URL: /config.html</text>
-                <text x="25" y="90" fill="#cbd5e1" font-size="9.5">• LittleFS: /config.json</text>
-                <text x="25" y="108" fill="#cbd5e1" font-size="9.5">• Dynamic Pin Assignment</text>
-                <text x="25" y="126" fill="#94a3b8" font-size="9">• Factory Reset: GPIO 0 &ge; 3s</text>
-              </g>
+  <!-- WIRING BUS LINES (NON-CROSSING) -->
+  <!-- Left Signals -->
+  <path d="M 164 65 L 236 65 L 236 348 L 359 348" fill="none" stroke="#22c55e" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M 132 65 L 250 65 L 250 380 L 359 380" fill="none" stroke="#eab308" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M 180 242 L 264 242 L 264 252 L 359 252" fill="none" stroke="#06b6d4" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M 162 338 L 278 338 L 278 284 L 359 284" fill="none" stroke="#10b981" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M 162 436 L 292 436 L 292 316 L 359 316" fill="none" stroke="#3b82f6" stroke-width="2.2" stroke-linecap="round"/>
 
-              <!-- Auto MAC Topics Badge -->
-              <g transform="translate(740, 250)">
-                <rect width="225" height="160" rx="10" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5"/>
-                <rect x="15" y="15" width="195" height="32" rx="6" fill="url(#macMqttGrad61)"/>
-                <text x="112" y="36" fill="#ffffff" font-size="11.5" font-weight="bold" text-anchor="middle">🔑 Auto MAC-Based Topics</text>
-                
-                <text x="25" y="70" fill="#38bdf8" font-size="9.5" font-weight="bold">• Sub: esp-node/&lt;MAC&gt;/cmd</text>
-                <text x="25" y="88" fill="#4ade80" font-size="9.5" font-weight="bold">• Pub: esp-node/&lt;MAC&gt;/state</text>
-                <text x="25" y="108" fill="#cbd5e1" font-size="9.5">• No Client ID Collisions</text>
-                <text x="25" y="126" fill="#94a3b8" font-size="9">• Multi-Node Industrial Ready</text>
-              </g>
+  <!-- Left 3.3V & GND -->
+  <path d="M 359 194 L 306 194 L 306 112 L 68 112 L 68 65" fill="none" stroke="#ef4444" stroke-width="2" stroke-linecap="round"/>
+  <path d="M 306 194 L 306 242 L 148 242" fill="none" stroke="#ef4444" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M 359 222 L 320 222 L 320 96 L 100 96 L 100 65" fill="none" stroke="#475569" stroke-width="2" stroke-linecap="round"/>
+  <path d="M 320 222 L 320 242 L 116 242" fill="none" stroke="#475569" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M 320 222 L 320 338 L 102 338" fill="none" stroke="#475569" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M 320 338 L 320 436 L 102 436" fill="none" stroke="#475569" stroke-width="1.8" stroke-linecap="round"/>
 
-              <!-- Wiring Traces -->
-              <!-- DHT11: GPIO 33 to DHT11 -->
-              <path d="M 50 275 C 180 275, 250 120, 340 120" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-dasharray="4,2"/>
-              
-              <!-- Analog VR: GPIO 36 to VR -->
-              <path d="M 50 175 C 180 175, 360 270, 505 270" fill="none" stroke="#a78bfa" stroke-width="2.5" stroke-dasharray="5,3"/>
+  <!-- Right Signals -->
+  <path d="M 838 128 L 670 128 L 670 257 L 581 257" fill="none" stroke="#fbbf24" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M 766 222 L 656 222 L 656 297 L 581 297" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M 852 318 L 642 318 L 642 337 L 581 337" fill="none" stroke="#a855f7" stroke-width="2.2" stroke-linecap="round"/>
 
-              <!-- Relay 1 (Fan): GPIO 5 to Relay 1 -->
-              <path d="M 280 325 C 380 325, 420 120, 520 120" fill="none" stroke="#4ade80" stroke-width="2.5"/>
-              
-              <!-- Relay 2 (Mist): GPIO 23 to Relay 2 -->
-              <path d="M 280 150 C 380 150, 480 145, 620 145" fill="none" stroke="#4ade80" stroke-width="2.5"/>
-
-              <!-- SW_MIST (Pin 19): GPIO 19 to SW_MIST -->
-              <path d="M 280 275 C 310 275, 360 230, 437 230" fill="none" stroke="#f43f5e" stroke-width="2"/>
-
-              <!-- SW_FAN (Pin 18): GPIO 18 to SW_FAN -->
-              <path d="M 280 300 C 310 300, 330 230, 378 230" fill="none" stroke="#f43f5e" stroke-width="2"/>
-
-              <!-- Reset Button (Pin 0): GPIO 0 -->
-              <path d="M 50 400 C 120 400, 160 380, 200 380" fill="none" stroke="#fbbf24" stroke-width="2" stroke-dasharray="3,2"/>
-
-              <!-- OLED I2C: GPIO 21 & 22 to OLED -->
-              <path d="M 280 175 C 310 175, 310 330, 340 330" fill="none" stroke="#fbbf24" stroke-width="2"/>
-              <path d="M 280 250 C 310 250, 310 350, 340 350" fill="none" stroke="#fbbf24" stroke-width="2"/>
-
-              <!-- Footer Info -->
-              <text x="500" y="475" fill="#64748b" font-size="11" text-anchor="middle" font-family="'Sarabun', sans-serif">⚡ Industrial Architecture: Relay 1=Pin 5 | Relay 2=Pin 23 | SW_F=Pin 18 | SW_M=Pin 19 | Reset=Pin 0 | DHT=Pin 33 | Analog=Pin 36</text>
-            </svg>
+  <!-- Right Power & GND -->
+  <path d="M 581 194 L 688 194 L 688 128 L 802 128" fill="none" stroke="#ef4444" stroke-width="2" stroke-linecap="round"/>
+  <path d="M 688 194 L 688 318 L 822 318" fill="none" stroke="#ef4444" stroke-width="2" stroke-linecap="round"/>
+  <path d="M 581 222 L 704 222 L 704 128 L 878 128" fill="none" stroke="#475569" stroke-width="2" stroke-linecap="round"/>
+  <path d="M 704 222 L 704 222 L 842 222" fill="none" stroke="#475569" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M 704 222 L 704 318 L 882 318" fill="none" stroke="#475569" stroke-width="2" stroke-linecap="round"/>
+</svg>
           </div>
 
           <!-- Bottom Guide Banner -->
@@ -1522,189 +1507,186 @@
 
           <!-- Printable Diagram for Paper / PDF Export -->
           <div class="wokwi-print-diagram" style="display: none;">
-            <svg viewBox="0 0 1000 500" style="width: 100%; max-width: 880px; height: auto; border-radius: 10px; box-shadow: 0 4px 20px rgba(0,0,0,0.4);" xmlns="http://www.w3.org/2000/svg">
-              <defs>
-                <linearGradient id="metalShield61_p" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stop-color="#e2e8f0"/>
-                  <stop offset="50%" stop-color="#94a3b8"/>
-                  <stop offset="100%" stop-color="#64748b"/>
-                </linearGradient>
-                <linearGradient id="oledGrad61_p" x1="0%" y1="0%" x2="0%" y2="100%">
-                  <stop offset="0%" stop-color="#030712"/>
-                  <stop offset="100%" stop-color="#0b1329"/>
-                </linearGradient>
-                <linearGradient id="webCfgGrad61_p" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stop-color="#f59e0b"/>
-                  <stop offset="100%" stop-color="#d97706"/>
-                </linearGradient>
-                <linearGradient id="macMqttGrad61_p" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stop-color="#38bdf8"/>
-                  <stop offset="100%" stop-color="#2563eb"/>
-                </linearGradient>
-              </defs>
+            <svg viewBox="0 0 940 470" style="width: 100%; max-width: 820px; height: auto; border-radius: 8px; box-shadow: 0 4px 20px rgba(0,0,0,0.4);" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <filter id="sh61_2" x="-5%" y="-5%" width="110%" height="110%">
+      <feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#000000" flood-opacity="0.25"/>
+    </filter>
+    <linearGradient id="ms61_2" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#e2e8f0"/><stop offset="50%" stop-color="#cbd5e1"/><stop offset="100%" stop-color="#94a3b8"/>
+    </linearGradient>
+    <linearGradient id="ob61_2" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a"/><stop offset="100%" stop-color="#020617"/>
+    </linearGradient>
+    <linearGradient id="rb61_2" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#7c3aed"/><stop offset="100%" stop-color="#5b21b6"/>
+    </linearGradient>
+  </defs>
 
-              <!-- Background Canvas -->
-              <rect width="1000" height="500" fill="#0b1120" rx="10"/>
-              <rect x="10" y="10" width="980" height="480" fill="none" stroke="#1e293b" stroke-width="1.5" rx="8"/>
+  <rect width="940" height="470" fill="#090d16" rx="10"/>
+  <rect x="0" y="0" width="940" height="38" fill="#1e293b" rx="10"/>
+  <text x="22" y="24" fill="#38bdf8" font-family="'Outfit', sans-serif" font-size="13" font-weight="700">ESP32 CLOUD MQTT FULL SYSTEM (SW0/SW1 + FAN/PUMP + OLED) SCHEMATIC</text>
+  <text x="916" y="24" fill="#94a3b8" font-family="'JetBrains Mono', monospace" font-size="11" text-anchor="end">LAB 6.1 AP/STA HYBRID PWA</text>
 
-              <!-- Title & Legend -->
-              <text x="30" y="36" fill="#f8fafc" font-size="16" font-weight="bold" font-family="'Outfit', 'Sarabun', sans-serif">ESP32 Industrial Node: WebConfig Portal &amp; Auto MAC-Based MQTT Topics</text>
-              <text x="30" y="54" fill="#94a3b8" font-size="11.5" font-family="'Sarabun', sans-serif">Relay 1 (Pin 5) | Relay 2 (Pin 23) | SW_FAN (Pin 18) | SW_MIST (Pin 19) | Reset Button (Pin 0) | DHT (Pin 33) | Analog (Pin 36)</text>
+  <!-- LEFT 1: OLED SSD1306 -->
+  <g transform="translate(26, 52)" filter="url(#sh61_2)">
+    <rect width="184" height="112" rx="6" fill="#1e293b" stroke="#3b82f6" stroke-width="1.8"/>
+    <rect x="14" y="26" width="156" height="76" rx="3" fill="url(#ob61_2)" stroke="#334155"/>
+    <rect x="18" y="30" width="148" height="12" fill="#38bdf8"/>
+    <text x="92" y="39" fill="#000" font-family="'JetBrains Mono', monospace" font-size="7.5" font-weight="bold" text-anchor="middle">MQTT FULL SYSTEM</text>
+    <text x="24" y="54" fill="#fff" font-family="'JetBrains Mono', monospace" font-size="8">T:28.5C H:65.0%</text>
+    <text x="24" y="66" fill="#fbbf24" font-family="'JetBrains Mono', monospace" font-size="7.5">Soil: 50.0% (VR)</text>
+    <text x="24" y="79" fill="#38bdf8" font-family="'JetBrains Mono', monospace" font-size="7.5">Fan:ON | Pump:OFF</text>
+    <text x="24" y="92" fill="#34d399" font-family="'JetBrains Mono', monospace" font-size="7">MQTT: Connected ✓</text>
+    <circle cx="42" cy="13" r="3.5" fill="#ef4444"/><text x="42" y="22" fill="#ef4444" font-family="'JetBrains Mono', monospace" font-size="6.5" text-anchor="middle">VCC</text>
+    <circle cx="74" cy="13" r="3.5" fill="#000" stroke="#64748b"/><text x="74" y="22" fill="#94a3b8" font-family="'JetBrains Mono', monospace" font-size="6.5" text-anchor="middle">GND</text>
+    <circle cx="106" cy="13" r="3.5" fill="#eab308"/><text x="106" y="22" fill="#eab308" font-family="'JetBrains Mono', monospace" font-size="6.5" text-anchor="middle">SCL</text>
+    <circle cx="138" cy="13" r="3.5" fill="#22c55e"/><text x="138" y="22" fill="#22c55e" font-family="'JetBrains Mono', monospace" font-size="6.5" text-anchor="middle">SDA</text>
+  </g>
 
-              <!-- 1. ESP32 Dev Board (Left) -->
-              <g transform="translate(35, 80)">
-                <rect width="260" height="380" rx="10" fill="#0f172a" stroke="#334155" stroke-width="2"/>
-                <rect x="5" y="5" width="250" height="370" rx="8" fill="#1e293b"/>
-                
-                <!-- ESP32 Metal Shield -->
-                <rect x="75" y="50" width="110" height="135" rx="6" fill="url(#metalShield61_p)" stroke="#475569" stroke-width="1.5"/>
-                <text x="130" y="105" fill="#0f172a" font-size="13" font-weight="bold" text-anchor="middle" font-family="sans-serif">ESP-WROOM-32</text>
-                <path d="M 95 135 Q 130 120 165 135" fill="none" stroke="#1e293b" stroke-width="2"/>
-                <path d="M 105 145 Q 130 135 155 145" fill="none" stroke="#1e293b" stroke-width="2"/>
-                <path d="M 115 155 Q 130 150 145 155" fill="none" stroke="#1e293b" stroke-width="2"/>
+  <!-- LEFT 2: POT 10k (GPIO 36) -->
+  <g transform="translate(26, 176)" filter="url(#sh61_2)">
+    <rect width="184" height="78" rx="6" fill="#1e293b" stroke="#06b6d4" stroke-width="1.5"/>
+    <circle cx="46" cy="39" r="19" fill="#334155" stroke="#06b6d4" stroke-width="2"/>
+    <circle cx="46" cy="39" r="6" fill="#06b6d4"/>
+    <line x1="46" y1="39" x2="58" y2="30" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
+    <text x="122" y="30" fill="#f8fafc" font-family="'Outfit', sans-serif" font-size="11" font-weight="600" text-anchor="middle">POT 10kΩ (VR)</text>
+    <text x="122" y="44" fill="#94a3b8" font-family="'JetBrains Mono', monospace" font-size="8" text-anchor="middle">Soil ADC: GPIO 36</text>
+    <circle cx="154" cy="66" r="3.5" fill="#06b6d4"/><text x="154" y="60" fill="#06b6d4" font-family="'JetBrains Mono', monospace" font-size="7" text-anchor="middle">SIG</text>
+    <circle cx="122" cy="66" r="3.5" fill="#ef4444"/><text x="122" y="60" fill="#ef4444" font-family="'JetBrains Mono', monospace" font-size="7" text-anchor="middle">VCC</text>
+    <circle cx="90" cy="66" r="3.5" fill="#000" stroke="#64748b"/><text x="90" y="60" fill="#94a3b8" font-family="'JetBrains Mono', monospace" font-size="7" text-anchor="middle">GND</text>
+  </g>
 
-                <!-- Micro USB Port -->
-                <rect x="100" y="355" width="60" height="25" rx="3" fill="#cbd5e1" stroke="#64748b"/>
-                <text x="130" y="372" fill="#0f172a" font-size="9" font-weight="bold" text-anchor="middle">USB / SERIAL</text>
+  <!-- LEFT 3: SW0 (GPIO 0 -> Toggle Fan) -->
+  <g transform="translate(26, 266)" filter="url(#sh61_2)">
+    <rect width="184" height="86" rx="6" fill="#1e293b" stroke="#10b981" stroke-width="1.5"/>
+    <rect x="18" y="16" width="38" height="38" rx="4" fill="#0f172a" stroke="#475569" stroke-width="1.5"/>
+    <circle cx="37" cy="35" r="13" fill="#10b981"/>
+    <text x="122" y="30" fill="#f8fafc" font-family="'Outfit', sans-serif" font-size="11" font-weight="700" text-anchor="middle">SW0 (Fan / 3s AP)</text>
+    <text x="122" y="44" fill="#34d399" font-family="'JetBrains Mono', monospace" font-size="8" text-anchor="middle">GPIO 0 (PULLUP)</text>
+    <circle cx="136" cy="72" r="3.5" fill="#10b981"/><text x="136" y="65" fill="#10b981" font-family="'JetBrains Mono', monospace" font-size="7" text-anchor="middle">OUT (0)</text>
+    <circle cx="76" cy="72" r="3.5" fill="#000" stroke="#64748b"/><text x="76" y="65" fill="#94a3b8" font-family="'JetBrains Mono', monospace" font-size="7" text-anchor="middle">GND</text>
+  </g>
 
-                <!-- Pin Headers Left -->
-                <g font-size="9" fill="#94a3b8" font-family="monospace">
-                  <circle cx="15" cy="45" r="4" fill="#e2e8f0"/> <text x="25" y="48">3V3</text>
-                  <circle cx="15" cy="70" r="4" fill="#e2e8f0"/> <text x="25" y="73">EN</text>
-                  <circle cx="15" cy="95" r="4" fill="#a78bfa"/> <text x="25" y="98" fill="#a78bfa" font-weight="bold">GPIO 36 (VP)</text>
-                  <circle cx="15" cy="120" r="4" fill="#e2e8f0"/> <text x="25" y="123">GPIO 39</text>
-                  <circle cx="15" cy="145" r="4" fill="#e2e8f0"/> <text x="25" y="148">GPIO 34</text>
-                  <circle cx="15" cy="170" r="4" fill="#e2e8f0"/> <text x="25" y="173">GPIO 35</text>
-                  <circle cx="15" cy="195" r="4" fill="#38bdf8"/> <text x="25" y="198" fill="#38bdf8" font-weight="bold">GPIO 33 (DHT)</text>
-                  <circle cx="15" cy="220" r="4" fill="#e2e8f0"/> <text x="25" y="223">GPIO 25</text>
-                  <circle cx="15" cy="245" r="4" fill="#e2e8f0"/> <text x="25" y="248">GPIO 26</text>
-                  <circle cx="15" cy="270" r="4" fill="#e2e8f0"/> <text x="25" y="273">GND</text>
-                  <circle cx="15" cy="295" r="4" fill="#e2e8f0"/> <text x="25" y="298">VIN (5V)</text>
-                  <circle cx="15" cy="320" r="4" fill="#fbbf24"/> <text x="25" y="323" fill="#fbbf24" font-weight="bold">GPIO 0 (Reset)</text>
-                </g>
+  <!-- LEFT 4: SW1 (GPIO 5 -> Toggle Pump) -->
+  <g transform="translate(26, 364)" filter="url(#sh61_2)">
+    <rect width="184" height="86" rx="6" fill="#1e293b" stroke="#3b82f6" stroke-width="1.5"/>
+    <rect x="18" y="16" width="38" height="38" rx="4" fill="#0f172a" stroke="#475569" stroke-width="1.5"/>
+    <circle cx="37" cy="35" r="13" fill="#3b82f6"/>
+    <text x="122" y="30" fill="#f8fafc" font-family="'Outfit', sans-serif" font-size="11" font-weight="700" text-anchor="middle">SW_MIST (Pump)</text>
+    <text x="122" y="44" fill="#60a5fa" font-family="'JetBrains Mono', monospace" font-size="8" text-anchor="middle">GPIO 9 (PULLUP)</text>
+    <circle cx="136" cy="72" r="3.5" fill="#3b82f6"/><text x="136" y="65" fill="#60a5fa" font-family="'JetBrains Mono', monospace" font-size="7" text-anchor="middle">OUT (9)</text>
+    <circle cx="76" cy="72" r="3.5" fill="#000" stroke="#64748b"/><text x="76" y="65" fill="#94a3b8" font-family="'JetBrains Mono', monospace" font-size="7" text-anchor="middle">GND</text>
+  </g>
 
-                <!-- Pin Headers Right -->
-                <g font-size="9" fill="#94a3b8" font-family="monospace" text-anchor="end">
-                  <circle cx="245" cy="45" r="4" fill="#e2e8f0"/> <text x="235" y="48">GND</text>
-                  <circle cx="245" cy="70" r="4" fill="#4ade80"/> <text x="235" y="73" fill="#4ade80" font-weight="bold">GPIO 23 (Mist)</text>
-                  <circle cx="245" cy="95" r="4" fill="#fbbf24"/> <text x="235" y="98" fill="#fbbf24" font-weight="bold">GPIO 22 (SCL)</text>
-                  <circle cx="245" cy="120" r="4" fill="#e2e8f0"/> <text x="235" y="123">GPIO 1</text>
-                  <circle cx="245" cy="145" r="4" fill="#e2e8f0"/> <text x="235" y="148">GPIO 3</text>
-                  <circle cx="245" cy="170" r="4" fill="#fbbf24"/> <text x="235" y="173" fill="#fbbf24" font-weight="bold">GPIO 21 (SDA)</text>
-                  <circle cx="245" cy="195" r="4" fill="#f43f5e"/> <text x="235" y="198" fill="#f43f5e" font-weight="bold">GPIO 19 (SW_M)</text>
-                  <circle cx="245" cy="220" r="4" fill="#f43f5e"/> <text x="235" y="223" fill="#f43f5e" font-weight="bold">GPIO 18 (SW_F)</text>
-                  <circle cx="245" cy="245" r="4" fill="#4ade80"/> <text x="235" y="248" fill="#4ade80" font-weight="bold">GPIO 5 (Fan)</text>
-                  <circle cx="245" cy="270" r="4" fill="#e2e8f0"/> <text x="235" y="273">GPIO 17</text>
-                  <circle cx="245" cy="295" r="4" fill="#e2e8f0"/> <text x="235" y="298">3V3</text>
-                </g>
-              </g>
+  <!-- CENTER: ESP32 DEVKITC -->
+  <g transform="translate(345, 52)" filter="url(#sh61_2)">
+    <rect width="250" height="398" rx="10" fill="#1e293b" stroke="#475569" stroke-width="2"/>
+    <rect x="42" y="18" width="166" height="96" rx="6" fill="url(#ms61_2)" stroke="#94a3b8" stroke-width="1.5"/>
+    <text x="125" y="54" fill="#1e293b" font-family="'Outfit', sans-serif" font-size="16" font-weight="800" text-anchor="middle">ESP32</text>
+    <text x="125" y="72" fill="#334155" font-family="'JetBrains Mono', monospace" font-size="8.5" text-anchor="middle">WROOM-32 Wi-Fi + BLE</text>
+    <text x="125" y="90" fill="#0369a1" font-family="'JetBrains Mono', monospace" font-size="8" font-weight="700" text-anchor="middle">AP Config -> STA Hybrid</text>
 
-              <!-- 2. DHT11 / DHT22 Sensor (Top Middle) -->
-              <g transform="translate(340, 75)">
-                <rect width="135" height="95" rx="8" fill="#0284c7" stroke="#38bdf8" stroke-width="1.5"/>
-                <rect x="22" y="10" width="90" height="48" rx="4" fill="#0369a1" stroke="#bae6fd"/>
-                <line x1="38" y1="15" x2="38" y2="52" stroke="#bae6fd" stroke-width="1.5"/>
-                <line x1="53" y1="15" x2="53" y2="52" stroke="#bae6fd" stroke-width="1.5"/>
-                <line x1="68" y1="15" x2="68" y2="52" stroke="#bae6fd" stroke-width="1.5"/>
-                <line x1="83" y1="15" x2="83" y2="52" stroke="#bae6fd" stroke-width="1.5"/>
-                <text x="67" y="74" fill="#f0f9ff" font-size="10.5" font-weight="bold" text-anchor="middle">DHT11 / DHT22</text>
-                <text x="67" y="88" fill="#bae6fd" font-size="8.5" text-anchor="middle">DATA: GPIO 33</text>
-              </g>
+    <rect x="28" y="360" width="28" height="20" rx="3" fill="#0f172a" stroke="#64748b"/><text x="42" y="373" fill="#94a3b8" font-family="'JetBrains Mono', monospace" font-size="7" text-anchor="middle">EN</text>
+    <rect x="194" y="360" width="28" height="20" rx="3" fill="#0f172a" stroke="#64748b"/><text x="208" y="373" fill="#94a3b8" font-family="'JetBrains Mono', monospace" font-size="7" text-anchor="middle">BOOT</text>
+    <rect x="95" y="366" width="60" height="24" rx="3" fill="#64748b"/><rect x="105" y="373" width="40" height="13" fill="#0f172a"/>
 
-              <!-- 3. Dual Relays (Top Right) -->
-              <g transform="translate(505, 75)">
-                <rect width="210" height="135" rx="8" fill="#1e293b" stroke="#475569" stroke-width="1.5"/>
-                <!-- Relay 1 (Fan - Pin 5) -->
-                <rect x="15" y="12" width="85" height="75" rx="5" fill="#0284c7" stroke="#38bdf8"/>
-                <text x="57" y="38" fill="#ffffff" font-size="10" font-weight="bold" text-anchor="middle">RELAY 1 (Fan)</text>
-                <text x="57" y="55" fill="#facc15" font-size="10" font-weight="bold" text-anchor="middle">GPIO 5</text>
-                <circle cx="57" cy="72" r="5" fill="#10b981"/>
-                
-                <!-- Relay 2 (Mist - Pin 23) -->
-                <rect x="110" y="12" width="85" height="75" rx="5" fill="#0284c7" stroke="#38bdf8"/>
-                <text x="152" y="38" fill="#ffffff" font-size="10" font-weight="bold" text-anchor="middle">RELAY 2 (Mist)</text>
-                <text x="152" y="55" fill="#facc15" font-size="10" font-weight="bold" text-anchor="middle">GPIO 23</text>
-                <circle cx="152" cy="72" r="5" fill="#10b981"/>
+    <!-- Left Pins -->
+    <circle cx="14" cy="142" r="4" fill="#ef4444"/><text x="24" y="145" fill="#ef4444" font-family="'JetBrains Mono', monospace" font-size="8" font-weight="bold">3V3</text>
+    <circle cx="14" cy="170" r="4" fill="#000" stroke="#64748b"/><text x="24" y="173" fill="#94a3b8" font-family="'JetBrains Mono', monospace" font-size="8">GND</text>
+    <circle cx="14" cy="200" r="4" fill="#06b6d4"/><text x="24" y="203" fill="#06b6d4" font-family="'JetBrains Mono', monospace" font-size="8">GPIO 36 (VR)</text>
+    <circle cx="14" cy="232" r="4" fill="#10b981"/><text x="24" y="235" fill="#10b981" font-family="'JetBrains Mono', monospace" font-size="8">GPIO 0 (SW0)</text>
+    <circle cx="14" cy="264" r="4" fill="#3b82f6"/><text x="24" y="267" fill="#60a5fa" font-family="'JetBrains Mono', monospace" font-size="8">GPIO 9 (SW_MIST)</text>
+    <circle cx="14" cy="296" r="4" fill="#22c55e"/><text x="24" y="299" fill="#22c55e" font-family="'JetBrains Mono', monospace" font-size="8">GPIO 21 (SDA)</text>
+    <circle cx="14" cy="328" r="4" fill="#eab308"/><text x="24" y="331" fill="#eab308" font-family="'JetBrains Mono', monospace" font-size="8">GPIO 22 (SCL)</text>
 
-                <text x="105" y="108" fill="#f8fafc" font-size="10" font-weight="bold" text-anchor="middle">Dynamic Config Relays</text>
-                <text x="105" y="122" fill="#94a3b8" font-size="8.5" text-anchor="middle">IN1: Pin 5 | IN2: Pin 23 | VCC 5V</text>
-              </g>
+    <!-- Right Pins -->
+    <circle cx="236" cy="142" r="4" fill="#ef4444"/><text x="226" y="145" fill="#ef4444" font-family="'JetBrains Mono', monospace" font-size="8" font-weight="bold" text-anchor="end">5V (VIN)</text>
+    <circle cx="236" cy="170" r="4" fill="#000" stroke="#64748b"/><text x="226" y="173" fill="#94a3b8" font-family="'JetBrains Mono', monospace" font-size="8" text-anchor="end">GND</text>
+    <circle cx="236" cy="205" r="4" fill="#fbbf24"/><text x="226" y="208" fill="#fbbf24" font-family="'JetBrains Mono', monospace" font-size="8" text-anchor="end">GPIO 33 (DHT)</text>
+    <circle cx="236" cy="245" r="4" fill="#38bdf8"/><text x="226" y="248" fill="#38bdf8" font-family="'JetBrains Mono', monospace" font-size="8" text-anchor="end">GPIO 18/9 (Fan)</text>
+    <circle cx="236" cy="285" r="4" fill="#a855f7"/><text x="226" y="288" fill="#c084fc" font-family="'JetBrains Mono', monospace" font-size="8" text-anchor="end">GPIO 23 (Pump)</text>
+  </g>
 
-              <!-- 4. Push Buttons: SW_FAN (GPIO 18) & SW_MIST (GPIO 19) -->
-              <g transform="translate(340, 185)">
-                <rect width="135" height="95" rx="8" fill="#1e293b" stroke="#f43f5e" stroke-width="1.5"/>
-                <!-- SW_FAN -->
-                <circle cx="38" cy="38" r="14" fill="#0f172a" stroke="#f43f5e" stroke-width="2"/>
-                <circle cx="38" cy="38" r="7" fill="#f43f5e"/>
-                <text x="38" y="65" fill="#fecdd3" font-size="8.5" font-weight="bold" text-anchor="middle">SW_F (18)</text>
+  <!-- RIGHT 1: DHT11 Sensor (GPIO 33) -->
+  <g transform="translate(726, 52)" filter="url(#sh61_2)">
+    <rect width="188" height="90" rx="6" fill="#1e293b" stroke="#fbbf24" stroke-width="1.5"/>
+    <rect x="14" y="14" width="40" height="60" rx="3" fill="#ffffff" stroke="#cbd5e1"/>
+    <line x1="20" y1="24" x2="48" y2="24" stroke="#94a3b8" stroke-width="2"/>
+    <line x1="20" y1="36" x2="48" y2="36" stroke="#94a3b8" stroke-width="2"/>
+    <line x1="20" y1="48" x2="48" y2="48" stroke="#94a3b8" stroke-width="2"/>
+    <line x1="20" y1="60" x2="48" y2="60" stroke="#94a3b8" stroke-width="2"/>
+    <text x="68" y="34" fill="#f8fafc" font-family="'Outfit', sans-serif" font-size="11.5" font-weight="600">DHT11 SENSOR</text>
+    <text x="68" y="49" fill="#94a3b8" font-family="'JetBrains Mono', monospace" font-size="8.5">DATA: GPIO 33</text>
+    <circle cx="76" cy="76" r="3.5" fill="#ef4444"/><text x="76" y="70" fill="#ef4444" font-family="'JetBrains Mono', monospace" font-size="7" text-anchor="middle">VCC</text>
+    <circle cx="112" cy="76" r="3.5" fill="#fbbf24"/><text x="112" y="70" fill="#fbbf24" font-family="'JetBrains Mono', monospace" font-size="7" text-anchor="middle">DATA</text>
+    <circle cx="152" cy="76" r="3.5" fill="#000" stroke="#64748b"/><text x="152" y="70" fill="#94a3b8" font-family="'JetBrains Mono', monospace" font-size="7" text-anchor="middle">GND</text>
+  </g>
 
-                <!-- SW_MIST -->
-                <circle cx="97" cy="38" r="14" fill="#0f172a" stroke="#f43f5e" stroke-width="2"/>
-                <circle cx="97" cy="38" r="7" fill="#f43f5e"/>
-                <text x="97" y="65" fill="#fecdd3" font-size="8.5" font-weight="bold" text-anchor="middle">SW_M (19)</text>
-                <text x="67" y="84" fill="#94a3b8" font-size="8.5" text-anchor="middle">Dedicated Buttons</text>
-              </g>
+  <!-- RIGHT 2: FAN / LED Output (GPIO 18) -->
+  <g transform="translate(726, 154)" filter="url(#sh61_2)">
+    <rect width="188" height="82" rx="6" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+    <circle cx="40" cy="40" r="15" fill="#38bdf8" stroke="#ffffff" stroke-width="1.5"/>
+    <rect x="65" y="34" width="24" height="12" fill="#475569" stroke="#94a3b8"/>
+    <text x="77" y="43" fill="#fff" font-family="'JetBrains Mono', monospace" font-size="6.5" text-anchor="middle">220Ω</text>
+    <text x="138" y="32" fill="#f8fafc" font-family="'Outfit', sans-serif" font-size="11" font-weight="700" text-anchor="middle">FAN / LED</text>
+    <text x="138" y="46" fill="#38bdf8" font-family="'JetBrains Mono', monospace" font-size="8" text-anchor="middle">GPIO 18 / 9 (SW0)</text>
+    <circle cx="40" cy="68" r="3.5" fill="#38bdf8"/><text x="40" y="62" fill="#38bdf8" font-family="'JetBrains Mono', monospace" font-size="7" text-anchor="middle">IN (18/9)</text>
+    <circle cx="116" cy="68" r="3.5" fill="#000" stroke="#64748b"/><text x="116" y="62" fill="#94a3b8" font-family="'JetBrains Mono', monospace" font-size="7" text-anchor="middle">GND</text>
+  </g>
 
-              <!-- 5. I2C OLED SSD1306 -->
-              <g transform="translate(340, 295)">
-                <rect width="155" height="120" rx="8" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5"/>
-                <rect x="10" y="10" width="135" height="72" rx="4" fill="url(#oledGrad61_p)" stroke="#1e293b"/>
-                <text x="77" y="28" fill="#fbbf24" font-size="8.5" font-weight="bold" text-anchor="middle" font-family="monospace">MAC: 246F28ABCDEF</text>
-                <text x="77" y="44" fill="#38bdf8" font-size="8" text-anchor="middle" font-family="monospace">WebConfig: /config</text>
-                <text x="77" y="58" fill="#4ade80" font-size="8" text-anchor="middle" font-family="monospace">Fan: 5 | Mist: 23</text>
-                <text x="77" y="72" fill="#a855f7" font-size="8" text-anchor="middle" font-family="monospace">Auto MAC MQTT OK</text>
-                <text x="77" y="102" fill="#94a3b8" font-size="8.5" text-anchor="middle">I2C OLED (SDA:21, SCL:22)</text>
-              </g>
+  <!-- RIGHT 3: PUMP RELAY (GPIO 23) -->
+  <g transform="translate(726, 248)" filter="url(#sh61_2)">
+    <rect width="188" height="86" rx="6" fill="#1e293b" stroke="#a855f7" stroke-width="1.5"/>
+    <rect x="14" y="16" width="56" height="44" rx="4" fill="url(#rb61_2)"/>
+    <text x="42" y="36" fill="#fff" font-family="'Outfit', sans-serif" font-size="9.5" font-weight="700" text-anchor="middle">RELAY</text>
+    <text x="42" y="49" fill="#e9d5ff" font-family="'JetBrains Mono', monospace" font-size="7.5" text-anchor="middle">PUMP</text>
+    <text x="82" y="32" fill="#f8fafc" font-family="'Outfit', sans-serif" font-size="11" font-weight="700">Pump (ปั๊มน้ำ)</text>
+    <text x="82" y="46" fill="#c084fc" font-family="'JetBrains Mono', monospace" font-size="8">IN: GPIO 23 (SW1)</text>
+    <circle cx="96" cy="70" r="3.5" fill="#ef4444"/><text x="96" y="64" fill="#ef4444" font-family="'JetBrains Mono', monospace" font-size="7" text-anchor="middle">5V</text>
+    <circle cx="126" cy="70" r="3.5" fill="#a855f7"/><text x="126" y="64" fill="#c084fc" font-family="'JetBrains Mono', monospace" font-size="7" text-anchor="middle">IN</text>
+    <circle cx="156" cy="70" r="3.5" fill="#000" stroke="#64748b"/><text x="156" y="64" fill="#94a3b8" font-family="'JetBrains Mono', monospace" font-size="7" text-anchor="middle">GND</text>
+  </g>
 
-              <!-- 6. Analog MQ Gas Sensor / Potentiometer (GPIO 36) -->
-              <g transform="translate(505, 225)">
-                <rect width="210" height="90" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
-                <circle cx="55" cy="45" r="26" fill="#0f172a" stroke="#64748b" stroke-width="2"/>
-                <circle cx="55" cy="45" r="14" fill="#3b82f6"/>
-                <line x1="55" y1="45" x2="67" y2="35" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/>
-                <text x="135" y="38" fill="#f8fafc" font-size="10" font-weight="bold">MQ Gas / Analog VR</text>
-                <text x="135" y="54" fill="#38bdf8" font-size="9" font-family="monospace">GPIO 36 (VP)</text>
-                <text x="135" y="70" fill="#94a3b8" font-size="8">VCC | OUT | GND</text>
-              </g>
+  <!-- RIGHT 4: EMQX CLOUD BROKER -->
+  <g transform="translate(726, 346)" filter="url(#sh61_2)">
+    <rect width="188" height="104" rx="6" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5"/>
+    <text x="94" y="20" fill="#38bdf8" font-family="'Outfit', sans-serif" font-size="10.5" font-weight="700" text-anchor="middle">AP CONFIG + WS + MQTT</text>
+    <text x="12" y="38" fill="#cbd5e1" font-family="'JetBrains Mono', monospace" font-size="7.8">• Host: broker.emqx.io:1883</text>
+    <text x="12" y="53" fill="#34d399" font-family="'JetBrains Mono', monospace" font-size="7.8">• Pub : esp-node/state</text>
+    <text x="12" y="68" fill="#fbbf24" font-family="'JetBrains Mono', monospace" font-size="7.8">• Sub : esp-node/control/cmd</text>
+    <text x="12" y="83" fill="#c084fc" font-family="'JetBrains Mono', monospace" font-size="7.8">• WSS : Port 8084 (Dashboard)</text>
+    <text x="12" y="96" fill="#94a3b8" font-family="'JetBrains Mono', monospace" font-size="7.2">  toggle_fan + toggle_pump</text>
+  </g>
 
-              <!-- 7. Architecture Badges (Far Right) -->
-              <!-- WebConfig Portal Badge -->
-              <g transform="translate(740, 75)">
-                <rect width="225" height="160" rx="10" fill="#0f172a" stroke="#f59e0b" stroke-width="1.5"/>
-                <rect x="15" y="15" width="195" height="32" rx="6" fill="url(#webCfgGrad61_p)"/>
-                <text x="112" y="36" fill="#ffffff" font-size="11.5" font-weight="bold" text-anchor="middle">⚙️ Dynamic WebConfig</text>
-                
-                <text x="25" y="72" fill="#f59e0b" font-size="10" font-weight="bold">• URL: /config.html</text>
-                <text x="25" y="90" fill="#cbd5e1" font-size="9.5">• LittleFS: /config.json</text>
-                <text x="25" y="108" fill="#cbd5e1" font-size="9.5">• Dynamic Pin Assignment</text>
-                <text x="25" y="126" fill="#94a3b8" font-size="9">• Factory Reset: GPIO 0 &ge; 3s</text>
-              </g>
+  <!-- WIRING BUS LINES (NON-CROSSING) -->
+  <!-- Left Signals -->
+  <path d="M 164 65 L 236 65 L 236 348 L 359 348" fill="none" stroke="#22c55e" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M 132 65 L 250 65 L 250 380 L 359 380" fill="none" stroke="#eab308" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M 180 242 L 264 242 L 264 252 L 359 252" fill="none" stroke="#06b6d4" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M 162 338 L 278 338 L 278 284 L 359 284" fill="none" stroke="#10b981" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M 162 436 L 292 436 L 292 316 L 359 316" fill="none" stroke="#3b82f6" stroke-width="2.2" stroke-linecap="round"/>
 
-              <!-- Auto MAC Topics Badge -->
-              <g transform="translate(740, 250)">
-                <rect width="225" height="160" rx="10" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5"/>
-                <rect x="15" y="15" width="195" height="32" rx="6" fill="url(#macMqttGrad61_p)"/>
-                <text x="112" y="36" fill="#ffffff" font-size="11.5" font-weight="bold" text-anchor="middle">🔑 Auto MAC-Based Topics</text>
-                
-                <text x="25" y="70" fill="#38bdf8" font-size="9.5" font-weight="bold">• Sub: esp-node/&lt;MAC&gt;/cmd</text>
-                <text x="25" y="88" fill="#4ade80" font-size="9.5" font-weight="bold">• Pub: esp-node/&lt;MAC&gt;/state</text>
-                <text x="25" y="108" fill="#cbd5e1" font-size="9.5">• No Client ID Collisions</text>
-                <text x="25" y="126" fill="#94a3b8" font-size="9">• Multi-Node Industrial Ready</text>
-              </g>
+  <!-- Left 3.3V & GND -->
+  <path d="M 359 194 L 306 194 L 306 112 L 68 112 L 68 65" fill="none" stroke="#ef4444" stroke-width="2" stroke-linecap="round"/>
+  <path d="M 306 194 L 306 242 L 148 242" fill="none" stroke="#ef4444" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M 359 222 L 320 222 L 320 96 L 100 96 L 100 65" fill="none" stroke="#475569" stroke-width="2" stroke-linecap="round"/>
+  <path d="M 320 222 L 320 242 L 116 242" fill="none" stroke="#475569" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M 320 222 L 320 338 L 102 338" fill="none" stroke="#475569" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M 320 338 L 320 436 L 102 436" fill="none" stroke="#475569" stroke-width="1.8" stroke-linecap="round"/>
 
-              <!-- Wiring Traces -->
-              <path d="M 50 275 C 180 275, 250 120, 340 120" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-dasharray="4,2"/>
-              <path d="M 50 175 C 180 175, 360 270, 505 270" fill="none" stroke="#a78bfa" stroke-width="2.5" stroke-dasharray="5,3"/>
-              <path d="M 280 325 C 380 325, 420 120, 520 120" fill="none" stroke="#4ade80" stroke-width="2.5"/>
-              <path d="M 280 150 C 380 150, 480 145, 620 145" fill="none" stroke="#4ade80" stroke-width="2.5"/>
-              <path d="M 280 275 C 310 275, 360 230, 437 230" fill="none" stroke="#f43f5e" stroke-width="2"/>
-              <path d="M 280 300 C 310 300, 330 230, 378 230" fill="none" stroke="#f43f5e" stroke-width="2"/>
-              <path d="M 50 400 C 120 400, 160 380, 200 380" fill="none" stroke="#fbbf24" stroke-width="2" stroke-dasharray="3,2"/>
-              <path d="M 280 175 C 310 175, 310 330, 340 330" fill="none" stroke="#fbbf24" stroke-width="2"/>
-              <path d="M 280 250 C 310 250, 310 350, 340 350" fill="none" stroke="#fbbf24" stroke-width="2"/>
+  <!-- Right Signals -->
+  <path d="M 838 128 L 670 128 L 670 257 L 581 257" fill="none" stroke="#fbbf24" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M 766 222 L 656 222 L 656 297 L 581 297" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M 852 318 L 642 318 L 642 337 L 581 337" fill="none" stroke="#a855f7" stroke-width="2.2" stroke-linecap="round"/>
 
-              <text x="500" y="475" fill="#64748b" font-size="11" text-anchor="middle" font-family="'Sarabun', sans-serif">⚡ Industrial Architecture: Relay 1=Pin 5 | Relay 2=Pin 23 | SW_F=Pin 18 | SW_M=Pin 19 | Reset=Pin 0 | DHT=Pin 33 | Analog=Pin 36</text>
-            </svg>
+  <!-- Right Power & GND -->
+  <path d="M 581 194 L 688 194 L 688 128 L 802 128" fill="none" stroke="#ef4444" stroke-width="2" stroke-linecap="round"/>
+  <path d="M 688 194 L 688 318 L 822 318" fill="none" stroke="#ef4444" stroke-width="2" stroke-linecap="round"/>
+  <path d="M 581 222 L 704 222 L 704 128 L 878 128" fill="none" stroke="#475569" stroke-width="2" stroke-linecap="round"/>
+  <path d="M 704 222 L 704 222 L 842 222" fill="none" stroke="#475569" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M 704 222 L 704 318 L 882 318" fill="none" stroke="#475569" stroke-width="2" stroke-linecap="round"/>
+</svg>
           </div>
         </div>
 
@@ -1785,23 +1767,26 @@ struct DeviceConfig {
   int mqttPort = 1883;
   int dhtPin = 33;
   int analogPin = 36;
-  int fanRelayPin = 5;
-  int mistRelayPin = 23;
-  int fanButtonPin = 18;
-  int mistButtonPin = 19;
-  int resetButtonPin = 0; // GPIO 0 สำหรับ Factory Reset ค้าง &gt;= 3s
+  int fanPin = 18;         // เลือกใช้ GPIO 18 หรือ GPIO 9 (ตั้งค่าผ่าน Dashboard ได้)
+  int pumpPin = 23;        // Relay Pump (GPIO 23)
+  int sw0Pin = 0;          // SW_FAN: กดสั้นสลับ Fan | กดค้าง >= 3s เข้าสู่โหมด AP Config ใหม่
+  int sw1Pin = 9;          // SW_MIST: กดสลับ Pump / Mist Relay (GPIO 9)
 } config;
 
+bool isApConfigMode = false;
+bool fanState = false;
+bool pumpState = false;
 String cleanMac = "";
-String subTopic = "";
-String pubTopic = "";
+String subTopic = "esp-node/control/cmd";
+String pubTopic = "esp-node/state";
 
+DNSServer dnsServer;
 WebServer server(80);
 WebSocketsServer webSocket(81);
 WiFiClient espClient;
 PubSubClient mqttClient(espClient);
 
-// 1. ฟังก์ชันโหลดการตั้งค่าจาก Flash Memory
+// 1. โหลดการตั้งค่า Wi-Fi / MQTT / ขาพิน จาก Flash Memory (/config.json)
 void loadConfiguration() {
   if (LittleFS.exists("/config.json")) {
     File file = LittleFS.open( <input type="text" id="codeBlank1" form="labForm" required class="code-blank" placeholder="ช่องที่ 1 (เช่น "/config.json", "r")" style="width: 220px;"> );
@@ -1809,52 +1794,73 @@ void loadConfiguration() {
       JsonDocument doc;
       <input type="text" id="codeBlank2" form="labForm" required class="code-blank" placeholder="ช่องที่ 2 (เช่น deserializeJson(doc, file))" style="width: 240px;"> ;
       file.close();
-      config.ssid = doc["ssid"].as&lt;String&gt;();
-      config.password = doc["password"].as&lt;String&gt;();
-      config.fanRelayPin = doc["fanRelayPin"].as&lt;int&gt;();
-      config.mistRelayPin = doc["mistRelayPin"].as&lt;int&gt;();
+      config.ssid = doc["ssid"] | "";
+      config.password = doc["password"] | "";
+      config.fanPin = doc["fanPin"] | 18;
+      config.pumpPin = doc["pumpPin"] | 23;
     }
   }
 }
 
-// 2. ฟังก์ชันสร้าง MQTT Topic อัตโนมัติตาม Device MAC Address
+// 2. สร้าง MQTT Topic อัตโนมัติตาม Device MAC Address
 void setupMacTopics() {
   String rawMac = <input type="text" id="codeBlank3" form="labForm" required class="code-blank" placeholder="ช่องที่ 3 (เช่น WiFi.macAddress())" style="width: 200px;"> ;
   cleanMac = rawMac;
   cleanMac.replace(":", "");
   cleanMac.toUpperCase();
-  
   subTopic = "esp-node/" + cleanMac + "/control/cmd";
   pubTopic = "esp-node/" + cleanMac + "/state";
 }
 
-// 3. ฟังก์ชันตรวจสอบการกดปุ่ม Reset ค้าง &gt;= 3 วินาที (Factory Reset)
-void checkFactoryResetButton() {
+// 3. ตรวจสอบปุ่ม SW0 (GPIO 0): กดสั้น = Toggle Fan | กดค้าง >= 3 วินาที = ลบ Config เข้าสู่โหมด AP ใหม่
+void handleSw0Button() {
   static unsigned long pressStart = 0;
-  if (digitalRead(config.resetButtonPin) == LOW) {
-    if (pressStart == 0) pressStart = millis();
-    if (millis() - pressStart &gt; 3000) {
-      Serial.println("[FACTORY RESET] Formatting Config...");
+  static bool longTriggered = false;
+  if (digitalRead(config.sw0Pin) == LOW) {
+    if (pressStart == 0) { pressStart = millis(); longTriggered = false; }
+    if (!longTriggered && (millis() - pressStart &gt;= 3000)) {
+      longTriggered = true;
+      Serial.println("[AP CONFIG] SW0 Held 3s -> Resetting to AP Mode (192.168.4.1)...");
       <input type="text" id="codeBlank5" form="labForm" required class="code-blank" placeholder="ช่องที่ 5 (เช่น LittleFS.remove("/config.json"))" style="width: 250px;"> ;
       ESP.restart();
     }
-  } else {
+  } else if (pressStart != 0) {
+    if (!longTriggered && (millis() - pressStart &gt; 50)) {
+      fanState = !fanState;
+      digitalWrite(config.fanPin, fanState ? HIGH : LOW);
+      broadcastDeviceState("SW0"); // ซิงค์ทั้ง WS และ MQTT ทันที!
+    }
     pressStart = 0;
   }
+}
+
+void startApConfigMode() {
+  isApConfigMode = true;
+  WiFi.mode(WIFI_AP);
+  WiFi.softAP("ESP32-IoT-Setup", "12345678");
+  dnsServer.start(53, "*", WiFi.softAPIP()); // Captive Portal -> 192.168.4.1
+  server.begin();
 }
 
 void setup() {
   Serial.begin(115200);
   LittleFS.begin(true);
   loadConfiguration();
-  
-  pinMode(config.fanRelayPin, OUTPUT);
-  pinMode(config.mistRelayPin, OUTPUT);
-  pinMode(config.resetButtonPin, INPUT_PULLUP);
-  
+  pinMode(config.fanPin, OUTPUT);
+  pinMode(config.pumpPin, OUTPUT);
+  pinMode(config.sw0Pin, INPUT_PULLUP);
+  pinMode(config.sw1Pin, INPUT_PULLUP);
   setupMacTopics();
+
+  // หากยังไม่มีค่า Wi-Fi หรือต่อไม่ติดใน 12 วินาที -> ปล่อย Wi-Fi โหมด AP ให้ตั้งค่าผ่าน Dashboard
+  if (config.ssid.length() == 0) { startApConfigMode(); return; }
+  WiFi.mode(WIFI_STA);
   WiFi.begin(config.ssid.c_str(), config.password.c_str());
-  
+  unsigned long t0 = millis();
+  while (WiFi.status() != WL_CONNECTED &amp;&amp; millis() - t0 &lt; 12000) { delay(300); }
+  if (WiFi.status() != WL_CONNECTED) { startApConfigMode(); return; }
+
+  // เชื่อมต่อ Wi-Fi สำเร็จ (STA Mode) -> รัน WebServer + WebSocket :81 + Cloud MQTT ร่วมกัน
   server.begin();
   webSocket.begin();
   mqttClient.setServer(config.mqttServer.c_str(), config.mqttPort);
@@ -1862,15 +1868,18 @@ void setup() {
 
 void loop() {
   server.handleClient();
+  handleSw0Button();
+  if (isApConfigMode) { dnsServer.processNextRequest(); return; }
+
   webSocket.loop();
-  checkFactoryResetButton();
-  
-  if (!mqttClient.connected()) {
+  static unsigned long lastMqtt = 0;
+  if (!mqttClient.connected() &amp;&amp; millis() - lastMqtt &gt; 5000) {
+    lastMqtt = millis();
     String clientId = "ESP32_" + cleanMac;
-    if (mqttClient.connect(clientId.c_str())) {
+    if (mqttClient.connect(clientId.c_str(), "elec", "elec1234")) {
       mqttClient.subscribe( <input type="text" id="codeBlank4" form="labForm" required class="code-blank" placeholder="ช่องที่ 4 (เช่น subTopic.c_str())" style="width: 210px;"> );
     }
-  } else {
+  } else if (mqttClient.connected()) {
     mqttClient.loop();
   }
 }</code></pre>
@@ -1878,13 +1887,22 @@ void loop() {
 
         <!-- 4. Grand Project Challenge -->
         <div class="challenge-frame">
-          <h3><i class="fa-solid fa-trophy"></i> โจทย์ท้าทายการทดลอง (The Grand Industrial IoT Node Challenge)</h3>
-          <p><strong>โจทย์:</strong> ให้นักศึกษาพัฒนาและทดสอบระบบ <b>Industrial Modular IoT Node</b> ร่วมกับหน้าเว็บ <b>WebConfig Portal (<code>config.html</code>)</b> และแดชบอร์ด <b>PWA</b> โดยปฏิบัติดังนี้:</p>
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.6rem;margin-bottom:0.5rem;">
+            <h3 style="margin:0;"><i class="fa-solid fa-trophy"></i> โจทย์ท้าทาย: Full System AP/STA WebConfig + Hybrid (WS &amp; MQTT) + PWA</h3>
+            <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+              <a href="data/index.html" target="_blank" style="background:linear-gradient(135deg,#0ea5e9,#8b5cf6);color:#fff;padding:0.42rem 0.9rem;border-radius:8px;font-size:0.82rem;font-weight:700;text-decoration:none;display:inline-flex;align-items:center;gap:0.4rem;">
+                <i class="fa-solid fa-sliders"></i> เปิด Hybrid Config PWA Dashboard
+              </a>
+              <a href="data.zip" download="data.zip" style="background:linear-gradient(135deg,#10b981,#059669);color:#fff;padding:0.42rem 0.9rem;border-radius:8px;font-size:0.82rem;font-weight:700;text-decoration:none;display:inline-flex;align-items:center;gap:0.4rem;">
+                <i class="fa-solid fa-file-zipper"></i> โหลดชุด PWA (data.zip)
+              </a>
+            </div>
+          </div>
+          <p><strong>โจทย์ Capstone Full System:</strong> นำระบบจาก Lab 6 มาต่อยอดให้เป็นผลิตภัณฑ์ IoT พร้อมใช้งานจริงครบวงจร:</p>
           <ul style="margin-left: 1.5rem; margin-top: 0.5rem; line-height: 1.8;">
-            <li><b>1. การตั้งค่าผ่าน WebConfig Portal (Dynamic Reconfiguration):</b> เข้าใช้งานหน้า <code>/config.html</code> และทดลองปรับเปลี่ยนพารามิเตอร์ (เช่น เปลี่ยนพินรีเลย์พัดลมจาก 5 เป็น 19 หรือแก้ไขชื่ออุปกรณ์) และกดบันทึก ตรวจสอบว่าระบบเขียนไฟล์ <code>/config.json</code> และรีบูตบอร์ดเพื่อใช้การตั้งค่าใหม่สำเร็จ</li>
-            <li><b>2. การทดสอบ Auto MAC-Based Topics Isolation:</b> ตรวจสอบบนหน้าจอ OLED หรือ Serial Monitor ว่า Topic ที่ ESP32 ใช้งานเป็น Topic ประจำบอร์ด (เช่น <code>esp-node/&lt;MAC&gt;/state</code>) และสามารถ Publish/Subscribe ข้อมูลได้โดยไม่ชนกับกลุ่มเพื่อนในห้องปฏิบัติการ</li>
-            <li><b>3. การทดสอบ Factory Reset Button (Hardware Fail-Safe):</b> กดปุ่ม Flash (GPIO 0) ค้างไว้เป็นเวลา 3 วินาทีขึ้นไป สังเกตว่าระบบจะลบไฟล์คอนฟิก <code>/config.json</code> และรีเซ็ตกลับสู่ค่าโรงงาน (Factory Defaults) ได้อย่างสมบูรณ์</li>
-            <li><b>4. การบันทึกผล:</b> แคปเจอร์ภาพหน้าจอ WebConfig Portal ขณะบันทึกค่า, ภาพหน้าจอ Dashboard ขณะทำงาน, และภาพ Log ขณะทำ Factory Reset แนบส่งในรายงาน</li>
+            <li><b>1. AP Mode Provisioning &rarr; STA Hybrid Mode:</b> เมื่อเปิดเครื่องครั้งแรกให้ ESP ปล่อย Wi-Fi โหมด <b>AP (<code>ESP32-IoT-Setup</code> / <code>192.168.4.1</code>)</b> ให้ตั้งค่า Wi-Fi, MQTT และขาพินผ่านแท็บ <b>WebConfig</b> บน Dashboard แล้วบันทึกลง <code>/config.json</code> เพื่อสลับเข้าสู่โหมด <b>STA</b> ใช้งาน <b>WebSocket (Port 81) ร่วมกับ Cloud MQTT</b></li>
+            <li><b>2. Dual-Function SW_FAN (GPIO 0) &amp; SW_MIST (GPIO 9):</b> กด <code>SW_FAN (GPIO 0)</code> สั้นเพื่อสลับ <b>Fan (<code>GPIO 18 / 9</code>)</b> และกด <code>SW_MIST (GPIO 9)</code> เพื่อสลับ <b>Pump / Mist Relay (<code>GPIO 23</code>)</b> พร้อมซิงค์ WS &amp; MQTT ทันที; หากกด <b><code>SW_FAN (GPIO 0)</code> ค้าง &ge; 3 วินาที</b> ให้ลบ <code>/config.json</code> และเข้าสู่โหมด AP Config ใหม่ทันที</li>
+            <li><b>3. ติดตั้งเป็น Progressive Web App (PWA):</b> ทดสอบกด <b>"ติดตั้ง PWA"</b> ลงมือถือ/คอมพิวเตอร์ และแคปเจอร์ภาพหน้าจอทั้งโหมด AP Config, โหมด STA Hybrid WS+MQTT และหน้าแอป PWA ส่งรายงาน</li>
           </ul>
         </div>
       </div>
@@ -1935,6 +1953,7 @@ void loop() {
                         <button type="button" onclick="teacherClearLabCache('LAB6.1Perform')" style="background: linear-gradient(135deg, #f59e0b, #d97706); border: none; color: #fff; padding: 0.48rem 0.95rem; border-radius: 7px; font-size: 0.82rem; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 0.35rem; white-space: nowrap; transition: all 0.2s;" title="สำหรับครูผู้สอน: ปลดล็อก/เคลียร์แคชส่งงานเพื่อให้นักเรียนส่งใหม่ได้">
                           <i class="fa-solid fa-unlock-keyhole"></i> เคลียร์แคชส่งงาน
                         </button>
+                        <button type="button" onclick="openTeacherSolution()" style="background: linear-gradient(135deg, #8b5cf6, #6d28d9); border: none; color: #fff; padding: 0.48rem 0.95rem; border-radius: 7px; font-size: 0.82rem; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 0.35rem; white-space: nowrap; transition: all 0.2s;" title="สำหรับครูผู้สอน (ต้องใช้รหัสผ่าน): เปิดคู่มือเฉลยใบงาน"><i class="fa-solid fa-key"></i> เฉลยใบงาน (ผู้สอน)</button>
             </div>
           </div>
 
@@ -3539,5 +3558,39 @@ void loop() {
       updateTeacherGasBadge('LAB6.1Perform');
     });
   </script>
+
+<script>
+async function openTeacherSolution() {
+  let pwd = null;
+  if (typeof Swal !== 'undefined') {
+    const res = await Swal.fire({
+      title: '🔒 ยืนยันสิทธิ์ครูผู้สอน',
+      input: 'password',
+      inputLabel: 'กรอกรหัสผ่านครูผู้สอนเพื่อเปิดคู่มือเฉลยใบงาน',
+      inputPlaceholder: 'รหัสผ่านครูผู้สอน...',
+      showCancelButton: true,
+      confirmButtonText: 'เปิดคู่มือเฉลย',
+      cancelButtonText: 'ยกเลิก'
+    });
+    if (res.isDismissed) return;
+    pwd = res.value;
+  } else {
+    pwd = window.prompt('🔒 ยืนยันสิทธิ์ครูผู้สอน: กรุณากรอกรหัสผ่านเพื่อเปิดคู่มือเฉลยใบงาน');
+    if (pwd === null) return;
+  }
+  const ok = (typeof verifyTeacherUnlockPassword === 'function')
+    ? verifyTeacherUnlockPassword(pwd)
+    : (pwd === '1234' || pwd === 'teacher' || pwd === 'iot512');
+  if (!ok) {
+    if (typeof Swal !== 'undefined') {
+      Swal.fire('รหัสผ่านไม่ถูกต้อง', 'เฉพาะครูผู้สอนเท่านั้นที่สามารถเปิดดูคู่มือเฉลยได้', 'error');
+    } else {
+      alert('❌ รหัสผ่านครูผู้สอนไม่ถูกต้อง');
+    }
+    return;
+  }
+  window.open('solution_guide.html', '_blank');
+}
+</script>
 </body>
 </html>

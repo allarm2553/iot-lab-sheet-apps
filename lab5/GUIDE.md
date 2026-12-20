@@ -137,3 +137,21 @@ void reconnectMqtt() {
 
 * **ปัญหา Client Disconnected วนลูป:** ตรวจสอบว่าไม่ได้ตั้ง Client ID ซ้ำกับผู้เรียนคนอื่น
 * **ไม่ได้รับ Callback:** ตรวจสอบว่าได้เรียกคำสั่ง `mqttClient.loop()` ในฟังก์ชัน `loop()` อย่างต่อเนื่องโดยไม่มีคำสั่ง `delay()` มาบล็อกการทำงาน
+
+
+---
+
+## 🏆 โจทย์ท้าทาย Full System (Dual Switch + Pump Relay + Cloud MQTT Dashboard)
+
+### พินฮาร์ดแวร์เพิ่มเติม (ESP32 Full System)
+| อุปกรณ์ | ขา GPIO | การทำงาน |
+| :--- | :--- | :--- |
+| **SW0 (Toggle Fan)** | `GPIO 0` (`INPUT_PULLUP`) | กดสลับสถานะ Fan (`GPIO 18`) และ Publish ขึ้น `esp-node/state` ทันที |
+| **SW1 (Toggle Pump)** | `GPIO 5` (`INPUT_PULLUP`) | กดสลับสถานะ Pump Relay (`GPIO 23`) และ Publish ขึ้น `esp-node/state` ทันที |
+| **Fan Output** | `GPIO 18` | ควบคุมผ่าน `SW0` หรือคำสั่ง `{"action":"toggle_fan","value":true/false}` |
+| **Pump Relay** | `GPIO 23` | ควบคุมผ่าน `SW1` หรือคำสั่ง `{"action":"toggle_pump","value":true/false}` |
+
+### โครงสร้าง JSON เต็มระบบ
+- **Publish (`esp-node/state`):** `{"temp":28.5,"humidity":65.0,"soil":50.0,"fan":1,"pump":0,"press":2,"source":"SW1"}`
+- **Subscribe (`esp-node/control/cmd`):** `{"action":"toggle_fan","value":true}` และ `{"action":"toggle_pump","value":true}`
+- **Cloud MQTT Dashboard:** เปิดใช้งานได้ที่ `lab5/mqtt_dashboard.html` (เชื่อมต่อ `wss://broker.emqx.io:8084/mqtt`)

@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0ea5e9">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>Lab 6.1: Full-Stack Hybrid WS + MQTT + Modular WebConfig PWA</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Sarabun:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+  <style>
+    :root {
+      --card: rgba(30, 41, 59, 0.86);
+      --surface: rgba(15, 23, 42, 0.78);
+      --border: rgba(148, 163, 184, 0.2);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --cyan: #38bdf8;
+      --mono: 'JetBrains Mono', monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Sarabun', sans-serif;
+      background: radial-gradient(circle at top right, #1e293b 0%, #0b1120 65%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 1.25rem 1rem 3rem;
+    }
+    .app { max-width: 1200px; margin: 0 auto; }
+    .topbar {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem;
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      padding: 1rem 1.3rem; margin-bottom: 1rem; backdrop-filter: blur(12px);
+    }
+    .brand h1 { font-family: 'Outfit', 'Sarabun', sans-serif; font-size: 1.28rem; color: var(--cyan); }
+    .brand p { font-size: 0.8rem; color: var(--muted); }
+    .pill {
+      display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.32rem 0.8rem;
+      border-radius: 999px; font-size: 0.76rem; font-weight: 700;
+      background: rgba(100, 116, 139, 0.22); color: #cbd5e1; border: 1px solid rgba(148, 163, 184, 0.3);
+    }
+    .pill.online { background: rgba(16, 185, 129, 0.16); color: #34d399; border-color: rgba(16, 185, 129, 0.4); }
+    .pill.ws { background: rgba(56, 189, 248, 0.16); color: #38bdf8; border-color: rgba(56, 189, 248, 0.4); }
+    .pill.pwa { background: rgba(139, 92, 246, 0.18); color: #c4b5fd; border-color: rgba(139, 92, 246, 0.45); }
+    .pill.offline { background: rgba(244, 63, 94, 0.16); color: #fb7185; border-color: rgba(244, 63, 94, 0.4); }
+
+    .tab-bar { display: flex; gap: 0.5rem; margin-bottom: 1rem; flex-wrap: wrap; }
+    .tab-btn {
+      background: var(--card); border: 1px solid var(--border); color: #cbd5e1;
+      padding: 0.6rem 1.2rem; border-radius: 11px; font-family: inherit; font-size: 0.9rem; font-weight: 700;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 0.45rem;
+    }
+    .tab-btn.active { background: linear-gradient(135deg, #0ea5e9, #6366f1); color: #fff; border-color: transparent; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .btn {
+      border: none; border-radius: 10px; padding: 0.52rem 0.95rem; font-family: inherit;
+      font-weight: 700; font-size: 0.84rem; cursor: pointer; color: #fff; text-decoration: none;
+      display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;
+    }
+    .btn-ws { background: linear-gradient(135deg, #0ea5e9, #0284c7); }
+    .btn-install { background: linear-gradient(135deg, #8b5cf6, #6d28d9); display: none; }
+    .btn-on { background: linear-gradient(135deg, #10b981, #059669); }
+    .btn-pump-on { background: linear-gradient(135deg, #8b5cf6, #6d28d9); }
+    .btn-danger { background: linear-gradient(135deg, #ef4444, #dc2626); }
+    .btn-off { background: linear-gradient(135deg, #475569, #334155); }
+
+    .sensor-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 0.9rem;
+      margin-bottom: 1rem;
+    }
+    .grid-2 { display: grid; grid-template-columns: 1.15fr 1fr; gap: 1rem; margin-bottom: 1rem; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 1.1rem 1.2rem; backdrop-filter: blur(10px); }
+    .card-title { font-size: 0.88rem; font-weight: 700; color: #cbd5e1; margin-bottom: 0.75rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.4rem; }
+    .metric-val { font-size: 1.95rem; font-weight: 800; line-height: 1.15; }
+    .metric-sub { font-size: 0.76rem; color: var(--muted); margin-top: 0.3rem; }
+    .progress-track { width: 100%; height: 10px; background: #0f172a; border-radius: 999px; overflow: hidden; margin-top: 0.55rem; }
+    .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #38bdf8, #a78bfa); transition: width 0.3s; }
+
+    .ctrl-card {
+      display: flex; justify-content: space-between; align-items: center; gap: 0.75rem;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 0.85rem 1rem; margin-bottom: 0.7rem;
+    }
+    .badge-pin {
+      display: inline-block; font-family: var(--mono); font-size: 0.72rem; padding: 0.1rem 0.45rem;
+      border-radius: 5px; background: rgba(56, 189, 248, 0.15); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+    .badge-active {
+      display: inline-block; font-family: var(--mono); font-size: 0.7rem; padding: 0.1rem 0.45rem;
+      border-radius: 5px; background: rgba(245, 158, 11, 0.16); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.38);
+    }
+
+    /* Config Section Groups */
+    .cfg-section {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      padding: 1rem 1.15rem; margin-bottom: 1rem;
+    }
+    .cfg-section-head {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;
+      margin-bottom: 0.85rem; padding-bottom: 0.55rem; border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+    }
+    .cfg-section-head h3 { font-size: 0.98rem; color: #38bdf8; display: flex; align-items: center; gap: 0.45rem; }
+    .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.8rem; }
+    .hw-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 0.75rem; }
+    .hw-item {
+      background: rgba(30, 41, 59, 0.72); border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 12px; padding: 0.8rem 0.9rem; transition: opacity 0.2s, border-color 0.2s;
+    }
+    .hw-item.disabled { opacity: 0.52; border-style: dashed; }
+    .hw-top { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; margin-bottom: 0.55rem; }
+    .hw-name { font-weight: 700; font-size: 0.86rem; color: #f1f5f9; }
+    .hw-fields { display: flex; gap: 0.45rem; flex-wrap: wrap; }
+    .hw-fields .mini-field { flex: 1; min-width: 90px; }
+    .hw-fields label { display: block; font-size: 0.72rem; color: #94a3b8; margin-bottom: 0.2rem; }
+    .field label { display: block; font-size: 0.78rem; color: #cbd5e1; margin-bottom: 0.25rem; font-weight: 600; }
+    input[type="text"], input[type="password"], input[type="number"], select {
+      width: 100%; background: rgba(15, 23, 42, 0.92); border: 1px solid var(--border);
+      border-radius: 8px; padding: 0.46rem 0.65rem; color: #f8fafc; font-family: var(--mono); font-size: 0.8rem;
+    }
+
+    /* Toggle Switch */
+    .switch { position: relative; display: inline-block; width: 42px; height: 22px; flex-shrink: 0; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute; cursor: pointer; inset: 0; background: #334155;
+      border-radius: 999px; transition: 0.25s;
+    }
+    .slider:before {
+      content: ""; position: absolute; height: 16px; width: 16px; left: 3px; bottom: 3px;
+      background: #fff; border-radius: 50%; transition: 0.25s;
+    }
+    .switch input:checked + .slider { background: #10b981; }
+    .switch input:checked + .slider:before { transform: translateX(20px); }
+
+    canvas#hybridChart { width: 100%; height: 190px; background: rgba(15, 23, 42, 0.78); border-radius: 12px; border: 1px solid var(--border); }
+    .log-box {
+      background: #020617; border: 1px solid rgba(56, 189, 248, 0.25); border-radius: 12px;
+      padding: 0.75rem; font-family: var(--mono); font-size: 0.75rem; color: #34d399;
+      height: 155px; overflow-y: auto; line-height: 1.55;
+    }
+    @media (max-width: 860px) { .grid-2, .form-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <h1><i class="fa-solid fa-sliders"></i> Lab 6.1: Full-Stack Hybrid (WS + MQTT) &amp; Modular WebConfig PWA</h1>
+        <p>ตั้งค่าเซ็นเซอร์/แอคทูเอเตอร์, เปิด-ปิดขาใช้งาน, เลือก Active HIGH/LOW และปรับหน้า Dashboard อัตโนมัติตามเซ็นเซอร์ที่เชื่อมต่อ</p>
+      </div>
+      <div style="display:flex;gap:0.4rem;align-items:center;flex-wrap:wrap;">
+        <span id="pwaBadge" class="pill pwa"><i class="fa-solid fa-mobile-screen-button"></i> PWA Checking...</span>
+        <span id="wsBadge" class="pill offline"><i class="fa-solid fa-bolt"></i> WS: Offline</span>
+        <span id="mqttBadge" class="pill"><i class="fa-solid fa-cloud"></i> MQTT: Connecting...</span>
+        <button type="button" id="btnInstallPwa" class="btn btn-install" onclick="installPwa()"><i class="fa-solid fa-download"></i> ติดตั้ง PWA</button>
+        <a href="../index.html" class="btn btn-off" style="font-size:0.78rem;"><i class="fa-solid fa-arrow-left"></i> กลับใบงาน 6.1</a>
+      </div>
+    </header>
+
+    <div class="tab-bar">
+      <button type="button" class="tab-btn active" onclick="switchTab('dash', this)"><i class="fa-solid fa-gauge-high"></i> แดชบอร์ดควบคุม (Adaptive Dashboard)</button>
+      <button type="button" class="tab-btn" onclick="switchTab('cfg', this)"><i class="fa-solid fa-gear"></i> ตั้งค่าระบบ: เซ็นเซอร์ &amp; แอคทูเอเตอร์ (WebConfig)</button>
+    </div>
+
+    <!-- TAB 1: ADAPTIVE HYBRID DASHBOARD -->
+    <div id="tab-dash" class="tab-panel active">
+      <!-- Node Identity Bar -->
+      <section class="card" style="margin-bottom:1rem; padding:0.75rem 1.15rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem;">
+        <div style="display:flex; align-items:center; gap:0.65rem; flex-wrap:wrap;">
+          <span style="background:rgba(56,189,248,0.16); color:#38bdf8; border:1px solid rgba(56,189,248,0.4); padding:0.28rem 0.75rem; border-radius:999px; font-size:0.82rem; font-weight:700;">
+            <i class="fa-solid fa-microchip"></i> Node Name: <strong id="valNodeName" style="color:#fff;">Smart-Node-01</strong>
+          </span>
+          <span style="background:rgba(167,139,250,0.16); color:#c4b5fd; border:1px solid rgba(167,139,250,0.4); padding:0.28rem 0.75rem; border-radius:999px; font-size:0.82rem; font-weight:700; font-family:var(--mono);">
+            <i class="fa-solid fa-fingerprint"></i> Node ID: <strong id="valNodeId" style="color:#fff;">-</strong>
+          </span>
+          <span style="font-size:0.78rem; color:#94a3b8;">ช่องทางล่าสุด: <strong id="lastChannel" style="color:#38bdf8;">-</strong> | Trigger: <strong id="lastSource" style="color:#34d399;">-</strong></span>
+        </div>
+        <span style="font-size:0.76rem; color:var(--muted);">การ์ดแสดงผลปรับตามเซ็นเซอร์ที่เปิดใช้และข้อมูล JSON ที่เข้ามาอัตโนมัติ</span>
+      </section>
+
+      <!-- Dynamic Adaptive Sensor Cards Container -->
+      <section id="dynamicSensorGrid" class="sensor-grid"></section>
+
+      <section class="grid-2">
+        <div class="card">
+          <div class="card-title">
+            <span><i class="fa-solid fa-chart-line" style="color:#38bdf8;"></i> กราฟแนวโน้มเรียลไทม์ (WS + MQTT Sync)</span>
+            <span style="font-size:0.73rem;color:#94a3b8;">ฟ้า: Temp | ม่วง: Humid | เหลือง: Soil/VR</span>
+          </div>
+          <canvas id="hybridChart" width="560" height="190"></canvas>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span><i class="fa-solid fa-sliders" style="color:#34d399;"></i> แผงควบคุมแอคทูเอเตอร์ (Actuators)</span>
+            <select id="txMode" style="width:auto;background:#0f172a;color:#38bdf8;border:1px solid rgba(56,189,248,0.4);border-radius:7px;padding:0.25rem 0.5rem;font-size:0.75rem;font-weight:700;">
+              <option value="auto">AUTO (WS &rarr; MQTT)</option>
+              <option value="ws">Local WebSocket</option>
+              <option value="mqtt">Cloud MQTT</option>
+              <option value="both">ทั้ง WS + MQTT</option>
+            </select>
+          </div>
+          <div id="dynamicActuatorList"></div>
+          <div style="display:flex;gap:0.5rem;margin-top:0.4rem;">
+            <button type="button" class="btn btn-on" style="flex:1;font-size:0.8rem;" onclick="setAll(true)"><i class="fa-solid fa-power-off"></i> เปิดทั้งหมด</button>
+            <button type="button" class="btn btn-off" style="flex:1;font-size:0.8rem;" onclick="setAll(false)"><i class="fa-solid fa-ban"></i> ปิดทั้งหมด</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-title">
+          <span><i class="fa-solid fa-terminal" style="color:#34d399;"></i> Dual-Channel Hybrid Traffic Monitor</span>
+          <button type="button" class="btn btn-off" style="padding:0.25rem 0.65rem;font-size:0.74rem;" onclick="document.getElementById('hybridLog').textContent=''">ล้าง Log</button>
+        </div>
+        <div id="hybridLog" class="log-box"></div>
+      </section>
+    </div>
+
+    <!-- TAB 2: GROUPED MODULAR WEBCONFIG -->
+    <div id="tab-cfg" class="tab-panel">
+      <form id="configForm" onsubmit="saveWebConfig(event)">
+        <!-- GROUP 1: NETWORK & CLOUD MQTT -->
+        <div class="cfg-section">
+          <div class="cfg-section-head">
+            <h3><i class="fa-solid fa-wifi"></i> หมวดที่ 1: การตั้งค่าเครือข่าย Wi-Fi (AP &rarr; STA) &amp; Cloud MQTT</h3>
+            <span class="pill ws">AP Mode: ESP32-IoT-Setup (192.168.4.1)</span>
+          </div>
+          <div class="form-grid">
+            <div class="field"><label>ชื่อโหนดอุปกรณ์ (Node Name)</label><input type="text" id="cfgNodeName" value="Smart-Node-01" required></div>
+            <div class="field"><label>Wi-Fi SSID (โหมด STA)</label><input type="text" id="cfgSsid" value="iot_512" required></div>
+            <div class="field"><label>Wi-Fi Password</label><input type="password" id="cfgPass" value="iot123456"></div>
+            <div class="field"><label>MQTT Broker Host</label><input type="text" id="cfgBroker" value="broker.emqx.io" required></div>
+            <div class="field"><label>MQTT Port (TCP)</label><input type="number" id="cfgPort" value="1883" required></div>
+            <div class="field"><label>Publish Topic (State)</label><input type="text" id="cfgPubTopic" value="esp-node/state" required></div>
+            <div class="field" style="grid-column:1 / -1;"><label>Subscribe Topic (Command)</label><input type="text" id="cfgSubTopic" value="esp-node/control/cmd" required></div>
+          </div>
+        </div>
+
+        <!-- GROUP 2: SENSORS -->
+        <div class="cfg-section">
+          <div class="cfg-section-head">
+            <h3 style="color:#34d399;"><i class="fa-solid fa-satellite-dish"></i> หมวดที่ 2: การตั้งค่าเซ็นเซอร์ (Sensors — เปิด/ปิด &amp; กำหนดขา GPIO)</h3>
+            <span style="font-size:0.76rem;color:#94a3b8;">เปิดใช้ตัวไหน หน้า Dashboard จะแสดงการ์ดให้ทันที</span>
+          </div>
+          <div class="hw-grid">
+            <!-- 1. DHT11 / DHT22 -->
+            <div class="hw-item" id="box_dht">
+              <div class="hw-top">
+                <span class="hw-name"><i class="fa-solid fa-temperature-half" style="color:#38bdf8;"></i> DHT11 / DHT22 (Temp &amp; Humid)</span>
+                <label class="switch"><input type="checkbox" id="en_dht" checked onchange="syncConfigPreview()"><span class="slider"></span></label>
+              </div>
+              <div class="hw-fields">
+                <div class="mini-field"><label>ชนิดเซ็นเซอร์</label><select id="dht_type" onchange="syncConfigPreview()"><option value="DHT11" selected>DHT11</option><option value="DHT22">DHT22</option></select></div>
+                <div class="mini-field"><label>DATA Pin (GPIO)</label><input type="number" id="pin_dht" value="33" onchange="syncConfigPreview()"></div>
+              </div>
+            </div>
+
+            <!-- 2. Analog MQ Gas / VR -->
+            <div class="hw-item" id="box_analog">
+              <div class="hw-top">
+                <span class="hw-name"><i class="fa-solid fa-gauge" style="color:#fbbf24;"></i> Analog Sensor (MQ Gas / VR)</span>
+                <label class="switch"><input type="checkbox" id="en_analog" checked onchange="syncConfigPreview()"><span class="slider"></span></label>
+              </div>
+              <div class="hw-fields">
+                <div class="mini-field"><label>ADC Pin (GPIO)</label><input type="number" id="pin_analog" value="36" onchange="syncConfigPreview()"></div>
+              </div>
+            </div>
+
+            <!-- 3. Soil Moisture -->
+            <div class="hw-item" id="box_soil">
+              <div class="hw-top">
+                <span class="hw-name"><i class="fa-solid fa-seedling" style="color:#4ade80;"></i> ความชื้นในดิน (Soil Moisture)</span>
+                <label class="switch"><input type="checkbox" id="en_soil" checked onchange="syncConfigPreview()"><span class="slider"></span></label>
+              </div>
+              <div class="hw-fields">
+                <div class="mini-field"><label>ADC Pin (GPIO)</label><input type="number" id="pin_soil" value="34" onchange="syncConfigPreview()"></div>
+              </div>
+            </div>
+
+            <!-- 4. BME280 -->
+            <div class="hw-item" id="box_bme">
+              <div class="hw-top">
+                <span class="hw-name"><i class="fa-solid fa-cloud-sun" style="color:#60a5fa;"></i> BME280 (Temp/Humid/Pressure)</span>
+                <label class="switch"><input type="checkbox" id="en_bme" onchange="syncConfigPreview()"><span class="slider"></span></label>
+              </div>
+              <div class="hw-fields">
+                <div class="mini-field"><label>I2C Address</label><select id="bme_addr" onchange="syncConfigPreview()"><option value="0x76" selected>0x76</option><option value="0x77">0x77</option></select></div>
+                <div class="mini-field"><label>SDA / SCL</label><input type="text" id="pin_bme" value="21,22" onchange="syncConfigPreview()"></div>
+              </div>
+            </div>
+
+            <!-- 5. DS18B20 -->
+            <div class="hw-item" id="box_ds18">
+              <div class="hw-top">
+                <span class="hw-name"><i class="fa-solid fa-water" style="color:#22d3ee;"></i> DS18B20 (อุณหภูมิน้ำ 1-Wire)</span>
+                <label class="switch"><input type="checkbox" id="en_ds18" onchange="syncConfigPreview()"><span class="slider"></span></label>
+              </div>
+              <div class="hw-fields">
+                <div class="mini-field"><label>1-Wire Pin (GPIO)</label><input type="number" id="pin_ds18" value="4" onchange="syncConfigPreview()"></div>
+              </div>
+            </div>
+
+            <!-- 6. LDR Light -->
+            <div class="hw-item" id="box_ldr">
+              <div class="hw-top">
+                <span class="hw-name"><i class="fa-solid fa-sun" style="color:#fde047;"></i> LDR Light (เซ็นเซอร์แสงสว่าง)</span>
+                <label class="switch"><input type="checkbox" id="en_ldr" onchange="syncConfigPreview()"><span class="slider"></span></label>
+              </div>
+              <div class="hw-fields">
+                <div class="mini-field"><label>ADC Pin (GPIO)</label><input type="number" id="pin_ldr" value="35" onchange="syncConfigPreview()"></div>
+              </div>
+            </div>
+
+            <!-- 7. PIR Motion -->
+            <div class="hw-item" id="box_pir">
+              <div class="hw-top">
+                <span class="hw-name"><i class="fa-solid fa-person-walking" style="color:#fb7185;"></i> PIR Motion (ตรวจจับเคลื่อนไหว)</span>
+                <label class="switch"><input type="checkbox" id="en_pir" onchange="syncConfigPreview()"><span class="slider"></span></label>
+              </div>
+              <div class="hw-fields">
+                <div class="mini-field"><label>Digital Pin (GPIO)</label><input type="number" id="pin_pir" value="27" onchange="syncConfigPreview()"></div>
+              </div>
+            </div>
+
+            <!-- 8. Ultrasonic HC-SR04 -->
+            <div class="hw-item" id="box_ultra">
+              <div class="hw-top">
+                <span class="hw-name"><i class="fa-solid fa-ruler-vertical" style="color:#a78bfa;"></i> Ultrasonic (ระดับน้ำ/ระยะทาง)</span>
+                <label class="switch"><input type="checkbox" id="en_ultra" onchange="syncConfigPreview()"><span class="slider"></span></label>
+              </div>
+              <div class="hw-fields">
+                <div class="mini-field"><label>Trig Pin</label><input type="number" id="pin_trig" value="12" onchange="syncConfigPreview()"></div>
+                <div class="mini-field"><label>Echo Pin</label><input type="number" id="pin_echo" value="14" onchange="syncConfigPreview()"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- GROUP 3: ACTUATORS, RELAYS (ACTIVE HIGH/LOW) & SWITCHES -->
+        <div class="cfg-section">
+          <div class="cfg-section-head">
+            <h3 style="color:#c084fc;"><i class="fa-solid fa-gears"></i> หมวดที่ 3: การตั้งค่าแอคทูเอเตอร์, รีเลย์ (Active HIGH/LOW) &amp; ปุ่มกด</h3>
+            <span style="font-size:0.76rem;color:#94a3b8;">เปิด/ปิดขาใช้งาน + เลือก Active HIGH หรือ Active LOW แยกแต่ละรีเลย์ได้</span>
+          </div>
+          <div class="hw-grid">
+            <!-- Relay 1: Fan -->
+            <div class="hw-item" id="box_fan">
+              <div class="hw-top">
+                <span class="hw-name"><i class="fa-solid fa-fan" style="color:#38bdf8;"></i> Relay 1: พัดลมระบายอากาศ (Fan)</span>
+                <label class="switch"><input type="checkbox" id="en_fan" checked onchange="syncConfigPreview()"><span class="slider"></span></label>
+              </div>
+              <div class="hw-fields">
+                <div class="mini-field"><label>GPIO Pin</label><input type="number" id="pin_fan" value="18" onchange="syncConfigPreview()"></div>
+                <div class="mini-field"><label>โหมดรีเลย์ (Active)</label><select id="act_fan" onchange="syncConfigPreview()"><option value="HIGH" selected>Active HIGH</option><option value="LOW">Active LOW</option></select></div>
+              </div>
+            </div>
+
+            <!-- Relay 2: Pump / Mist -->
+            <div class="hw-item" id="box_pump">
+              <div class="hw-top">
+                <span class="hw-name"><i class="fa-solid fa-faucet-drip" style="color:#a78bfa;"></i> Relay 2: ปั๊มน้ำ / พ่นหมอก (Pump/Mist)</span>
+                <label class="switch"><input type="checkbox" id="en_pump" checked onchange="syncConfigPreview()"><span class="slider"></span></label>
+              </div>
+              <div class="hw-fields">
+                <div class="mini-field"><label>GPIO Pin</label><input type="number" id="pin_pump" value="23" onchange="syncConfigPreview()"></div>
+                <div class="mini-field"><label>โหมดรีเลย์ (Active)</label><select id="act_pump" onchange="syncConfigPreview()"><option value="HIGH" selected>Active HIGH</option><option value="LOW">Active LOW</option></select></div>
+              </div>
+            </div>
+
+            <!-- SW_FAN -->
+            <div class="hw-item" id="box_sw0">
+              <div class="hw-top">
+                <span class="hw-name"><i class="fa-solid fa-circle-dot" style="color:#34d399;"></i> ปุ่มกด SW_FAN (ร่วมกับ Reset 3 วิ)</span>
+                <label class="switch"><input type="checkbox" id="en_sw0" checked onchange="syncConfigPreview()"><span class="slider"></span></label>
+              </div>
+              <div class="hw-fields">
+                <div class="mini-field"><label>GPIO Pin (INPUT_PULLUP)</label><input type="number" id="pin_sw0" value="0" onchange="syncConfigPreview()"></div>
+              </div>
+            </div>
+
+            <!-- SW_MIST -->
+            <div class="hw-item" id="box_sw1">
+              <div class="hw-top">
+                <span class="hw-name"><i class="fa-solid fa-circle-dot" style="color:#60a5fa;"></i> ปุ่มกด SW_MIST (สลับปั๊ม/พ่นหมอก)</span>
+                <label class="switch"><input type="checkbox" id="en_sw1" checked onchange="syncConfigPreview()"><span class="slider"></span></label>
+              </div>
+              <div class="hw-fields">
+                <div class="mini-field"><label>GPIO Pin (INPUT_PULLUP)</label><input type="number" id="pin_sw1" value="9" onchange="syncConfigPreview()"></div>
+              </div>
+            </div>
+
+            <!-- OLED SSD1306 -->
+            <div class="hw-item" id="box_oled">
+              <div class="hw-top">
+                <span class="hw-name"><i class="fa-solid fa-tv" style="color:#fbbf24;"></i> จอแสดงผล OLED SSD1306 (0x3C)</span>
+                <label class="switch"><input type="checkbox" id="en_oled" checked onchange="syncConfigPreview()"><span class="slider"></span></label>
+              </div>
+              <div class="hw-fields">
+                <div class="mini-field"><label>SDA Pin</label><input type="number" id="pin_sda" value="21" onchange="syncConfigPreview()"></div>
+                <div class="mini-field"><label>SCL Pin</label><input type="number" id="pin_scl" value="22" onchange="syncConfigPreview()"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:0.65rem;flex-wrap:wrap;">
+          <button type="submit" class="btn btn-on"><i class="fa-solid fa-floppy-disk"></i> บันทึก Config &amp; สลับสู่โหมด STA (POST /api/config)</button>
+          <button type="button" class="btn btn-ws" onclick="connectAllChannels()"><i class="fa-solid fa-rotate"></i> เชื่อมต่อ WS &amp; MQTT ใหม่</button>
+          <button type="button" class="btn btn-danger" onclick="triggerApConfigReset()"><i class="fa-solid fa-triangle-exclamation"></i> รีเซ็ตกลับ AP Config Mode</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const CFG_STORAGE_KEY = 'iot_lab61_modular_cfg_v1';
+    const liveData = {};
+    const state = { fan: false, pump: false };
+    const histT = [], histH = [], histS = [];
+    let ws = null, mqttClient = null, deferredPrompt = null;
+
+    function switchTab(id, btn) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      document.getElementById('tab-' + id).classList.add('active');
+      if (id === 'dash') { renderDynamicDashboard(); drawChart(); }
+    }
+
+    // === PWA ===
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').then(() => {
+        document.getElementById('pwaBadge').innerHTML = '<i class="fa-solid fa-circle-check"></i> PWA Ready';
+      }).catch(() => {
+        document.getElementById('pwaBadge').innerHTML = '<i class="fa-solid fa-mobile-screen-button"></i> PWA Local';
+      });
+    }
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault(); deferredPrompt = e;
+      document.getElementById('btnInstallPwa').style.display = 'inline-flex';
+    });
+    async function installPwa() {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt(); await deferredPrompt.userChoice;
+      deferredPrompt = null; document.getElementById('btnInstallPwa').style.display = 'none';
+    }
+
+    function readConfigFromUI() {
+      return {
+        nodeName: document.getElementById('cfgNodeName').value.trim() || 'Smart-Node-01',
+        ssid: document.getElementById('cfgSsid').value.trim(),
+        password: document.getElementById('cfgPass').value,
+        mqttServer: document.getElementById('cfgBroker').value.trim(),
+        mqttPort: parseInt(document.getElementById('cfgPort').value, 10) || 1883,
+        pubTopic: document.getElementById('cfgPubTopic').value.trim() || 'esp-node/state',
+        subTopic: document.getElementById('cfgSubTopic').value.trim() || 'esp-node/control/cmd',
+        sensors: {
+          dht:    { enabled: document.getElementById('en_dht').checked, type: document.getElementById('dht_type').value, pin: +document.getElementById('pin_dht').value },
+          analog: { enabled: document.getElementById('en_analog').checked, pin: +document.getElementById('pin_analog').value },
+          soil:   { enabled: document.getElementById('en_soil').checked, pin: +document.getElementById('pin_soil').value },
+          bme:    { enabled: document.getElementById('en_bme').checked, addr: document.getElementById('bme_addr').value, pins: document.getElementById('pin_bme').value },
+          ds18:   { enabled: document.getElementById('en_ds18').checked, pin: +document.getElementById('pin_ds18').value },
+          ldr:    { enabled: document.getElementById('en_ldr').checked, pin: +document.getElementById('pin_ldr').value },
+          pir:    { enabled: document.getElementById('en_pir').checked, pin: +document.getElementById('pin_pir').value },
+          ultra:  { enabled: document.getElementById('en_ultra').checked, trig: +document.getElementById('pin_trig').value, echo: +document.getElementById('pin_echo').value }
+        },
+        actuators: {
+          fan:  { enabled: document.getElementById('en_fan').checked, pin: +document.getElementById('pin_fan').value, active: document.getElementById('act_fan').value },
+          pump: { enabled: document.getElementById('en_pump').checked, pin: +document.getElementById('pin_pump').value, active: document.getElementById('act_pump').value },
+          sw0:  { enabled: document.getElementById('en_sw0').checked, pin: +document.getElementById('pin_sw0').value },
+          sw1:  { enabled: document.getElementById('en_sw1').checked, pin: +document.getElementById('pin_sw1').value },
+          oled: { enabled: document.getElementById('en_oled').checked, sda: +document.getElementById('pin_sda').value, scl: +document.getElementById('pin_scl').value }
+        }
+      };
+    }
+
+    function applyConfigToUI(c) {
+      if (!c) return;
+      if (c.nodeName) document.getElementById('cfgNodeName').value = c.nodeName;
+      if (c.ssid) document.getElementById('cfgSsid').value = c.ssid;
+      if (c.password !== undefined) document.getElementById('cfgPass').value = c.password;
+      if (c.mqttServer) document.getElementById('cfgBroker').value = c.mqttServer;
+      if (c.mqttPort) document.getElementById('cfgPort').value = c.mqttPort;
+      if (c.pubTopic) document.getElementById('cfgPubTopic').value = c.pubTopic;
+      if (c.subTopic) document.getElementById('cfgSubTopic').value = c.subTopic;
+      if (c.sensors) {
+        const s = c.sensors;
+        if (s.dht)    { document.getElementById('en_dht').checked = !!s.dht.enabled; if (s.dht.type) document.getElementById('dht_type').value = s.dht.type; if (s.dht.pin !== undefined) document.getElementById('pin_dht').value = s.dht.pin; }
+        if (s.analog) { document.getElementById('en_analog').checked = !!s.analog.enabled; if (s.analog.pin !== undefined) document.getElementById('pin_analog').value = s.analog.pin; }
+        if (s.soil)   { document.getElementById('en_soil').checked = !!s.soil.enabled; if (s.soil.pin !== undefined) document.getElementById('pin_soil').value = s.soil.pin; }
+        if (s.bme)    { document.getElementById('en_bme').checked = !!s.bme.enabled; if (s.bme.addr) document.getElementById('bme_addr').value = s.bme.addr; }
+        if (s.ds18)   { document.getElementById('en_ds18').checked = !!s.ds18.enabled; if (s.ds18.pin !== undefined) document.getElementById('pin_ds18').value = s.ds18.pin; }
+        if (s.ldr)    { document.getElementById('en_ldr').checked = !!s.ldr.enabled; if (s.ldr.pin !== undefined) document.getElementById('pin_ldr').value = s.ldr.pin; }
+        if (s.pir)    { document.getElementById('en_pir').checked = !!s.pir.enabled; if (s.pir.pin !== undefined) document.getElementById('pin_pir').value = s.pir.pin; }
+        if (s.ultra)  { document.getElementById('en_ultra').checked = !!s.ultra.enabled; if (s.ultra.trig !== undefined) document.getElementById('pin_trig').value = s.ultra.trig; if (s.ultra.echo !== undefined) document.getElementById('pin_echo').value = s.ultra.echo; }
+      }
+      if (c.actuators) {
+        const a = c.actuators;
+        if (a.fan)  { document.getElementById('en_fan').checked = !!a.fan.enabled; if (a.fan.pin !== undefined) document.getElementById('pin_fan').value = a.fan.pin; if (a.fan.active) document.getElementById('act_fan').value = a.fan.active; }
+        if (a.pump) { document.getElementById('en_pump').checked = !!a.pump.enabled; if (a.pump.pin !== undefined) document.getElementById('pin_pump').value = a.pump.pin; if (a.pump.active) document.getElementById('act_pump').value = a.pump.active; }
+        if (a.sw0)  { document.getElementById('en_sw0').checked = !!a.sw0.enabled; if (a.sw0.pin !== undefined) document.getElementById('pin_sw0').value = a.sw0.pin; }
+        if (a.sw1)  { document.getElementById('en_sw1').checked = !!a.sw1.enabled; if (a.sw1.pin !== undefined) document.getElementById('pin_sw1').value = a.sw1.pin; }
+        if (a.oled) { document.getElementById('en_oled').checked = !!a.oled.enabled; if (a.oled.sda !== undefined) document.getElementById('pin_sda').value = a.oled.sda; if (a.oled.scl !== undefined) document.getElementById('pin_scl').value = a.oled.scl; }
+      }
+      syncConfigPreview();
+    }
+
+    function syncConfigPreview() {
+      const cfg = readConfigFromUI();
+      ['dht','analog','soil','bme','ds18','ldr','pir','ultra','fan','pump','sw0','sw1','oled'].forEach(k => {
+        const box = document.getElementById('box_' + k);
+        const cb = document.getElementById('en_' + k);
+        if (box && cb) box.classList.toggle('disabled', !cb.checked);
+      });
+      document.getElementById('valNodeName').textContent = liveData.nodeName || cfg.nodeName;
+      localStorage.setItem(CFG_STORAGE_KEY, JSON.stringify(cfg));
+      renderDynamicDashboard();
+    }
+
+    // === Adaptive Dashboard Renderer (Shows sensors enabled in Config OR present in incoming JSON!) ===
+    function renderDynamicDashboard() {
+      const cfg = readConfigFromUI();
+      const grid = document.getElementById('dynamicSensorGrid');
+      const cards = [];
+
+      const has = (k) => liveData[k] !== undefined && liveData[k] !== null;
+
+      if (cfg.sensors.dht.enabled || has('temp') || has('humidity')) {
+        const t = has('temp') ? Number(liveData.temp).toFixed(1) + ' °C' : '--.- °C';
+        const h = has('humidity') ? Number(liveData.humidity).toFixed(1) + ' %' : '--.- %';
+        cards.push(`<div class="card"><div class="card-title"><span><i class="fa-solid fa-temperature-half" style="color:#38bdf8;"></i> อุณหภูมิ (${cfg.sensors.dht.type})</span><span class="badge-pin">GPIO ${cfg.sensors.dht.pin}</span></div><div class="metric-val" style="color:#38bdf8;">${t}</div><div class="metric-sub">ความชื้นสัมพัทธ์: <strong style="color:#c084fc;">${h}</strong></div></div>`);
+      }
+      if (cfg.sensors.analog.enabled || has('analog') || has('gas') || has('vr')) {
+        const v = has('analog') ? liveData.analog : (has('gas') ? liveData.gas : (has('vr') ? liveData.vr : (has('soil') ? liveData.soil : 0)));
+        const pct = Math.min(100, Math.max(0, Number(v)));
+        cards.push(`<div class="card"><div class="card-title"><span><i class="fa-solid fa-gauge" style="color:#fbbf24;"></i> Analog (MQ Gas / VR)</span><span class="badge-pin">GPIO ${cfg.sensors.analog.pin}</span></div><div class="metric-val" style="color:#fbbf24;">${pct.toFixed(1)} %</div><div class="progress-track"><div class="progress-fill" style="width:${pct}%;"></div></div></div>`);
+      }
+      if (cfg.sensors.soil.enabled || has('soil')) {
+        const s = has('soil') ? Number(liveData.soil) : 0;
+        const pct = Math.min(100, Math.max(0, s));
+        cards.push(`<div class="card"><div class="card-title"><span><i class="fa-solid fa-seedling" style="color:#4ade80;"></i> ความชื้นในดิน (Soil)</span><span class="badge-pin">GPIO ${cfg.sensors.soil.pin}</span></div><div class="metric-val" style="color:#4ade80;">${pct.toFixed(1)} %</div><div class="progress-track"><div class="progress-fill" style="width:${pct}%;background:linear-gradient(90deg,#10b981,#4ade80);"></div></div></div>`);
+      }
+      if (cfg.sensors.bme.enabled || has('pressure') || has('bmeTemp')) {
+        const p = has('pressure') ? Number(liveData.pressure).toFixed(1) + ' hPa' : '---.- hPa';
+        cards.push(`<div class="card"><div class="card-title"><span><i class="fa-solid fa-cloud-sun" style="color:#60a5fa;"></i> ความกดอากาศ (BME280)</span><span class="badge-pin">I2C ${cfg.sensors.bme.addr}</span></div><div class="metric-val" style="color:#60a5fa;">${p}</div><div class="metric-sub">SDA/SCL: GPIO ${cfg.sensors.bme.pins}</div></div>`);
+      }
+      if (cfg.sensors.ds18.enabled || has('waterTemp') || has('ds18b20')) {
+        const wt = has('waterTemp') ? Number(liveData.waterTemp).toFixed(1) + ' °C' : (has('ds18b20') ? Number(liveData.ds18b20).toFixed(1) + ' °C' : '--.- °C');
+        cards.push(`<div class="card"><div class="card-title"><span><i class="fa-solid fa-water" style="color:#22d3ee;"></i> อุณหภูมิน้ำ (DS18B20)</span><span class="badge-pin">GPIO ${cfg.sensors.ds18.pin}</span></div><div class="metric-val" style="color:#22d3ee;">${wt}</div><div class="metric-sub">1-Wire Waterproof Probe</div></div>`);
+      }
+      if (cfg.sensors.ldr.enabled || has('light') || has('ldr')) {
+        const l = has('light') ? Number(liveData.light) : (has('ldr') ? Number(liveData.ldr) : 0);
+        const pct = Math.min(100, Math.max(0, l));
+        cards.push(`<div class="card"><div class="card-title"><span><i class="fa-solid fa-sun" style="color:#fde047;"></i> ความสว่างแสง (LDR)</span><span class="badge-pin">GPIO ${cfg.sensors.ldr.pin}</span></div><div class="metric-val" style="color:#fde047;">${pct.toFixed(0)} %</div><div class="progress-track"><div class="progress-fill" style="width:${pct}%;background:linear-gradient(90deg,#f59e0b,#fde047);"></div></div></div>`);
+      }
+      if (cfg.sensors.pir.enabled || has('motion') || has('pir')) {
+        const m = !!(Number(liveData.motion ?? liveData.pir));
+        cards.push(`<div class="card"><div class="card-title"><span><i class="fa-solid fa-person-walking" style="color:#fb7185;"></i> ตรวจจับเคลื่อนไหว (PIR)</span><span class="badge-pin">GPIO ${cfg.sensors.pir.pin}</span></div><div class="metric-val" style="color:${m ? '#fb7185' : '#34d399'};">${m ? 'DETECTED!' : 'NORMAL'}</div><div class="metric-sub">Digital Motion Input</div></div>`);
+      }
+      if (cfg.sensors.ultra.enabled || has('distance') || has('waterLevel')) {
+        const d = has('distance') ? Number(liveData.distance).toFixed(1) + ' cm' : '--.- cm';
+        const wl = has('waterLevel') ? ` (${Number(liveData.waterLevel).toFixed(0)}%)` : '';
+        cards.push(`<div class="card"><div class="card-title"><span><i class="fa-solid fa-ruler-vertical" style="color:#a78bfa;"></i> ระดับน้ำ / ระยะทาง</span><span class="badge-pin">T:${cfg.sensors.ultra.trig}/E:${cfg.sensors.ultra.echo}</span></div><div class="metric-val" style="color:#a78bfa;">${d}</div><div class="metric-sub">Ultrasonic HC-SR04${wl}</div></div>`);
+      }
+
+      grid.innerHTML = cards.length ? cards.join('') : '<div class="card" style="grid-column:1/-1;text-align:center;color:#94a3b8;">ยังไม่ได้เปิดใช้งานเซ็นเซอร์ — กรุณาไปเปิดใช้งานในแท็บ ตั้งค่าระบบ (WebConfig)</div>';
+
+      // Dynamic Actuators List
+      const actDiv = document.getElementById('dynamicActuatorList');
+      const acts = [];
+      if (cfg.actuators.fan.enabled) {
+        acts.push(`<div class="ctrl-card">
+          <div>
+            <strong><i class="fa-solid fa-fan" style="color:#38bdf8;"></i> Relay 1: พัดลม (Fan)</strong>
+            <div style="margin-top:0.2rem;display:flex;gap:0.35rem;flex-wrap:wrap;">
+              <span class="badge-pin">GPIO ${cfg.actuators.fan.pin}</span>
+              <span class="badge-active">Active ${cfg.actuators.fan.active}</span>
+              ${cfg.actuators.sw0.enabled ? `<span class="badge-pin">SW_FAN: GPIO ${cfg.actuators.sw0.pin}</span>` : ''}
+            </div>
+          </div>
+          <button type="button" class="btn ${state.fan ? 'btn-on' : 'btn-off'}" style="min-width:105px;" onclick="toggleDevice('fan')">${state.fan ? 'FAN: ON' : 'FAN: OFF'}</button>
+        </div>`);
+      }
+      if (cfg.actuators.pump.enabled) {
+        acts.push(`<div class="ctrl-card">
+          <div>
+            <strong><i class="fa-solid fa-faucet-drip" style="color:#a78bfa;"></i> Relay 2: ปั๊ม/พ่นหมอก</strong>
+            <div style="margin-top:0.2rem;display:flex;gap:0.35rem;flex-wrap:wrap;">
+              <span class="badge-pin">GPIO ${cfg.actuators.pump.pin}</span>
+              <span class="badge-active">Active ${cfg.actuators.pump.active}</span>
+              ${cfg.actuators.sw1.enabled ? `<span class="badge-pin">SW_MIST: GPIO ${cfg.actuators.sw1.pin}</span>` : ''}
+            </div>
+          </div>
+          <button type="button" class="btn ${state.pump ? 'btn-pump-on' : 'btn-off'}" style="min-width:105px;" onclick="toggleDevice('pump')">${state.pump ? 'PUMP: ON' : 'PUMP: OFF'}</button>
+        </div>`);
+      }
+      actDiv.innerHTML = acts.length ? acts.join('') : '<div style="color:#94a3b8;font-size:0.84rem;padding:0.75rem;text-align:center;">ปิดการใช้งาน Relay ทั้งหมดอยู่ (เปิดได้ในแท็บ WebConfig)</div>';
+    }
+
+    function logLine(ch, msg) {
+      const box = document.getElementById('hybridLog');
+      box.textContent = `[${new Date().toLocaleTimeString('th-TH')}] [${ch}] ${msg}\n` + box.textContent.slice(0, 4500);
+    }
+
+    function drawChart() {
+      const c = document.getElementById('hybridChart'), ctx = c.getContext('2d'), w = c.width, h = c.height;
+      ctx.clearRect(0, 0, w, h);
+      ctx.strokeStyle = 'rgba(148,163,184,0.14)';
+      for (let i = 1; i <= 4; i++) { ctx.beginPath(); ctx.moveTo(0, (h / 5) * i); ctx.lineTo(w, (h / 5) * i); ctx.stroke(); }
+      const plot = (arr, maxV, col) => {
+        if (arr.length < 2) return;
+        ctx.strokeStyle = col; ctx.lineWidth = 2.2; ctx.beginPath();
+        arr.forEach((v, i) => {
+          const x = (i / 24) * (w - 20) + 10;
+          const y = h - 12 - (Math.min(maxV, Math.max(0, v)) / maxV) * (h - 24);
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+      };
+      plot(histT, 50, '#38bdf8'); plot(histH, 100, '#c084fc'); plot(histS, 100, '#fbbf24');
+    }
+
+    function applyTelemetry(text, ch) {
+      logLine(ch, 'RX <- ' + text);
+      try {
+        const d = JSON.parse(text);
+        Object.assign(liveData, d);
+        const nName = d.nodeName ?? d.nodename;
+        const nId = d.nodeId ?? d.nodeid;
+        if (nName !== undefined && String(nName).trim() !== '') { liveData.nodeName = String(nName); document.getElementById('valNodeName').textContent = String(nName); }
+        if (nId !== undefined && String(nId).trim() !== '') { liveData.nodeId = String(nId); document.getElementById('valNodeId').textContent = String(nId); }
+        if (typeof d.temp === 'number') { histT.push(d.temp); if (histT.length > 25) histT.shift(); }
+        if (typeof d.humidity === 'number') { histH.push(d.humidity); if (histH.length > 25) histH.shift(); }
+        const sv = typeof d.soil === 'number' ? d.soil : (typeof d.analog === 'number' ? d.analog : null);
+        if (sv !== null) { histS.push(sv); if (histS.length > 25) histS.shift(); }
+        if (d.fan !== undefined) state.fan = !!Number(d.fan) || d.fan === true;
+        if (d.pump !== undefined) state.pump = !!Number(d.pump) || d.pump === true;
+        document.getElementById('lastChannel').textContent = ch;
+        if (d.source) document.getElementById('lastSource').textContent = d.source;
+        renderDynamicDashboard(); drawChart();
+      } catch (e) {}
+    }
+
+    function connectAllChannels() {
+      const cfg = readConfigFromUI();
+      const host = window.location.hostname;
+      if (host && !['localhost', '127.0.0.1'].includes(host) && !host.includes('github.io')) {
+        if (ws) { try { ws.close(); } catch (e) {} }
+        ws = new WebSocket(`ws://${host}:81`);
+        ws.onopen = () => { const b = document.getElementById('wsBadge'); b.className = 'pill ws'; b.innerHTML = '<i class="fa-solid fa-bolt"></i> WS: Connected'; logLine('WS', 'Connected'); };
+        ws.onmessage = (e) => applyTelemetry(e.data, 'Local WS');
+        ws.onclose = () => { const b = document.getElementById('wsBadge'); b.className = 'pill offline'; b.innerHTML = '<i class="fa-solid fa-bolt"></i> WS: Offline'; };
+      }
+      if (mqttClient) { try { mqttClient.end(true); } catch (e) {} }
+      mqttClient = mqtt.connect('wss://broker.emqx.io:8084/mqtt', { clientId: 'IoT-61-' + Math.random().toString(16).slice(2, 10), clean: true, reconnectPeriod: 3000 });
+      mqttClient.on('connect', () => {
+        const b = document.getElementById('mqttBadge'); b.className = 'pill online'; b.innerHTML = '<i class="fa-solid fa-cloud"></i> MQTT: Connected';
+        mqttClient.subscribe(cfg.pubTopic); logLine('MQTT', 'Subscribed [' + cfg.pubTopic + ']');
+      });
+      mqttClient.on('message', (t, m) => applyTelemetry(m.toString(), 'Cloud MQTT'));
+    }
+
+    function sendCommand(obj) {
+      const cfg = readConfigFromUI();
+      const mode = document.getElementById('txMode').value;
+      const json = JSON.stringify(obj);
+      const wsReady = ws && ws.readyState === WebSocket.OPEN;
+      const mqttReady = mqttClient && mqttClient.connected;
+      if ((mode === 'ws' || (mode === 'auto' && wsReady) || mode === 'both') && wsReady) { ws.send(json); logLine('WS', 'TX -> ' + json); }
+      if ((mode === 'mqtt' || (mode === 'auto' && !wsReady) || mode === 'both') && mqttReady) { mqttClient.publish(cfg.subTopic, json); logLine('MQTT', 'TX -> ' + json); }
+    }
+
+    function toggleDevice(dev) {
+      if (dev === 'fan') { state.fan = !state.fan; renderDynamicDashboard(); sendCommand({ action: 'toggle_fan', value: state.fan }); }
+      if (dev === 'pump') { state.pump = !state.pump; renderDynamicDashboard(); sendCommand({ action: 'toggle_pump', value: state.pump }); }
+    }
+    function setAll(v) { state.fan = v; state.pump = v; renderDynamicDashboard(); sendCommand({ action: 'toggle_fan', value: v }); sendCommand({ action: 'toggle_pump', value: v }); }
+
+    async function saveWebConfig(e) {
+      e.preventDefault();
+      const cfg = readConfigFromUI();
+      localStorage.setItem(CFG_STORAGE_KEY, JSON.stringify(cfg));
+      renderDynamicDashboard();
+      try {
+        const res = await fetch('/api/config', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cfg) });
+        if (res.ok) alert('✅ บันทึก /config.json ลงบอร์ดสำเร็จ! บอร์ดกำลังรีบูตเข้าสู่โหมด STA');
+        else throw new Error('HTTP ' + res.status);
+      } catch (err) {
+        alert('✅ บันทึกการตั้งค่าในเบราว์เซอร์และอัปเดตหน้า Dashboard แล้ว! (เมื่อเปิดจาก IP ของ ESP32 ระบบจะส่ง /config.json ลง LittleFS อัตโนมัติ)');
+      }
+    }
+
+    async function triggerApConfigReset() {
+      if (!confirm('ต้องการลบ /config.json และให้ ESP32 กลับเข้าโหมด AP (192.168.4.1) หรือไม่?')) return;
+      try { await fetch('/api/reset-config', { method: 'POST' }); alert('✅ รีเซ็ตเรียบร้อย! เชื่อมต่อ Wi-Fi: ESP32-IoT-Setup (192.168.4.1)'); }
+      catch (e) { alert('💡 หากใช้งานบนบอร์ดจริง สามารถกดปุ่ม SW_FAN (GPIO 0) ค้าง 3 วินาทีเพื่อเข้าสู่โหมด AP Config ได้ทันที'); }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      try {
+        const saved = JSON.parse(localStorage.getItem(CFG_STORAGE_KEY) || 'null');
+        if (saved) applyConfigToUI(saved);
+      } catch (e) {}
+      fetch('/api/config').then(r => r.ok ? r.json() : null).then(c => {
+        if (c) applyConfigToUI(c);
+      }).catch(() => {}).finally(() => {
+        syncConfigPreview();
+        connectAllChannels();
+      });
+    });
+  </script>
+</body>
+</html>

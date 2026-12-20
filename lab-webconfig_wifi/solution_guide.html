@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🔑 คู่มือเฉลย (ผู้สอน): ใบงานเสริม: การตั้งค่า Wi-Fi ผ่านหน้าเว็บ Web Configuration (Captive Portal)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Sarabun:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --card: rgba(30, 41, 59, 0.84);
+      --border: rgba(148, 163, 184, 0.2);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --cyan: #38bdf8;
+      --mono: 'JetBrains Mono', monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Sarabun', sans-serif;
+      background: linear-gradient(135deg, #0f172a, #020617);
+      color: var(--text);
+      line-height: 1.7;
+      padding: 2rem 1rem 3rem;
+    }
+    .container { max-width: 1020px; margin: 0 auto; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1.4rem; }
+    .badge-teacher {
+      display: inline-flex; align-items: center; gap: 0.45rem;
+      background: rgba(245, 158, 11, 0.16); color: #fbbf24;
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      padding: 0.35rem 0.9rem; border-radius: 999px; font-size: 0.82rem; font-weight: 700;
+    }
+    .btn {
+      border: none; border-radius: 9px; padding: 0.5rem 0.95rem;
+      font-family: inherit; font-size: 0.85rem; font-weight: 600;
+      cursor: pointer; color: #fff; text-decoration: none;
+      display: inline-flex; align-items: center; gap: 0.4rem;
+    }
+    .btn-print { background: linear-gradient(135deg, #6366f1, #4f46e5); }
+    .btn-back { background: rgba(51, 65, 85, 0.9); }
+    .btn-copy {
+      background: rgba(56, 189, 248, 0.18); border: 1px solid rgba(56, 189, 248, 0.45);
+      color: #7dd3fc; font-size: 0.78rem; padding: 0.3rem 0.7rem; border-radius: 7px;
+      cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 0.35rem;
+    }
+    h1 { font-family: 'Outfit', 'Sarabun', sans-serif; font-size: 1.75rem; color: #38bdf8; margin-bottom: 0.35rem; }
+    .subtitle { color: var(--muted); font-size: 0.92rem; margin-bottom: 1.4rem; }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 1.4rem 1.55rem; margin-bottom: 1.25rem;
+      backdrop-filter: blur(10px);
+    }
+    h2 {
+      font-family: 'Outfit', 'Sarabun', sans-serif; font-size: 1.18rem; color: #7dd3fc;
+      margin: 1.25rem 0 0.75rem; border-bottom: 1px solid rgba(148, 163, 184, 0.16); padding-bottom: 0.45rem;
+    }
+    .card > h2:first-child { margin-top: 0; }
+    h3 { font-size: 1.03rem; color: #bae6fd; margin: 1rem 0 0.5rem; }
+    h4 { font-size: 0.95rem; color: #a5b4fc; margin: 0.85rem 0 0.4rem; }
+    p { margin-bottom: 0.65rem; color: #e2e8f0; }
+    ul, ol { margin: 0.4rem 0 0.85rem 1.4rem; color: #e2e8f0; }
+    li { margin-bottom: 0.35rem; }
+    hr.divider { border: none; border-top: 1px solid rgba(148, 163, 184, 0.16); margin: 1.25rem 0; }
+    code {
+      font-family: var(--mono); background: rgba(15, 23, 42, 0.85); color: #34d399;
+      padding: 0.12rem 0.4rem; border-radius: 5px; font-size: 0.84rem;
+    }
+    .pin-badge {
+      font-family: var(--mono); font-size: 0.8rem; padding: 0.12rem 0.45rem;
+      border-radius: 5px; background: rgba(99, 102, 241, 0.22); color: #c7d2fe;
+      border: 1px solid rgba(129, 140, 248, 0.38);
+    }
+    .ans-pill {
+      display: inline-block; background: rgba(16, 185, 129, 0.16); color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.4); padding: 0.15rem 0.6rem;
+      border-radius: 6px; font-weight: 700; font-family: var(--mono); font-size: 0.84rem;
+    }
+    .tbl-wrap { overflow-x: auto; margin: 0.65rem 0 1rem; border-radius: 10px; border: 1px solid rgba(148, 163, 184, 0.18); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th { background: rgba(15, 23, 42, 0.92); color: #bae6fd; padding: 0.6rem 0.75rem; text-align: left; }
+    td { padding: 0.55rem 0.75rem; border-top: 1px solid rgba(148, 163, 184, 0.14); vertical-align: top; }
+    .qa-box {
+      background: rgba(15, 23, 42, 0.72); border-left: 4px solid #38bdf8;
+      border-radius: 10px; padding: 0.85rem 1rem; margin: 0.65rem 0; color: #cbd5e1;
+    }
+    .code-box { background: #020617; border: 1px solid rgba(148, 163, 184, 0.22); border-radius: 10px; overflow: hidden; margin: 0.75rem 0 1rem; }
+    .code-head { background: rgba(30, 41, 59, 0.9); padding: 0.45rem 0.85rem; display: flex; justify-content: space-between; align-items: center; font-family: var(--mono); font-size: 0.78rem; color: #94a3b8; }
+    .code-card-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.75rem; border-bottom: 1px solid rgba(148, 163, 184, 0.16); padding-bottom: 0.55rem; }
+    pre {
+      background: #020617; padding: 0.95rem; overflow-x: auto;
+      font-family: var(--mono); font-size: 0.8rem; line-height: 1.55; color: #e2e8f0;
+    }
+    @media print {
+      body { background: #fff !important; color: #000 !important; padding: 0 !important; }
+      .topbar .btn, .btn-copy { display: none !important; }
+      .card { background: #fff !important; border: 1px solid #cbd5e1 !important; color: #000 !important; }
+      h1, h2, h3, h4, p, li, td { color: #0f172a !important; }
+      .qa-box, pre, code { background: #f8fafc !important; color: #0f172a !important; border-color: #cbd5e1 !important; }
+      th { background: #e2e8f0 !important; color: #0f172a !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <span class="badge-teacher"><i class="fa-solid fa-key"></i> คู่มือเฉลยเฉพาะครูผู้สอน (Teacher Solution Guide — lab-webconfig_wifi)</span>
+      <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+        <a href="index.html" class="btn btn-back"><i class="fa-solid fa-arrow-left"></i> กลับหน้าใบงาน</a>
+        <button type="button" class="btn btn-print" onclick="window.print()"><i class="fa-solid fa-print"></i> พิมพ์ / บันทึก PDF</button>
+      </div>
+    </div>
+
+    <h1>ใบงานเสริม: การตั้งค่า Wi-Fi ผ่านหน้าเว็บ Web Configuration (Captive Portal)</h1>
+    <p class="subtitle">เอกสารเฉลยใบงาน แนวคำตอบแบบทดสอบ คำถามวิเคราะห์ และซอร์สโค้ดอ้างอิงสำหรับครูผู้สอน</p>
+
+    
+
+    <section class="card">
+      <p>คู่มือการเรียนรู้และทดลองสร้างระบบ <strong>Web Wi-Fi Configurator</strong> พร้อม <strong>Captive Portal</strong> และการบันทึกค่าลงใน <strong>LittleFS Flash Memory</strong> บนบอร์ด <strong>ESP32</strong> (เช่น IPST-WiFi) และ <strong>ESP8266</strong> (เช่น AX-WiFi / NodeMCU)</p>
+<hr class="divider">
+<h2>🎯 วัตถุประสงค์ (Objectives)</h2>
+<ol>
+<li>เข้าใจหลักการทำงานของ <strong>Captive Portal</strong> และ <strong>DNS Server (Port 53)</strong> ในการดักจับและเปลี่ยนเส้นทาง (Redirect) เว็บบราวเซอร์ไปยังหน้าคอนฟิก <code>192.168.4.1</code> อัตโนมัติ</li>
+<li>สามารถสร้าง <strong>Embedded Web Server (Port 80)</strong> เพื่อแสดงผลหน้าเว็บกำหนดค่า Wi-Fi และรับข้อมูลผ่าน HTTP POST</li>
+<li>สามารถจัดเก็บและโหลดข้อมูลการเชื่อมต่อเครือข่าย (<code>ssid</code>, <code>pass</code>) ในรูปแบบ JSON ลงใน <strong>LittleFS Flash Memory (<code>/config.json</code>)</strong> ได้อย่างถาวรโดยไม่ต้องแก้โค้ดใหม่</li>
+<li>เข้าใจกลไก <strong>Fallback AP Mode</strong> เมื่อไม่พบคอนฟิกหรือเชื่อมต่อ Wi-Fi ไม่สำเร็จ และการกดปุ่มบนบอร์ด (GPIO 0) ค้าง 3 วินาทีเพื่อบังคับเข้าโหมด AP</li>
+</ol>
+<hr class="divider">
+<h2>🏗️ โครงสร้างและการทำงานของระบบ (System Workflow)</h2>
+<div class="code-box"><div class="code-head"><span>code</span><button type="button" class="btn-copy" onclick="copyText('cb_w81zgh')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_w81zgh">                       ┌────────────────────────────────┐
+                       │           ESP Boot Up          │
+                       └───────────────┬────────────────┘
+                                       │
+                                       ▼
+                       ┌────────────────────────────────┐
+                       │  LittleFS.exists(/config.json) │
+                       └───────┬────────────────┬───────┘
+                     YES (พบ)  │                │ NO (ไม่พบไฟล์)
+                               ▼                │
+                 ┌───────────────────────────┐  │
+                 │ WiFi.begin(ssid, pass)    │  │
+                 └─────────────┬─────────────┘  │
+                   สำเร็จ       │   ล้มเหลว (&gt;15s)│
+         ┌─────────────────────┴────────┐       │
+         ▼                              ▼       ▼
+┌─────────────────────────┐   ┌────────────────────────────────┐
+│   STA Mode Connected    │   │      Fallback AP Mode          │
+│   (เชื่อมต่อเน็ตสำเร็จ)    │   │  SSID: "ESP-Config-AP"         │
+│   - รันโปรแกรมหลัก       │   │  IP: 192.168.4.1               │
+│   - หากกด SW1 ค้าง 3 วิ  │   │  - DNSServer (Port 53)         │
+│     จะสลับเข้า AP Mode   │   │  - WebServer (Port 80)         │
+└─────────────────────────┘   └───────────────┬────────────────┘
+                                              │ ผู้ใช้กรอก Wi-Fi ผ่านเว็บ
+                                              ▼
+                              ┌────────────────────────────────┐
+                              │  บันทึกค่าลง /config.json      │
+                              │  และ ESP.restart()             │
+                              └────────────────────────────────┘</pre></div>
+<hr class="divider">
+<h2>📁 โครงสร้างไฟล์ในโฟลเดอร์ <code>lab-webconfig_wifi</code></h2>
+<div class="tbl-wrap"><table><thead><tr><th>ไฟล์ / โฟลเดอร์</th><th>รายละเอียด</th></tr></thead><tbody><tr><td>[<code>student_starter.cpp</code>](file:///c:/Users/terd2/.gemini/antigravity/scratch/sheets-webapps/iot-lab-sheet-apps/lab-webconfig_wifi/student_starter.cpp)</td><td>โค้ดโครงร่างสำหรับนักเรียน มีช่องว่าง <code>/<em> เติมคำสั่งที่นี่ </em>/</code> ให้นักเรียนฝึกเขียน</td></tr><tr><td>[<code>anser.txt</code>](file:///c:/Users/terd2/.gemini/antigravity/scratch/sheets-webapps/iot-lab-sheet-apps/lab-webconfig_wifi/anser.txt)</td><td>เฉลยคำตอบของช่องว่างใน <code>student_starter.cpp</code></td></tr><tr><td>[<code>solution/</code>](file:///c:/Users/terd2/.gemini/antigravity/scratch/sheets-webapps/iot-lab-sheet-apps/lab-webconfig_wifi/solution)</td><td>โปรเจกต์ PlatformIO ฉบับสมบูรณ์ (พร้อมไฟล์ <code>data/index.html</code> หน้าฟอร์มแบบ Glassmorphism)</td></tr><tr><td>[<code>challenge_solution/</code>](file:///c:/Users/terd2/.gemini/antigravity/scratch/sheets-webapps/iot-lab-sheet-apps/lab-webconfig_wifi/challenge_solution)</td><td>โปรเจกต์ฉบับท้าทาย (เพิ่มฟีเจอร์ปุ่ม <strong>Scan Wi-Fi</strong> ให้เลือก SSID จาก Dropdown ได้ทันที)</td></tr><tr><td>[<code>index.html</code>](file:///c:/Users/terd2/.gemini/antigravity/scratch/sheets-webapps/iot-lab-sheet-apps/lab-webconfig_wifi/index.html)</td><td>หน้าเว็บ Web App สำหรับส่งใบงานและตรวจคะแนนอัตโนมัติ (Google Apps Script UI)</td></tr><tr><td>[<code>Code.gs</code>](file:///c:/Users/terd2/.gemini/antigravity/scratch/sheets-webapps/iot-lab-sheet-apps/lab-webconfig_wifi/Code.gs)</td><td>โค้ด Backend ตรวจคะแนนอัตโนมัติบน Google Apps Script</td></tr></tbody></table></div>
+<hr class="divider">
+<h2>🔌 การต่อวงจรและพินฮาร์ดแวร์ (Hardware Pinouts)</h2>
+<div class="tbl-wrap"><table><thead><tr><th>บอร์ด</th><th>ฟังก์ชัน</th><th>ขา GPIO</th><th>คำอธิบาย</th></tr></thead><tbody><tr><td><strong>ESP32 (IPST-WiFi)</strong></td><td>Force AP Button</td><td><code>GPIO 0</code></td><td>ปุ่ม <strong>SW1</strong> บนบอร์ด (กดค้าง 3 วิ เพื่อเข้าโหมด AP)</td></tr><tr><td><strong>ESP8266 (AX-WiFi / NodeMCU)</strong></td><td>Force AP Button</td><td><code>GPIO 0</code> (<code>D3</code>)</td><td>ปุ่ม <strong>FLASH</strong> บนบอร์ด (กดค้าง 3 วิ เพื่อเข้าโหมด AP)</td></tr></tbody></table></div>
+<hr class="divider">
+<h2>✍️ เฉลยคำตอบในใบงาน (Worksheet Answers)</h2>
+<h3>1. โค้ดเติมช่องว่าง (Code Blanks)</h3>
+<ul>
+<li><strong>ช่องว่างที่ 1 (<code>loop()</code> ขณะอยู่ในโหมด AP):</strong></li>
+</ul>
+<div class="code-box"><div class="code-head"><span>cpp</span><button type="button" class="btn-copy" onclick="copyText('cb_7xq8ax')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_7xq8ax">  dnsServer.processNextRequest();</pre></div>
+<p>  <em>(ทำหน้าที่ประมวลผลคำขอ DNS เพื่อทำ Captive Portal)</em></p>
+<ul>
+<li><strong>ช่องว่างที่ 2 (<code>saveWifiConfig()</code>):</strong></li>
+</ul>
+<div class="code-box"><div class="code-head"><span>cpp</span><button type="button" class="btn-copy" onclick="copyText('cb_noau2f')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_noau2f">  LittleFS.open("/config.json", "w");</pre></div>
+<p>  <em>(เปิดไฟล์ <code>config.json</code> ในโหมด Write เพื่อเขียนค่าการตั้งค่าทับลง Flash)</em></p>
+<hr class="divider">
+<h3>2. คำถามสรุปผลการทดลอง (Review Questions)</h3>
+<p><strong>คำถามที่ 1: ระบบ Captive Portal ใช้หลักการใดในการนำผู้ใช้ไปยังหน้าเว็บตั้งค่าอัตโนมัติ?</strong></p>
+<div class="qa-box"><strong>แนวคำตอบ:</strong> ใช้ <code>DNSServer</code> บนพอร์ต 53 ดักจับคำขอ Domain Name ทุกคำขอ (Wildcard <code>*</code>) ที่ส่งมาจากอุปกรณ์ที่เชื่อมต่อกับ Access Point แล้วตอบกลับด้วยหมายเลข IP ของตัว ESP เอง (<code>192.168.4.1</code>) ส่งผลให้เว็บบราวเซอร์หรือระบบปฏิบัติการของมือถือ/คอมพิวเตอร์เปิดหน้าล็อกอินหรือหน้าคอนฟิกขึ้นมาโดยอัตโนมัติ</div>
+<p><strong>คำถามที่ 2: เหตุใดการบันทึกการตั้งค่าลง LittleFS จึงดีกว่าการ Hardcode ค่าลงในซอร์สโค้ดโดยตรง?</strong></p>
+<div class="qa-box"><strong>แนวคำตอบ:</strong> การบันทึกลง LittleFS ทำให้สามารถเปลี่ยนเครือข่าย Wi-Fi ได้ตลอดเวลาผ่านหน้าเว็บโดยไม่ต้องต่อสาย Flash โค้ดใหม่ และข้อมูลยังคงถูกจัดเก็บอย่างถาวรแม้ปิดไฟหรือรีสตาร์ตบอร์ด นอกจากนี้ยังช่วยให้สามารถแจกจ่ายเฟิร์มแวร์ตัวเดียวกันให้อุปกรณ์หลายตัวได้ทันที</div>
+<hr class="divider">
+<h2>🚀 วิธีการทดสอบระบบ (Testing &amp; Verification)</h2>
+<ol>
+<li><strong>อัพโหลดโค้ด:</strong></li>
+</ol>
+<ul>
+<li>เปิดโฟลเดอร์ [<code>solution/</code>](file:///c:/Users/terd2/.gemini/antigravity/scratch/sheets-webapps/iot-lab-sheet-apps/lab-webconfig_wifi/solution) หรือ [<code>challenge_solution/</code>](file:///c:/Users/terd2/.gemini/antigravity/scratch/sheets-webapps/iot-lab-sheet-apps/lab-webconfig_wifi/challenge_solution) ใน PlatformIO</li>
+<li>แฟลชโค้ดลงบอร์ด ESP32 หรือ ESP8266</li>
+</ul>
+<ol>
+<li><strong>เข้าสู่หน้าตั้งค่า:</strong></li>
+</ol>
+<ul>
+<li>หากยังไม่เคยตั้งค่า บอร์ดจะปล่อย Wi-Fi ชื่อ <strong><code>ESP-Config-AP</code></strong></li>
+<li>ใช้อุปกรณ์เชื่อมต่อ Wi-Fi ดังกล่าว จากนั้นเปิดบราวเซอร์ไปที่ <code>http://192.168.4.1</code></li>
+</ul>
+<ol>
+<li><strong>กำหนดค่าและรีสตาร์ต:</strong></li>
+</ol>
+<ul>
+<li>เลือก/กรอกชื่อ Wi-Fi (SSID) และรหัสผ่าน (Password)</li>
+<li>กด <strong>Save &amp; Connect</strong> บอร์ดจะบันทึกข้อมูลลง LittleFS และรีบูตเข้าสู่โหมดเชื่อมต่อเครือข่ายจริงทันที</li>
+</ul>
+
+    </section>
+
+    
+    <section class="card">
+      <div class="code-card-top">
+        <h2 style="margin:0;border:none;padding:0;"><i class="fa-solid fa-file-code"></i> ซอร์สโค้ดเฉลยฉบับสมบูรณ์ (solution/src/main.cpp)</h2>
+        <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+          <a href="solution/src/main.cpp" download="main.cpp" class="btn-copy"><i class="fa-solid fa-download"></i> ดาวน์โหลดไฟล์</a>
+          <button type="button" class="btn-copy" onclick="copyText('fullSolCode')"><i class="fa-regular fa-copy"></i> คัดลอกโค้ดทั้งหมด</button>
+        </div>
+      </div>
+      <pre id="fullSolCode" style="max-height:520px;overflow:auto;">/**
+ * Lab WebConfig Wi-Fi: Web Wi-Fi Configurator (Solution Code)
+ * Features:
+ *  - Initializes LittleFS to load/save JSON-based Wi-Fi config.
+ *  - If no credentials exist or connection fails, starts an Access Point (SSID: ESP-Config-AP).
+ *  - Spawns a DNS Server (Port 53) to redirect all traffic to 192.168.4.1 (Captive Portal).
+ *  - Spawns a Web Server (Port 80) serving a beautiful glassmorphism configuration form.
+ *  - Saves submitted SSID/Password into /config.json and restarts.
+ */
+
+#include &lt;Arduino.h&gt;
+#include &lt;Wire.h&gt;
+#include &lt;LittleFS.h&gt;
+#include &lt;ArduinoJson.h&gt;
+#include &lt;DNSServer.h&gt;
+
+#if defined(ESP8266)
+#include &lt;ESP8266WiFi.h&gt;
+#include &lt;ESP8266WebServer.h&gt;
+#else
+#include &lt;WiFi.h&gt;
+#include &lt;WebServer.h&gt;
+#endif
+
+// Hardware Pins
+#if defined(ESP8266)
+#define BUTTON_PIN 0        // D3/GPIO 0 (ปุ่ม FLASH บนบอร์ด AX-WiFi)
+#else
+#define BUTTON_PIN 0        // GPIO 0 (ปุ่ม SW1 บนบอร์ด IPST-WiFi)
+#endif
+
+// Access Point Settings
+const char* apSSID = "ESP-Config-AP";
+const byte DNS_PORT = 53;
+IPAddress apIP(192, 168, 4, 1);
+
+DNSServer dnsServer;
+#if defined(ESP8266)
+ESP8266WebServer server(80);
+#else
+WebServer server(80);
+#endif
+
+bool apMode = false;
+String wifiSSID = "";
+String wifiPassword = "";
+
+// Load config from LittleFS JSON file
+bool loadWifiConfig() {
+  if (!LittleFS.exists("/config.json")) {
+    Serial.println("Config file /config.json not found.");
+    return false;
+  }
+  
+  File file = LittleFS.open("/config.json", "r");
+  if (!file) {
+    Serial.println("Failed to open /config.json");
+    return false;
+  }
+  
+  JsonDocument doc;
+  DeserializationError error = deserializeJson(doc, file);
+  file.close();
+  
+  if (error) {
+    Serial.println("Failed to parse config JSON");
+    return false;
+  }
+  
+  wifiSSID = doc["ssid"].as&lt;String&gt;();
+  wifiPassword = doc["pass"].as&lt;String&gt;();
+  return true;
+}
+
+// Save config to LittleFS JSON file
+void saveWifiConfig(String ssid, String pass) {
+  // BLANK 2: LittleFS.open("/config.json", "w")
+  File file = LittleFS.open("/config.json", "w");
+  if (file) {
+    JsonDocument doc;
+    doc["ssid"] = ssid;
+    doc["pass"] = pass;
+    serializeJson(doc, file);
+    file.close();
+    Serial.println("Config saved successfully.");
+  } else {
+    Serial.println("Failed to open config file for writing.");
+  }
+}
+
+// Check if string is an IP address
+bool isIpAddress(String src) {
+  for (size_t i = 0; i &lt; src.length(); i++) {
+    char c = src[i];
+    if (c != '.' &amp;&amp; (c &lt; '0' || c &gt; '9')) {
+      return false;
+    }
+  }
+  return true;
+}
+
+// Captive Portal Redirect
+bool redirectToConfig() {
+  if (!isIpAddress(server.hostHeader()) &amp;&amp; server.hostHeader() != "192.168.4.1") {
+    Serial.println("Redirecting to captive portal");
+    server.sendHeader("Location", "http://192.168.4.1/", true);
+    server.send(302, "text/plain", "");
+    return true;
+  }
+  return false;
+}
+
+// Handle GET /
+void handlePortal() {
+  if (redirectToConfig()) {
+    return;
+  }
+  
+  // Serve the configuration index.html from LittleFS
+  if (LittleFS.exists("/index.html")) {
+    File file = LittleFS.open("/index.html", "r");
+    server.streamFile(file, "text/html");
+    file.close();
+  } else {
+    server.send(404, "text/plain", "HTML Portal File Not Found. Please upload files to LittleFS.");
+  }
+}
+
+// Handle POST /save
+void handleSave() {
+  if (server.hasArg("ssid") &amp;&amp; server.hasArg("password")) {
+    String newSSID = server.arg("ssid");
+    String newPass = server.arg("password");
+    
+    Serial.printf("SSID Received: %s\n", newSSID.c_str());
+    
+    // Save to LittleFS
+    saveWifiConfig(newSSID, newPass);
+    
+    // Respond with a success page
+    String html = "&lt;!DOCTYPE html&gt;&lt;html lang='th'&gt;&lt;head&gt;&lt;meta charset='UTF-8'&gt;&lt;meta name='viewport' content='width=device-width, initial-scale=1'&gt;&lt;title&gt;บันทึกสำเร็จ&lt;/title&gt;";
+    html += "&lt;style&gt;body{background:#0f172a;color:#f8fafc;font-family:sans-serif;text-align:center;padding-top:10%;}div{background:rgba(30,41,59,0.7);padding:2rem;border-radius:12px;display:inline-block;border:1px solid rgba(255,255,255,0.1);}&lt;/style&gt;&lt;/head&gt;";
+    html += "&lt;body&gt;&lt;div&gt;&lt;h2&gt;บันทึกข้อมูลเรียบร้อยแล้ว!&lt;/h2&gt;&lt;p&gt;บอร์ดจะทำการรีบูตภายใน 3 วินาทีเพื่อทำการเชื่อมต่อกับ Wi-Fi ใหม่...&lt;/p&gt;&lt;/div&gt;&lt;/body&gt;&lt;/html&gt;";
+    server.send(200, "text/html", html);
+    
+    delay(2000);
+    #if defined(ESP8266)
+    ESP.reset();
+    #else
+    ESP.restart();
+    #endif
+  } else {
+    server.send(400, "text/plain", "Bad Request: SSID and Password are required.");
+  }
+}
+
+// Setup Access Point for Captive Portal Config Mode
+void startConfigPortal() {
+  apMode = true;
+  Serial.println("Starting Access Point Mode for Wi-Fi configuration...");
+  
+  WiFi.mode(WIFI_AP);
+  WiFi.softAPConfig(apIP, apIP, IPAddress(255, 255, 255, 0));
+  WiFi.softAP(apSSID);
+  
+  // Start DNS server redirecting all requests to apIP
+  dnsServer.setErrorReplyCode(DNSReplyCode::NoError);
+  dnsServer.start(DNS_PORT, "*", apIP);
+  
+  // Set up endpoints
+  server.on("/", HTTP_GET, handlePortal);
+  server.on("/save", HTTP_POST, handleSave);
+  server.onNotFound(handlePortal); // Catch-all for Captive Portal redirects
+  server.begin();
+  
+  Serial.printf("AP Started! SSID: %s\n", apSSID);
+  Serial.printf("Config Portal URL: http://%s/\n", apIP.toString().c_str());
+}
+
+void setup() {
+  Serial.begin(115200);
+  delay(1000);
+  
+  pinMode(BUTTON_PIN, INPUT_PULLUP);
+  
+  Serial.println("\nInitializing LittleFS...");
+  
+  if (!LittleFS.begin()) {
+    Serial.println("LittleFS mount failed. Formatting...");
+    #if defined(ESP8266)
+    LittleFS.format();
+    #endif
+    // Retry
+    if (!LittleFS.begin()) {
+      Serial.println("LittleFS hard error! Halt.");
+      while (true) delay(1000);
+    }
+  }
+  
+  // 1. Try loading Wi-Fi credentials from LittleFS
+  if (loadWifiConfig()) {
+    Serial.printf("Wi-Fi credentials loaded. SSID: %s\n", wifiSSID.c_str());
+    Serial.println("Connecting to Wi-Fi...");
+    
+    WiFi.mode(WIFI_STA);
+    WiFi.begin(wifiSSID.c_str(), wifiPassword.c_str());
+    
+    // Wait for connection (15 seconds timeout)
+    int retries = 0;
+    while (WiFi.status() != WL_CONNECTED &amp;&amp; retries &lt; 30) {
+      delay(500);
+      Serial.print(".");
+      retries++;
+    }
+    
+    if (WiFi.status() == WL_CONNECTED) {
+      Serial.println("\nConnected successfully!");
+      Serial.print("Local IP Address: ");
+      Serial.println(WiFi.localIP());
+      // Normal application running in station mode can start here.
+      return;
+    } else {
+      Serial.println("\nConnection timed out. Launching Config Portal...");
+    }
+  } else {
+    Serial.println("No saved Wi-Fi credentials found.");
+  }
+  
+  // 2. Launch Captive Portal if connection failed or no configuration was found
+  startConfigPortal();
+}
+
+void loop() {
+  // Check if button (GPIO0) is held down for 3 seconds (3000ms) to trigger config mode
+  int buttonVal = digitalRead(BUTTON_PIN);
+  static unsigned long buttonPressTime = 0;
+  static bool buttonPressed = false;
+  
+  if (buttonVal == LOW) {
+    if (!buttonPressed) {
+      buttonPressTime = millis();
+      buttonPressed = true;
+    } else {
+      if (millis() - buttonPressTime &gt;= 3000) {
+        Serial.println("\nButton held for 3 seconds! Entering Config Portal...");
+        buttonPressed = false; // Reset state
+        if (!apMode) {
+          WiFi.disconnect();
+          startConfigPortal();
+        }
+      }
+    }
+  } else {
+    buttonPressed = false;
+  }
+
+  if (apMode) {
+    // BLANK 1: dnsServer.processNextRequest()
+    dnsServer.processNextRequest();
+    server.handleClient();
+  } else {
+    // Normal operation loop
+    static unsigned long lastLog = 0;
+    if (millis() - lastLog &gt; 5000) {
+      lastLog = millis();
+      Serial.printf("System Online (STA Mode). IP: %s\n", WiFi.localIP().toString().c_str());
+    }
+  }
+  delay(1);
+}
+</pre>
+    </section>
+  </div>
+
+  <script>
+    function copyText(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      navigator.clipboard.writeText(el.innerText).then(() => alert('คัดลอกโค้ดเรียบร้อยแล้ว!'));
+    }
+  </script>
+</body>
+</html>

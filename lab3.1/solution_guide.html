@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🔑 คู่มือเฉลย (ผู้สอน): ใบงานที่ 3.1: การพัฒนา IoT Web Dashboard ด้วย LittleFS และ REST API</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Sarabun:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --card: rgba(30, 41, 59, 0.84);
+      --border: rgba(148, 163, 184, 0.2);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --cyan: #38bdf8;
+      --mono: 'JetBrains Mono', monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Sarabun', sans-serif;
+      background: linear-gradient(135deg, #0f172a, #020617);
+      color: var(--text);
+      line-height: 1.7;
+      padding: 2rem 1rem 3rem;
+    }
+    .container { max-width: 1020px; margin: 0 auto; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1.4rem; }
+    .badge-teacher {
+      display: inline-flex; align-items: center; gap: 0.45rem;
+      background: rgba(245, 158, 11, 0.16); color: #fbbf24;
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      padding: 0.35rem 0.9rem; border-radius: 999px; font-size: 0.82rem; font-weight: 700;
+    }
+    .btn {
+      border: none; border-radius: 9px; padding: 0.5rem 0.95rem;
+      font-family: inherit; font-size: 0.85rem; font-weight: 600;
+      cursor: pointer; color: #fff; text-decoration: none;
+      display: inline-flex; align-items: center; gap: 0.4rem;
+    }
+    .btn-print { background: linear-gradient(135deg, #6366f1, #4f46e5); }
+    .btn-back { background: rgba(51, 65, 85, 0.9); }
+    .btn-copy {
+      background: rgba(56, 189, 248, 0.18); border: 1px solid rgba(56, 189, 248, 0.45);
+      color: #7dd3fc; font-size: 0.78rem; padding: 0.3rem 0.7rem; border-radius: 7px;
+      cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 0.35rem;
+    }
+    h1 { font-family: 'Outfit', 'Sarabun', sans-serif; font-size: 1.75rem; color: #38bdf8; margin-bottom: 0.35rem; }
+    .subtitle { color: var(--muted); font-size: 0.92rem; margin-bottom: 1.4rem; }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 1.4rem 1.55rem; margin-bottom: 1.25rem;
+      backdrop-filter: blur(10px);
+    }
+    h2 {
+      font-family: 'Outfit', 'Sarabun', sans-serif; font-size: 1.18rem; color: #7dd3fc;
+      margin: 1.25rem 0 0.75rem; border-bottom: 1px solid rgba(148, 163, 184, 0.16); padding-bottom: 0.45rem;
+    }
+    .card > h2:first-child { margin-top: 0; }
+    h3 { font-size: 1.03rem; color: #bae6fd; margin: 1rem 0 0.5rem; }
+    h4 { font-size: 0.95rem; color: #a5b4fc; margin: 0.85rem 0 0.4rem; }
+    p { margin-bottom: 0.65rem; color: #e2e8f0; }
+    ul, ol { margin: 0.4rem 0 0.85rem 1.4rem; color: #e2e8f0; }
+    li { margin-bottom: 0.35rem; }
+    hr.divider { border: none; border-top: 1px solid rgba(148, 163, 184, 0.16); margin: 1.25rem 0; }
+    code {
+      font-family: var(--mono); background: rgba(15, 23, 42, 0.85); color: #34d399;
+      padding: 0.12rem 0.4rem; border-radius: 5px; font-size: 0.84rem;
+    }
+    .pin-badge {
+      font-family: var(--mono); font-size: 0.8rem; padding: 0.12rem 0.45rem;
+      border-radius: 5px; background: rgba(99, 102, 241, 0.22); color: #c7d2fe;
+      border: 1px solid rgba(129, 140, 248, 0.38);
+    }
+    .ans-pill {
+      display: inline-block; background: rgba(16, 185, 129, 0.16); color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.4); padding: 0.15rem 0.6rem;
+      border-radius: 6px; font-weight: 700; font-family: var(--mono); font-size: 0.84rem;
+    }
+    .tbl-wrap { overflow-x: auto; margin: 0.65rem 0 1rem; border-radius: 10px; border: 1px solid rgba(148, 163, 184, 0.18); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th { background: rgba(15, 23, 42, 0.92); color: #bae6fd; padding: 0.6rem 0.75rem; text-align: left; }
+    td { padding: 0.55rem 0.75rem; border-top: 1px solid rgba(148, 163, 184, 0.14); vertical-align: top; }
+    .qa-box {
+      background: rgba(15, 23, 42, 0.72); border-left: 4px solid #38bdf8;
+      border-radius: 10px; padding: 0.85rem 1rem; margin: 0.65rem 0; color: #cbd5e1;
+    }
+    .code-box { background: #020617; border: 1px solid rgba(148, 163, 184, 0.22); border-radius: 10px; overflow: hidden; margin: 0.75rem 0 1rem; }
+    .code-head { background: rgba(30, 41, 59, 0.9); padding: 0.45rem 0.85rem; display: flex; justify-content: space-between; align-items: center; font-family: var(--mono); font-size: 0.78rem; color: #94a3b8; }
+    .code-card-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.75rem; border-bottom: 1px solid rgba(148, 163, 184, 0.16); padding-bottom: 0.55rem; }
+    pre {
+      background: #020617; padding: 0.95rem; overflow-x: auto;
+      font-family: var(--mono); font-size: 0.8rem; line-height: 1.55; color: #e2e8f0;
+    }
+    @media print {
+      body { background: #fff !important; color: #000 !important; padding: 0 !important; }
+      .topbar .btn, .btn-copy { display: none !important; }
+      .card { background: #fff !important; border: 1px solid #cbd5e1 !important; color: #000 !important; }
+      h1, h2, h3, h4, p, li, td { color: #0f172a !important; }
+      .qa-box, pre, code { background: #f8fafc !important; color: #0f172a !important; border-color: #cbd5e1 !important; }
+      th { background: #e2e8f0 !important; color: #0f172a !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <span class="badge-teacher"><i class="fa-solid fa-key"></i> คู่มือเฉลยเฉพาะครูผู้สอน (Teacher Solution Guide — lab3.1)</span>
+      <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+        <a href="index.html" class="btn btn-back"><i class="fa-solid fa-arrow-left"></i> กลับหน้าใบงาน</a>
+        <button type="button" class="btn btn-print" onclick="window.print()"><i class="fa-solid fa-print"></i> พิมพ์ / บันทึก PDF</button>
+      </div>
+    </div>
+
+    <h1>ใบงานที่ 3.1: การพัฒนา IoT Web Dashboard ด้วย LittleFS และ REST API</h1>
+    <p class="subtitle">เอกสารเฉลยใบงาน แนวคำตอบแบบทดสอบ คำถามวิเคราะห์ และซอร์สโค้ดอ้างอิงสำหรับครูผู้สอน</p>
+
+    
+    <section class="card">
+      <h2><i class="fa-solid fa-check-double"></i> ตารางเฉลยแบบทดสอบอัตโนมัติ (อ้างอิงจาก Code.gs)</h2>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th style="width:90px;">ข้อที่</th><th style="width:120px;">รหัสคำตอบ</th><th>คำอธิบาย / หมายเหตุ</th></tr></thead>
+          <tbody>
+            <tr><td><strong>ข้อ 1</strong></td><td><span class="ans-pill">1b</span></td><td>พอร์ต 80 คือค่าเริ่มต้นของ HTTP ใช้สื่อสารแบบ Stateless Request-Response</td></tr>
+<tr><td><strong>ข้อ 2</strong></td><td><span class="ans-pill">2c</span></td><td>LittleFS มี Wear Leveling และ Power-loss Resilience ดีกว่า SPIFFS</td></tr>
+<tr><td><strong>ข้อ 3</strong></td><td><span class="ans-pill">3a</span></td><td>streamFile ส่งตรงทีละ Chunk จาก Flash ไม่ต้องโหลดทั้งไฟล์เข้า RAM ช่วยป้องกัน Heap Overflow</td></tr>
+<tr><td><strong>ข้อ 4</strong></td><td><span class="ans-pill">4d</span></td><td>MIME Type แจ้งบราวเซอร์ให้ประมวลผลไฟล์ถูกต้อง เช่น text/css เพื่อแสดงผลสไตล์</td></tr>
+<tr><td><strong>ข้อ 5</strong></td><td><span class="ans-pill">5a</span></td><td>onNotFound ทำงานเมื่อ URI ที่ Client ร้องขอไม่ตรงกับเส้นทางใดๆ ที่ประกาศไว้ (Catch-all)</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <p>คู่มือการทดลองสร้าง <strong>Embedded HTTP Web Server (Port 80)</strong> บนบอร์ดไมโครคอนโทรลเลอร์ ESP32 และ ESP8266 เพื่อให้บริการไฟล์หน้าเว็บ (HTML, CSS, JavaScript) จากระบบแฟ้มข้อมูล <strong>LittleFS Flash Memory</strong> พร้อมทั้งพัฒนา <strong>REST API Endpoint (<code>/api/data</code> และ <code>/api/control</code>)</strong> เพื่ออ่านค่าเซ็นเซอร์ DHT11, สัญญาณอนาล็อก และควบคุมรีเลย์แบบ 2 ทิศทาง (ระบบอัตโนมัติ 2 เงื่อนไข: อุณหภูมิควบคุมพัดลม และอนาล็อกควบคุมปั๊มหมอก)</p>
+<hr class="divider">
+<h2>🎯 วัตถุประสงค์การเรียนรู้ (Objectives)</h2>
+<ol>
+<li>เข้าใจหลักการทำงานของ <strong>HTTP Protocol</strong> (Port 80) และสถาปัตยกรรม Stateless Client-Server</li>
+<li>เข้าใจโครงสร้างพาร์ติชัน Flash Memory และการใช้งานระบบไฟล์ <strong>LittleFS</strong> ร่วมกับบอร์ดไมโครคอนโทรลเลอร์</li>
+<li>สามารถพัฒนา <strong>REST API Endpoint (<code>/api/data</code> และ <code>/api/control</code>)</strong> เพื่อแลกเปลี่ยนข้อมูลค่าอุณหภูมิ/ความชื้นจาก DHT11 และค่าอนาล็อกในรูปแบบ JSON</li>
+<li>รู้วิธีการใช้ฟังก์ชัน <code>server.streamFile()</code> เพื่อสตรีมไฟล์ขนาดใหญ่ไปยังเว็บเบราว์เซอร์โดยตรงโดยไม่สิ้นเปลืองหน่วยความจำ RAM (ป้องกัน Heap Overflow)</li>
+<li>สามารถพัฒนาตรรกะควบคุมอัตโนมัติ (Automation Thresholds): อุณหภูมิควบคุม Relay 1 (พัดลม) และค่าอนาล็อกควบคุม Relay 2 (ปั๊มหมอก) ควบคู่กับ Web Single Page Application (SPA) บน LittleFS</li>
+</ol>
+<hr class="divider">
+<h2>🔌 การเชื่อมต่อวงจรฮาร์ดแวร์ (Hardware Circuit - ต่อยอดจาก Lab 1)</h2>
+<div class="tbl-wrap"><table><thead><tr><th>อุปกรณ์ / โมดูล</th><th>ขา ESP32</th><th>ขา ESP8266</th><th>โหมดการทำงาน</th><th>หน้าที่การทำงาน</th></tr></thead><tbody><tr><td><strong>DHT11 Sensor</strong> (Temp &amp; Humidity)</td><td><code>GPIO 33</code></td><td><code>GPIO 2</code> (<code>D4</code>)</td><td><code>DIGITAL INPUT</code></td><td>วัดค่าอุณหภูมิ (°C) และความชื้นสัมพัทธ์ (%RH)</td></tr><tr><td><strong>Analog Sensor</strong> (Potentiometer / VR)</td><td><code>GPIO 36</code> (VP / A0)</td><td><code>A0</code></td><td><code>ANALOG INPUT</code></td><td>อ่านสัญญาณแรงดันอนาล็อก (0–4095)</td></tr><tr><td><strong>Relay 1 Module</strong> (พัดลมระบายความร้อน)</td><td><code>GPIO 5</code></td><td><code>D7</code> (<code>GPIO 13</code>)</td><td><code>OUTPUT (Active-LOW)</code></td><td>ควบคุมพัดลมตามเงื่อนไขอุณหภูมิ DHT11 / สั่งผ่าน Web</td></tr><tr><td><strong>Relay 2 Module</strong> (ปั๊มพ่นหมอก / รดน้ำ)</td><td><code>GPIO 23</code></td><td><code>D0</code> (<code>GPIO 16</code>)</td><td><code>OUTPUT (Active-LOW)</code></td><td>ควบคุมปั๊มหมอกตามเงื่อนไขสัญญาณอนาล็อก / สั่งผ่าน Web</td></tr><tr><td><strong>Status LED</strong> (Onboard LED)</td><td><code>GPIO 18</code></td><td><code>D4</code> (<code>GPIO 2</code>)</td><td><code>OUTPUT</code></td><td>แสดงสถานะการเชื่อมต่อ Wi-Fi และการเรียก API</td></tr></tbody></table></div>
+<hr class="divider">
+<h2>📁 โครงสร้างไฟล์ในระบบ LittleFS (<code>data/</code>)</h2>
+<p>ไฟล์หน้าเว็บทั้งหมดจะถูกจัดเก็บไว้ในโฟลเดอร์ <code>data/</code> ภายในโปรเจกต์:</p>
+<div class="code-box"><div class="code-head"><span>text</span><button type="button" class="btn-copy" onclick="copyText('cb_2cnglo')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_2cnglo">lab3.1/
+ ├── platformio.ini         (การตั้งค่าโปรเจกต์ PlatformIO พร้อม board_build.filesystem = littlefs และ lib_deps = DHT)
+ ├── index.html             (เว็บแอปพลิเคชันใบงานออนไลน์พร้อมระบบ Auto-Grader)
+ ├── Code.gs                (สคริปต์ Google Apps Script ตรวจคะแนนและบันทึก Google Sheets)
+ ├── GUIDE.md               (คู่มือและเฉลยการทดลอง)
+ └── solution/
+      ├── platformio.ini
+      └── src/
+           └── main.cpp     (ไฟล์โปรแกรมฉบับสมบูรณ์สำหรับ PlatformIO)
+      └── data/
+           └── index.html   (หน้าหลัก Web Dashboard พร้อมสคริปต์ Polling API /api/data และสั่ง /api/control)</pre></div>
+<hr class="divider">
+<h2>💻 ขั้นตอนการอัปโหลดไฟล์ขึ้น LittleFS Flash Memory</h2>
+<h3>การใช้งานผ่าน PlatformIO (แนะนำ)</h3>
+<ol>
+<li>วางไฟล์เว็บทั้งหมด (<code>index.html</code>) ไว้ในโฟลเดอร์ <code>solution/data/</code></li>
+<li>ตรวจสอบว่าใน <code>platformio.ini</code> มีการกำหนด <code>board_build.filesystem = littlefs</code></li>
+<li>เปิดหน้าต่าง Terminal ใน VS Code แล้วรันคำสั่ง:</li>
+</ol>
+<div class="code-box"><div class="code-head"><span>bash</span><button type="button" class="btn-copy" onclick="copyText('cb_3pffta')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_3pffta">   # อัปโหลดระบบไฟล์ LittleFS ไปยังบอร์ด ESP32
+   pio run -e ipst_wifi -t uploadfs
+
+   # จากนั้น Build และ Flash เฟิร์มแวร์หลัก
+   pio run -e ipst_wifi -t upload</pre></div>
+<ol>
+<li>หรือคลิกที่ไอคอน <strong>PlatformIO</strong> แถบด้านข้าง -&gt; ขยายเมนู <strong>Platform</strong> -&gt; คลิก <strong>Upload Filesystem Image</strong></li>
+</ol>
+<hr class="divider">
+<h2>✍️ เฉลยคำตอบและแนวคิดในใบงาน (Worksheet Answers)</h2>
+<h3>1. เฉลยโค้ดเติมคำตอบ (Skeleton Code Blanks)</h3>
+<div class="tbl-wrap"><table><thead><tr><th>ช่องที่</th><th>ฟังก์ชัน / คำตอบ</th><th>คำอธิบาย</th></tr></thead><tbody><tr><td><strong>ช่องที่ 1</strong></td><td><code>LittleFS.begin(true)</code> หรือ <code>LittleFS.begin()</code></td><td>เมานต์ระบบไฟล์ LittleFS บน Flash (พารามิเตอร์ <code>true</code> ใน ESP32 สั่งให้ Format อัตโนมัติหากเมานต์ครั้งแรกไม่สำเร็จ)</td></tr><tr><td><strong>ช่องที่ 2</strong></td><td><code>server.on("/api/data", HTTP_GET, handleApiData)</code></td><td>กำหนด REST API Route สำหรับส่งค่าเซ็นเซอร์และสถานะรีเลย์กลับเป็น JSON</td></tr><tr><td><strong>ช่องที่ 3</strong></td><td><code>LittleFS.exists(path)</code></td><td>ตรวจสอบว่าไฟล์ตาม URI ที่ร้องขอมีอยู่ใน Flash Memory หรือไม่</td></tr><tr><td><strong>ช่องที่ 4</strong></td><td><code>server.streamFile(file, dataType)</code></td><td>สตรีมไฟล์ตรงจาก Flash Memory ไปยัง Client ทีละ Chunk เพื่อประหยัด RAM</td></tr><tr><td><strong>ช่องที่ 5</strong></td><td><code>server.handleClient()</code></td><td>ประมวลผลคำขอ HTTP ที่เข้ามายังเซิร์ฟเวอร์ในฟังก์ชัน <code>loop()</code></td></tr></tbody></table></div>
+<hr class="divider">
+<h3>2. เฉลยแบบทดสอบปรนัย 5 ข้อ (Multiple Choice Quiz Keys)</h3>
+<div class="tbl-wrap"><table><thead><tr><th>ข้อที่</th><th>หัวข้อคำถาม</th><th>คำตอบที่ถูกต้อง</th><th>เหตุผลทางเทคนิค</th></tr></thead><tbody><tr><td><strong>1</strong></td><td>หมายเลขพอร์ต 80 และ HTTP Protocol</td><td><strong>ข (1b)</strong></td><td>พอร์ต 80 เป็นพอร์ตมาตรฐานสำหรับโปรโตคอล HTTP ในการรับส่งคำขอแบบ Stateless Request-Response</td></tr><tr><td><strong>2</strong></td><td>จุดเด่นของระบบไฟล์ LittleFS</td><td><strong>ค (2c)</strong></td><td>LittleFS มีระบบ Wear Leveling กระจายการเขียน ยืดอายุ Flash และทนทานต่อไฟดับกะทันหัน (Power-loss Resilient)</td></tr><tr><td><strong>3</strong></td><td>เหตุใด <code>server.streamFile()</code> จึงปลอดภัยต่อ RAM</td><td><strong>ก (3a)</strong></td><td><code>streamFile()</code> อ่านข้อมูลจาก Flash ส่งตรงทีละบล็อก (Chunk) โดยไม่ต้องโหลดไฟล์ทั้งก้อนเข้า RAM จึงไม่เกิด Heap Overflow</td></tr><tr><td><strong>4</strong></td><td>ความสำคัญของ MIME Content-Type</td><td><strong>ง (4d)</strong></td><td>เพื่อแจ้งให้เบราว์เซอร์ทราบชนิดของข้อมูล เพื่อเรนเดอร์หรือ Parse JSON ได้อย่างถูกต้องตามมาตรฐานเว็บ</td></tr><tr><td><strong>5</strong></td><td>หน้าที่ของ <code>server.onNotFound()</code></td><td><strong>ก (5a)</strong></td><td>ทำหน้าที่เป็น Catch-all Handler จัดการคำขอ URI ที่ไม่มี Route หรือส่งต่อไปหาไฟล์ Static ใน LittleFS และตอบกลับ 404</td></tr></tbody></table></div>
+<hr class="divider">
+<h3>3. เฉลยคำถามวิเคราะห์เชิงลึก (Analytical Questions)</h3>
+<p><strong>คำถามที่ 1: อธิบายกระบวนการทำงานเมื่อเบราว์เซอร์ส่งคำขอ <code>GET /api/data</code> ไปยังบอร์ด ESP32 จนกระทั่งได้รับข้อมูล JSON กลับมาแสดงผล</strong></p>
+<div class="qa-box"><strong>แนวคำตอบ:</strong> เมื่อเบราว์เซอร์ส่งคำขอ HTTP Request มายัง URI <code>/api/data</code> ฟังก์ชัน <code>server.handleClient()</code> ในลูปจะจับคู่กับ Route Handler ที่ลงทะเบียนไว้คือ <code>handleApiData()</code> จากนั้นบอร์ดจะอ่านค่าอุณหภูมิและความชื้นจาก DHT11 (<code>GPIO 33</code>) และอ่านค่า Analog จากเซ็นเซอร์ (<code>GPIO 36</code>) รวมถึงตรวจสอบสถานะ Relay 1 และ Relay 2 แล้วจัดเรียงข้อความให้อยู่ในรูปแบบ JSON String (เช่น <code>{"temp":34.7,"hum":65.2,"analog":1420,"relay1":false,"relay2":false}</code>) และส่งกลับไปยัง Client ด้วยคำสั่ง <code>server.send(200, "application/json", json)</code> เพื่อให้สคริปต์ JavaScript บนหน้าเว็บนำไป Parse และอัปเดต Gauge / Badge บนหน้าจอ</div>
+<p><strong>คำถามที่ 2: การสตรีมไฟล์หน้าเว็บด้วย <code>server.streamFile()</code> แทนการอ่านไฟล์เป็น String ทั้งก้อนช่วยป้องกันปัญหา Heap Overflow ของ RAM ได้อย่างไร?</strong></p>
+<div class="qa-box"><strong>แนวคำตอบ:</strong> เนื่องจากไมโครคอนโทรลเลอร์ ESP32/ESP8266 มีหน่วยความจำ RAM (Heap) จำกัด หากใช้การอ่านไฟล์เข้ามาเก็บในตัวแปร <code>String</code> แล้วสั่ง <code>server.send()</code> ไฟล์ขนาดใหญ่ (เช่น รูปภาพหรือ CSS/JS ขนาดหลายสิบ KB) จะทำให้ RAM เต็มและบอร์ดค้าง/รีสตาร์ต การใช้ <code>server.streamFile()</code> จะใช้วิธีอ่านข้อมูลจาก Flash เป็นก้อนย่อย (Chunk Buffer ขนาดเล็ก เช่น 256–512 ไบต์) แล้วส่งออกทาง TCP Socket ทันทีวนไปจนจบไฟล์ จึงใช้ RAM น้อยมากคงที่ตลอดเวลา</div>
+<p><strong>คำถามที่ 3: ในระบบ IoT การแยกบริการไฟล์หน้าเว็บ (LittleFS Static Files) ออกจาก API รับส่งข้อมูลเซ็นเซอร์ (REST API / JSON) มีข้อดีเชิงสถาปัตยกรรมอย่างไรเมื่อเทียบกับการรวมโค้ด HTML ไว้ใน String ตัวเดียวใน C++?</strong></p>
+<div class="qa-box"><strong>แนวคำตอบ:</strong> การแยกไฟล์ Static (HTML, CSS, JS) เก็บใน LittleFS ออกจาก Dynamic Data (REST API) มีข้อดีมหาศาลทางวิศวกรรมซอฟต์แวร์ (Decoupled Architecture):<br>1. <strong>การบำรุงรักษาและพัฒนา (Maintainability):</strong> สามารถแก้ไขหน้าตา UI, CSS และสคริปต์ JS ได้โดยตรงผ่าน VS Code โดยไม่ต้องคอมไพล์เฟิร์มแวร์ C++ ใหม่ทุกครั้ง<br>2. <strong>ประหยัด RAM และ Flash Code Size:</strong> ไม่ต้องเสีย Flash Code Space ไปกับการเก็บ String HTML ยาวๆ ในโค้ดโปรแกรม<br>3. <strong>รองรับ Client ได้หลากหลาย (Reusability):</strong> REST API Endpoint เดียวกันสามารถนำไปใช้เชื่อมต่อกับ Mobile App, Node-RED หรือระบบภายนอกอื่นๆ ได้ทันทีโดยไม่ต้องเปลี่ยนโค้ดฝั่ง Server</div>
+<hr class="divider">
+<h2>🏆 โค้ดเฉลยโจทย์ท้าทาย (Challenge Solution Code)</h2>
+<div class="code-box"><div class="code-head"><span>cpp</span><button type="button" class="btn-copy" onclick="copyText('cb_eqpdf7')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_eqpdf7">/**
+ * Lab 3.1 Challenge Solution: Smart Environment IoT Web Dashboard &amp; REST API
+ * Hardware: DHT11 (GPIO 33), Analog (GPIO 36), Relay 1 Fan (GPIO 5), Relay 2 Mist (GPIO 23)
+ */
+#include &lt;Arduino.h&gt;
+#if defined(ESP8266)
+  #include &lt;ESP8266WiFi.h&gt;
+  #include &lt;ESP8266WebServer.h&gt;
+  ESP8266WebServer server(80);
+#elif defined(ESP32)
+  #include &lt;WiFi.h&gt;
+  #include &lt;WebServer.h&gt;
+  WebServer server(80);
+#endif
+#include &lt;LittleFS.h&gt;
+#include &lt;DHT.h&gt;
+
+const char* ssid = "iot_512";
+const char* password = "iot123456";
+
+#define DHTPIN        33   // ขาเซ็นเซอร์ DHT11
+#define DHTTYPE       DHT11
+#define ANALOG_PIN    36   // สัญญาณอนาล็อก (Potentiometer / VR)
+#define RELAY1_PIN     5   // Relay 1 (พัดลมระบายความร้อน - Active-LOW)
+#define RELAY2_PIN    23   // Relay 2 (ปั๊มพ่นหมอก/รดน้ำ - Active-LOW)
+
+DHT dht(DHTPIN, DHTTYPE);
+
+bool relay1State = false;
+bool relay2State = false;
+bool autoMode = true;
+
+// 1. REST API: อ่านค่าเซ็นเซอร์ (DHT11 + Analog) และสถานะรีเลย์แบบ JSON
+void handleApiData() {
+  float tempC = dht.readTemperature();
+  float hum = dht.readHumidity();
+  int rawAnalog = analogRead(ANALOG_PIN);
+  
+  if (isnan(tempC)) tempC = 0.0;
+  if (isnan(hum)) hum = 0.0;
+
+  String json = "{";
+  json += "\"mac\":\"" + WiFi.macAddress() + "\",";
+  json += "\"temp\":" + String(tempC, 1) + ",";
+  json += "\"hum\":" + String(hum, 1) + ",";
+  json += "\"analog\":" + String(rawAnalog) + ",";
+  json += "\"relay1\":" + String(relay1State ? "true" : "false") + ",";
+  json += "\"relay2\":" + String(relay2State ? "true" : "false") + ",";
+  json += "\"auto\":" + String(autoMode ? "true" : "false");
+  json += "}";
+  server.send(200, "application/json", json);
+}
+
+// 2. REST API: ควบคุมรีเลย์เปิด-ปิด (Override Control)
+void handleApiControl() {
+  if (server.hasArg("relay") &amp;&amp; server.hasArg("state")) {
+    String relay = server.arg("relay");
+    bool state = (server.arg("state") == "1" || server.arg("state") == "true");
+
+    if (relay == "1" || relay == "fan") {
+      relay1State = state;
+      digitalWrite(RELAY1_PIN, relay1State ? LOW : HIGH); // Active-LOW
+    } else if (relay == "2" || relay == "mist") {
+      relay2State = state;
+      digitalWrite(RELAY2_PIN, relay2State ? LOW : HIGH);
+    }
+    server.send(200, "application/json", "{\"success\":true}");
+  } else {
+    server.send(400, "application/json", "{\"error\":\"Missing parameters\"}");
+  }
+}
+
+// 3. Static Web Serving from LittleFS
+void handleFileRequest() {
+  String path = server.uri();
+  if (path.endsWith("/")) path += "index.html";
+  String dataType = "text/plain";
+  if (path.endsWith(".html")) dataType = "text/html";
+  else if (path.endsWith(".css")) dataType = "text/css";
+  else if (path.endsWith(".js")) dataType = "application/javascript";
+  else if (path.endsWith(".png")) dataType = "image/png";
+  else if (path.endsWith(".ico")) dataType = "image/x-icon";
+
+  if (LittleFS.exists(path)) {
+    File file = LittleFS.open(path, "r");
+    server.streamFile(file, dataType);
+    file.close();
+  } else {
+    server.send(404, "text/plain", "404: File Not Found");
+  }
+}
+
+void setup() {
+  Serial.begin(115200);
+  dht.begin();
+  pinMode(RELAY1_PIN, OUTPUT);
+  pinMode(RELAY2_PIN, OUTPUT);
+  digitalWrite(RELAY1_PIN, HIGH);
+  digitalWrite(RELAY2_PIN, HIGH);
+
+  WiFi.begin(ssid, password);
+  while (WiFi.status() != WL_CONNECTED) delay(500);
+  Serial.printf("Dashboard URL: http://%s\n", WiFi.localIP().toString().c_str());
+  Serial.printf("MAC Address: %s\n", WiFi.macAddress().c_str());
+
+  #if defined(ESP8266)
+  if (!LittleFS.begin()) return;
+  #else
+  if (!LittleFS.begin(true)) return;
+  #endif
+
+  server.on("/api/data", HTTP_GET, handleApiData);
+  server.on("/api/control", HTTP_GET, handleApiControl);
+  server.onNotFound(handleFileRequest);
+  server.begin();
+}
+
+void loop() {
+  server.handleClient();
+
+  // 1. เงื่อนไขอุณหภูมิควบคุม Relay 1 (พัดลม)
+  float tempC = dht.readTemperature();
+  if (!isnan(tempC)) {
+    if (tempC &gt;= 35.0) {
+      if (!relay1State) {
+        relay1State = true;
+        digitalWrite(RELAY1_PIN, LOW); // เปิดพัดลม (Active-LOW)
+      }
+    } else if (tempC &lt; 32.0) {
+      if (relay1State) {
+        relay1State = false;
+        digitalWrite(RELAY1_PIN, HIGH); // ปิดพัดลม
+      }
+    }
+  }
+
+  // 2. เงื่อนไขสัญญาณอนาล็อกควบคุม Relay 2 (ปั๊มหมอก/รดน้ำ)
+  int rawAnalog = analogRead(ANALOG_PIN);
+  if (rawAnalog &gt; 2500) {
+    if (!relay2State) {
+      relay2State = true;
+      digitalWrite(RELAY2_PIN, LOW); // เปิดปั๊มหมอก (Active-LOW)
+    }
+  } else if (rawAnalog &lt;= 2000) {
+    if (relay2State) {
+      relay2State = false;
+      digitalWrite(RELAY2_PIN, HIGH); // ปิดปั๊มหมอก
+    }
+  }
+
+  delay(2);
+}</pre></div>
+
+    </section>
+
+    
+    <section class="card">
+      <div class="code-card-top">
+        <h2 style="margin:0;border:none;padding:0;"><i class="fa-solid fa-file-code"></i> ซอร์สโค้ดเฉลยฉบับสมบูรณ์ (solution/src/main.cpp)</h2>
+        <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+          <a href="solution/src/main.cpp" download="main.cpp" class="btn-copy"><i class="fa-solid fa-download"></i> ดาวน์โหลดไฟล์</a>
+          <button type="button" class="btn-copy" onclick="copyText('fullSolCode')"><i class="fa-regular fa-copy"></i> คัดลอกโค้ดทั้งหมด</button>
+        </div>
+      </div>
+      <pre id="fullSolCode" style="max-height:520px;overflow:auto;">/**
+ * =====================================================================
+ *  Lab 3.1 — Solution Code (PlatformIO / C++)
+ *  ชื่อ: การพัฒนา IoT Web Dashboard ด้วย LittleFS และ REST API
+ * =====================================================================
+ * 
+ *  คุณสมบัติเด่น (Key Features):
+ *   1. เชื่อมต่อ Wi-Fi SSID "iot_512", Password "iot123456"
+ *   2. อ่านค่าอุณหภูมิและความชื้นจาก DHT11 (GPIO 33) และสัญญาณอนาล็อก (GPIO 36)
+ *   3. เมานต์ระบบไฟล์ LittleFS Flash Memory
+ *   4. สตรีมไฟล์ Static (.html, .css, .js) ด้วย server.streamFile()
+ *   5. REST API Endpoint:
+ *      - GET /api/data    : ส่งค่าเซ็นเซอร์ (temp, hum, analog) และสถานะรีเลย์ (JSON)
+ *      - GET /api/control : ควบคุม Relay 1 พัดลม (GPIO 5) และ Relay 2 ปั๊มหมอก (GPIO 23)
+ *   6. Dual Automation Thresholds:
+ *      - อุณหภูมิ DHT11 &gt;= 35.0 °C -&gt; เปิด Relay 1 พัดลม (GPIO 5) อัตโนมัติ (ปิดเมื่อ &lt; 32.0 °C)
+ *      - สัญญาณอนาล็อก &gt; 2500 -&gt; เปิด Relay 2 ปั๊มหมอก (GPIO 23) อัตโนมัติ (ปิดเมื่อ &lt;= 2000)
+ * 
+ *  วงจรฮาร์ดแวร์ (ใช้วงจรเดิมจาก Lab 1):
+ *   - DHT11 Sensor                : GPIO 33 (Data)
+ *   - Analog Sensor (VR / LDR)    : GPIO 36 (VP / ADC1)
+ *   - Relay 1 (พัดลมระบายความร้อน) : GPIO 5 (Active-LOW)
+ *   - Relay 2 (ปั๊มพ่นหมอก / รดน้ำ) : GPIO 23 (Active-LOW)
+ *   - Status LED                  : GPIO 18
+ * =====================================================================
+ */
+
+#include &lt;Arduino.h&gt;
+
+#if defined(ESP8266)
+  #include &lt;ESP8266WiFi.h&gt;
+  #include &lt;ESP8266WebServer.h&gt;
+  ESP8266WebServer server(80);
+#elif defined(ESP32)
+  #include &lt;WiFi.h&gt;
+  #include &lt;WebServer.h&gt;
+  WebServer server(80);
+#endif
+
+#include &lt;LittleFS.h&gt;
+#include &lt;DHT.h&gt;
+
+// ─── ข้อมูลการเชื่อมต่อ Wi-Fi ──────────────────────────────────────────
+const char* ssid     = "iot_512";
+const char* password = "iot123456";
+
+// ─── นิยามขาใช้งาน (Pin Definition) ──────────────────────────────────
+#define DHTPIN         33   // ขาข้อมูล DHT11 จากวงจร Lab 1
+#define DHTTYPE        DHT11
+#define ANALOG_PIN     36   // Analog Input (ADC1_CH0 / VP)
+#define RELAY1_PIN      5   // Relay 1 พัดลม (Active-LOW)
+#define RELAY2_PIN     23   // Relay 2 ปั๊มพ่นหมอก (Active-LOW)
+#define STATUS_LED_PIN  18  // Onboard LED (ESP32 IPST-WiFi: GPIO 18)
+
+DHT dht(DHTPIN, DHTTYPE);
+
+// ─── ตัวแปรสถานะระบบ (System State) ───────────────────────────────────
+bool relay1State = false;
+bool relay2State = false;
+bool autoAlert1  = false;
+bool autoAlert2  = false;
+
+// ─── ฟังก์ชันช่วยตรวจสอบ Content-Type (MIME Type) ───────────────────────────
+String getContentType(String path) {
+  if (path.endsWith(".html") || path.endsWith(".htm")) return "text/html";
+  else if (path.endsWith(".css"))                      return "text/css";
+  else if (path.endsWith(".js"))                       return "application/javascript";
+  else if (path.endsWith(".json"))                     return "application/json";
+  else if (path.endsWith(".png"))                      return "image/png";
+  else if (path.endsWith(".jpg") || path.endsWith(".jpeg")) return "image/jpeg";
+  else if (path.endsWith(".ico"))                      return "image/x-icon";
+  else if (path.endsWith(".svg"))                      return "image/svg+xml";
+  return "text/plain";
+}
+
+// ─── 1. REST API: ส่งค่าเซ็นเซอร์และสถานะรีเลย์แบบ JSON ────────────────────
+void handleApiData() {
+  float tempC = dht.readTemperature();
+  float hum = dht.readHumidity();
+  int rawAnalog = analogRead(ANALOG_PIN);
+  
+  if (isnan(tempC)) tempC = 0.0;
+  if (isnan(hum)) hum = 0.0;
+  
+  String json = "{";
+  json += "\"mac\":\"" + WiFi.macAddress() + "\",";
+  json += "\"temp\":" + String(tempC, 1) + ",";
+  json += "\"hum\":" + String(hum, 1) + ",";
+  json += "\"analog\":" + String(rawAnalog) + ",";
+  json += "\"relay1\":" + String(relay1State ? "true" : "false") + ",";
+  json += "\"relay2\":" + String(relay2State ? "true" : "false") + ",";
+  json += "\"alert1\":" + String(autoAlert1 ? "true" : "false") + ",";
+  json += "\"alert2\":" + String(autoAlert2 ? "true" : "false");
+  json += "}";
+  
+  server.send(200, "application/json", json);
+}
+
+// ─── 2. REST API: ควบคุมการเปิด-ปิด Relay จากคำสั่งบนเว็บ ──────────────────
+void handleApiControl() {
+  if (server.hasArg("relay") &amp;&amp; server.hasArg("state")) {
+    String relay = server.arg("relay");
+    bool state = (server.arg("state") == "1" || server.arg("state") == "true");
+
+    if (relay == "1" || relay == "fan") {
+      relay1State = state;
+      digitalWrite(RELAY1_PIN, relay1State ? LOW : HIGH); // Active-LOW
+      Serial.printf("[CONTROL] Relay 1 (Fan) -&gt; %s\n", relay1State ? "ON" : "OFF");
+    } else if (relay == "2" || relay == "mist") {
+      relay2State = state;
+      digitalWrite(RELAY2_PIN, relay2State ? LOW : HIGH);
+      Serial.printf("[CONTROL] Relay 2 (Mist) -&gt; %s\n", relay2State ? "ON" : "OFF");
+    }
+    
+    server.send(200, "application/json", "{\"success\":true}");
+  } else {
+    server.send(400, "application/json", "{\"error\":\"Missing relay or state parameter\"}");
+  }
+}
+
+// ─── 3. ฟังก์ชันอ่านและสตรีมไฟล์จาก LittleFS ไปยัง Client ───────────────────────
+void handleFileRequest() {
+  String path = server.uri();
+  if (path.endsWith("/")) path += "index.html";
+  
+  String dataType = getContentType(path);
+  
+  if (LittleFS.exists(path)) {
+    File file = LittleFS.open(path, "r");
+    server.streamFile(file, dataType);
+    file.close();
+  } else {
+    String notFoundMsg = "404: File Not Found\nURI: " + path;
+    server.send(404, "text/plain", notFoundMsg);
+  }
+}
+
+// =============================================================================
+//  SETUP
+// =============================================================================
+void setup() {
+  Serial.begin(115200);
+  delay(500);
+
+  // เริ่มต้นเซ็นเซอร์ DHT11
+  dht.begin();
+
+  // กำหนดโหมดของขาเอาต์พุต
+  pinMode(RELAY1_PIN, OUTPUT);
+  pinMode(RELAY2_PIN, OUTPUT);
+  pinMode(STATUS_LED_PIN, OUTPUT);
+
+  // ปิดรีเลย์เริ่มต้น (Active-LOW: HIGH = OFF)
+  digitalWrite(RELAY1_PIN, HIGH);
+  digitalWrite(RELAY2_PIN, HIGH);
+  digitalWrite(STATUS_LED_PIN, LOW);
+
+  Serial.println("\n========================================================");
+  Serial.println("  Lab 3.1: IoT Web Dashboard &amp; REST API Server (Port 80)");
+  Serial.println("========================================================");
+
+  // เชื่อมต่อ Wi-Fi
+  WiFi.mode(WIFI_STA);
+  WiFi.begin(ssid, password);
+  Serial.printf("กำลังเชื่อมต่อ Wi-Fi \"%s\"", ssid);
+  
+  int retry = 0;
+  while (WiFi.status() != WL_CONNECTED &amp;&amp; retry &lt; 40) {
+    delay(500);
+    Serial.print(".");
+    retry++;
+  }
+  
+  if (WiFi.status() == WL_CONNECTED) {
+    digitalWrite(STATUS_LED_PIN, HIGH);
+    Serial.println("\n[OK] เชื่อมต่อ Wi-Fi สำเร็จ!");
+    Serial.print("  Dashboard URL: http://");
+    Serial.println(WiFi.localIP());
+    Serial.print("  MAC Address: ");
+    Serial.println(WiFi.macAddress());
+  } else {
+    Serial.println("\n[WARN] ไม่สามารถเชื่อมต่อ Wi-Fi ได้");
+  }
+
+  // เมานต์ระบบไฟล์ LittleFS
+  #if defined(ESP8266)
+  if (!LittleFS.begin()) {
+  #else
+  if (!LittleFS.begin(true)) {
+  #endif
+    Serial.println("[FAIL] การเมานต์ LittleFS ล้มเหลว!");
+    return;
+  }
+  Serial.println("[OK] เมานต์ระบบไฟล์ LittleFS สำเร็จ");
+
+  // ลงทะเบียน REST API Endpoints
+  server.on("/api/data", HTTP_GET, handleApiData);
+  server.on("/api/control", HTTP_GET, handleApiControl);
+
+  // กำหนด Catch-All สำหรับสตรีมไฟล์หน้าเว็บจาก LittleFS
+  server.onNotFound(handleFileRequest);
+
+  // เริ่มต้น Web Server
+  server.begin();
+  Serial.println("[OK] HTTP Web Server พร้อมให้บริการ!");
+}
+
+// =============================================================================
+//  LOOP
+// =============================================================================
+void loop() {
+  // ประมวลผลคำขอ HTTP Request
+  server.handleClient();
+
+  // 1. เงื่อนไขอุณหภูมิควบคุม Relay 1 (พัดลม)
+  float tempC = dht.readTemperature();
+  if (!isnan(tempC)) {
+    if (tempC &gt;= 35.0) {
+      if (!relay1State) {
+        relay1State = true;
+        digitalWrite(RELAY1_PIN, LOW); // เปิดพัดลมระบายความร้อน
+        Serial.println("[SAFETY ALERT] อุณหภูมิ &gt;= 35°C -&gt; เปิดพัดลมอัตโนมัติ!");
+      }
+      autoAlert1 = true;
+    } else if (tempC &lt; 32.0) {
+      if (relay1State) {
+        relay1State = false;
+        digitalWrite(RELAY1_PIN, HIGH); // ปิดพัดลม
+        Serial.println("[INFO] อุณหภูมิต่ำกว่า 32°C -&gt; ปิดพัดลมอัตโนมัติ");
+      }
+      autoAlert1 = false;
+    }
+  }
+
+  // 2. เงื่อนไขสัญญาณอนาล็อกควบคุม Relay 2 (ปั๊มหมอก/รดน้ำ)
+  int rawAnalog = analogRead(ANALOG_PIN);
+  if (rawAnalog &gt; 2500) {
+    if (!relay2State) {
+      relay2State = true;
+      digitalWrite(RELAY2_PIN, LOW); // เปิดปั๊มหมอก
+      Serial.println("[ANALOG ALERT] สัญญาณอนาล็อก &gt; 2500 -&gt; เปิดปั๊มหมอกอัตโนมัติ!");
+    }
+    autoAlert2 = true;
+  } else if (rawAnalog &lt;= 2000) {
+    if (relay2State) {
+      relay2State = false;
+      digitalWrite(RELAY2_PIN, HIGH); // ปิดปั๊มหมอก
+      Serial.println("[INFO] สัญญาณอนาล็อก &lt;= 2000 -&gt; ปิดปั๊มหมอก");
+    }
+    autoAlert2 = false;
+  }
+
+  delay(2);
+}
+</pre>
+    </section>
+  </div>
+
+  <script>
+    function copyText(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      navigator.clipboard.writeText(el.innerText).then(() => alert('คัดลอกโค้ดเรียบร้อยแล้ว!'));
+    }
+  </script>
+</body>
+</html>

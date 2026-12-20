@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🔑 คู่มือเฉลย (ผู้สอน): ใบงานที่ 3: การตรวจหา WiFi, โหมดการทำงาน, พารามิเตอร์สถานะ และระบบ Auto-Reconnect แบบ Event-Driven</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Sarabun:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --card: rgba(30, 41, 59, 0.84);
+      --border: rgba(148, 163, 184, 0.2);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --cyan: #38bdf8;
+      --mono: 'JetBrains Mono', monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Sarabun', sans-serif;
+      background: linear-gradient(135deg, #0f172a, #020617);
+      color: var(--text);
+      line-height: 1.7;
+      padding: 2rem 1rem 3rem;
+    }
+    .container { max-width: 1020px; margin: 0 auto; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1.4rem; }
+    .badge-teacher {
+      display: inline-flex; align-items: center; gap: 0.45rem;
+      background: rgba(245, 158, 11, 0.16); color: #fbbf24;
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      padding: 0.35rem 0.9rem; border-radius: 999px; font-size: 0.82rem; font-weight: 700;
+    }
+    .btn {
+      border: none; border-radius: 9px; padding: 0.5rem 0.95rem;
+      font-family: inherit; font-size: 0.85rem; font-weight: 600;
+      cursor: pointer; color: #fff; text-decoration: none;
+      display: inline-flex; align-items: center; gap: 0.4rem;
+    }
+    .btn-print { background: linear-gradient(135deg, #6366f1, #4f46e5); }
+    .btn-back { background: rgba(51, 65, 85, 0.9); }
+    .btn-copy {
+      background: rgba(56, 189, 248, 0.18); border: 1px solid rgba(56, 189, 248, 0.45);
+      color: #7dd3fc; font-size: 0.78rem; padding: 0.3rem 0.7rem; border-radius: 7px;
+      cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 0.35rem;
+    }
+    h1 { font-family: 'Outfit', 'Sarabun', sans-serif; font-size: 1.75rem; color: #38bdf8; margin-bottom: 0.35rem; }
+    .subtitle { color: var(--muted); font-size: 0.92rem; margin-bottom: 1.4rem; }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 1.4rem 1.55rem; margin-bottom: 1.25rem;
+      backdrop-filter: blur(10px);
+    }
+    h2 {
+      font-family: 'Outfit', 'Sarabun', sans-serif; font-size: 1.18rem; color: #7dd3fc;
+      margin: 1.25rem 0 0.75rem; border-bottom: 1px solid rgba(148, 163, 184, 0.16); padding-bottom: 0.45rem;
+    }
+    .card > h2:first-child { margin-top: 0; }
+    h3 { font-size: 1.03rem; color: #bae6fd; margin: 1rem 0 0.5rem; }
+    h4 { font-size: 0.95rem; color: #a5b4fc; margin: 0.85rem 0 0.4rem; }
+    p { margin-bottom: 0.65rem; color: #e2e8f0; }
+    ul, ol { margin: 0.4rem 0 0.85rem 1.4rem; color: #e2e8f0; }
+    li { margin-bottom: 0.35rem; }
+    hr.divider { border: none; border-top: 1px solid rgba(148, 163, 184, 0.16); margin: 1.25rem 0; }
+    code {
+      font-family: var(--mono); background: rgba(15, 23, 42, 0.85); color: #34d399;
+      padding: 0.12rem 0.4rem; border-radius: 5px; font-size: 0.84rem;
+    }
+    .pin-badge {
+      font-family: var(--mono); font-size: 0.8rem; padding: 0.12rem 0.45rem;
+      border-radius: 5px; background: rgba(99, 102, 241, 0.22); color: #c7d2fe;
+      border: 1px solid rgba(129, 140, 248, 0.38);
+    }
+    .ans-pill {
+      display: inline-block; background: rgba(16, 185, 129, 0.16); color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.4); padding: 0.15rem 0.6rem;
+      border-radius: 6px; font-weight: 700; font-family: var(--mono); font-size: 0.84rem;
+    }
+    .tbl-wrap { overflow-x: auto; margin: 0.65rem 0 1rem; border-radius: 10px; border: 1px solid rgba(148, 163, 184, 0.18); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th { background: rgba(15, 23, 42, 0.92); color: #bae6fd; padding: 0.6rem 0.75rem; text-align: left; }
+    td { padding: 0.55rem 0.75rem; border-top: 1px solid rgba(148, 163, 184, 0.14); vertical-align: top; }
+    .qa-box {
+      background: rgba(15, 23, 42, 0.72); border-left: 4px solid #38bdf8;
+      border-radius: 10px; padding: 0.85rem 1rem; margin: 0.65rem 0; color: #cbd5e1;
+    }
+    .code-box { background: #020617; border: 1px solid rgba(148, 163, 184, 0.22); border-radius: 10px; overflow: hidden; margin: 0.75rem 0 1rem; }
+    .code-head { background: rgba(30, 41, 59, 0.9); padding: 0.45rem 0.85rem; display: flex; justify-content: space-between; align-items: center; font-family: var(--mono); font-size: 0.78rem; color: #94a3b8; }
+    .code-card-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.75rem; border-bottom: 1px solid rgba(148, 163, 184, 0.16); padding-bottom: 0.55rem; }
+    pre {
+      background: #020617; padding: 0.95rem; overflow-x: auto;
+      font-family: var(--mono); font-size: 0.8rem; line-height: 1.55; color: #e2e8f0;
+    }
+    @media print {
+      body { background: #fff !important; color: #000 !important; padding: 0 !important; }
+      .topbar .btn, .btn-copy { display: none !important; }
+      .card { background: #fff !important; border: 1px solid #cbd5e1 !important; color: #000 !important; }
+      h1, h2, h3, h4, p, li, td { color: #0f172a !important; }
+      .qa-box, pre, code { background: #f8fafc !important; color: #0f172a !important; border-color: #cbd5e1 !important; }
+      th { background: #e2e8f0 !important; color: #0f172a !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <span class="badge-teacher"><i class="fa-solid fa-key"></i> คู่มือเฉลยเฉพาะครูผู้สอน (Teacher Solution Guide — lab3)</span>
+      <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+        <a href="index.html" class="btn btn-back"><i class="fa-solid fa-arrow-left"></i> กลับหน้าใบงาน</a>
+        <button type="button" class="btn btn-print" onclick="window.print()"><i class="fa-solid fa-print"></i> พิมพ์ / บันทึก PDF</button>
+      </div>
+    </div>
+
+    <h1>ใบงานที่ 3: การตรวจหา WiFi, โหมดการทำงาน, พารามิเตอร์สถานะ และระบบ Auto-Reconnect แบบ Event-Driven</h1>
+    <p class="subtitle">เอกสารเฉลยใบงาน แนวคำตอบแบบทดสอบ คำถามวิเคราะห์ และซอร์สโค้ดอ้างอิงสำหรับครูผู้สอน</p>
+
+    
+    <section class="card">
+      <h2><i class="fa-solid fa-check-double"></i> ตารางเฉลยแบบทดสอบอัตโนมัติ (อ้างอิงจาก Code.gs)</h2>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th style="width:90px;">ข้อที่</th><th style="width:120px;">รหัสคำตอบ</th><th>คำอธิบาย / หมายเหตุ</th></tr></thead>
+          <tbody>
+            <tr><td><strong>ข้อ 1</strong></td><td><span class="ans-pill">1c</span></td><td>ค่า RSSI มีหน่วยเป็น dBm เป็นค่าติดลบเทียบกับ 1 mW โดย -45 dBm ดีกว่า -85 dBm</td></tr>
+<tr><td><strong>ข้อ 2</strong></td><td><span class="ans-pill">2b</span></td><td>Station (STA) ทำหน้าที่เป็น Client ไปเชื่อม Router ส่วน AP ทำหน้าที่เป็นศูนย์กลางปล่อย Wi-Fi</td></tr>
+<tr><td><strong>ข้อ 3</strong></td><td><span class="ans-pill">3a</span></td><td>WiFi.scanNetworks() สแกนหาเครือข่ายและคืนค่าเป็นจำนวนเครือข่ายที่พบ</td></tr>
+<tr><td><strong>ข้อ 4</strong></td><td><span class="ans-pill">4c</span></td><td>WL_CONNECTED มีค่าคงที่ตัวเลขเท่ากับ 3 หมายถึงเชื่อมต่อสำเร็จและได้รับ IP เรียบร้อย</td></tr>
+<tr><td><strong>ข้อ 5</strong></td><td><span class="ans-pill">5b</span></td><td>Event-Driven Callback (WiFi.onEvent) เชื่อมต่อใหม่อัตโนมัติใน Background โดยไม่บล็อก loop()</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <p>คู่มือการทดลองสั่งงานโมดูล Wi-Fi ของ ESP32 และ ESP8266 ในการทำความเข้าใจโหมดการทำงาน (<strong>STA</strong>, <strong>AP</strong>, <strong>AP_STA</strong>), การสแกนหาเครือข่ายไร้สาย (WiFi Scanner), การวิเคราะห์พารามิเตอร์เครือข่าย (IP, MAC, RSSI, Status Enum), และการใช้ฟังก์ชันพิเศษ <strong>Event-Driven Auto-Reconnect</strong> ดักจับเหตุการณ์สัญญาณหลุดโดยไม่ต้องวนลูปตรวจสอบ</p>
+<hr class="divider">
+<h2>🎯 1. วัตถุประสงค์การเรียนรู้ (Objectives)</h2>
+<ol>
+<li>เข้าใจโหมดการทำงานของ Wi-Fi ได้แก่ <strong>Station Mode (<code>WIFI_STA</code>)</strong>, <strong>Access Point Mode (<code>WIFI_AP</code>)</strong>, <strong>Dual Mode (<code>WIFI_AP_STA</code>)</strong> และ <strong>(<code>WIFI_OFF</code>)</strong></li>
+<li>เข้าใจและสามารถอ่านค่า <strong>รหัสสถานะการเชื่อมต่อ Wi-Fi (<code>wl_status_t</code>)</strong> เช่น <code>WL_CONNECTED</code>, <code>WL_DISCONNECTED</code>, <code>WL_CONNECT_FAILED</code></li>
+<li>สามารถสแกนหาเครือข่ายไร้สาย <code>WiFi.scanNetworks()</code> และดึงค่าความแรงสัญญาณ <strong>RSSI (dBm)</strong>, หมายเลขช่องสัญญาณ (Channel 1–13) และมาตรฐานความปลอดภัย</li>
+<li>สามารถดึงพารามิเตอร์เครือข่ายสำคัญ ได้แก่ <strong>Local IP, Subnet Mask, Gateway, DNS, MAC Address, BSSID</strong></li>
+<li>เข้าใจข้อจำกัดของการ Polling สถานะใน <code>loop()</code> และสามารถประยุกต์ใช้ <strong>Event-Driven Callback Architecture</strong>:</li>
+</ol>
+<ul>
+<li><strong>ESP32:</strong> <code>WiFi.onEvent()</code> ดักจับ <code>ARDUINO_EVENT_WIFI_STA_DISCONNECTED</code> และ <code>GOT_IP</code></li>
+<li><strong>ESP8266:</strong> <code>WiFiEventHandler</code> ดักจับ <code>onStationModeDisconnected()</code> และ <code>onStationModeGotIP()</code></li>
+</ul>
+<p>   เพื่อเชื่อมต่อเครือข่ายใหม่อัตโนมัติในระดับ System Task โดยไม่บล็อกการทำงานของ Main Loop</p>
+<hr class="divider">
+<h2>🌐 2. ทฤษฎีโหมดการทำงานของ Wi-Fi (Wi-Fi Operational Modes)</h2>
+<p>ชิปไมโครคอนโทรลเลอร์ ESP32 และ ESP8266 บรรจุตัวรับส่งสัญญาณคลื่นวิทยุมาตรฐาน IEEE 802.11 b/g/n ย่านความถี่ 2.4 GHz โดยสามารถกำหนดโหมดการทำงานได้ผ่าน <code>WiFi.mode()</code>:</p>
+<ol>
+<li><strong>Station Mode (<code>WIFI_STA</code>):</strong></li>
+</ol>
+<ul>
+<li>บอร์ดทำหน้าที่เป็น <strong>Client (ลูกข่าย)</strong> เชื่อมต่อไปยัง Access Point หรือ Wi-Fi Router หลัก</li>
+<li>ร้องขอหมายเลข IP ผ่านโพรโทคอล DHCP เพื่อรับส่งข้อมูลกับเครื่องเซิร์ฟเวอร์บน Local LAN หรือ Cloud Internet</li>
+</ul>
+<ol>
+<li><strong>Access Point Mode (<code>WIFI_AP</code>):</strong></li>
+</ol>
+<ul>
+<li>บอร์ดทำหน้าที่เป็น <strong>Host (ศูนย์กลางกระจายสัญญาณ)</strong> ปล่อย Wi-Fi Hotspot ของตัวเองออกมา</li>
+<li>สมาร์ตโฟนหรือคอมพิวเตอร์สามารถเชื่อมต่อเข้ามายังบอร์ดได้โดยตรง โดยบอร์ดจะแจก IP ให้ Client (เช่น กำหนด IP ตัวเองเป็น <code>192.168.4.1</code>)</li>
+</ul>
+<ol>
+<li><strong>Dual Mode (<code>WIFI_AP_STA</code>):</strong></li>
+</ol>
+<ul>
+<li>บอร์ดเปิดใช้งานทั้งโหมด AP และ STA พร้อมกัน</li>
+<li>นิยมใช้ในระบบ <strong>Wi-Fi Provisioning / Captive Portal</strong> เพื่อให้ผู้ใช้เข้ามาตั้งค่ารหัสผ่าน Wi-Fi ผ่านหน้าเว็บ ในขณะที่บอร์ดยังสแกนหาเครือข่ายภายนอกได้</li>
+</ul>
+<ol>
+<li><strong>Wi-Fi Off (<code>WIFI_OFF</code>):</strong></li>
+</ol>
+<ul>
+<li>ปิดภาควิทยุทั้งหมดเพื่อประหยัดพลังงานแบตเตอรี่สูงสุด เหมาะกับงาน Deep Sleep</li>
+</ul>
+<hr class="divider">
+<h2>📊 3. ทฤษฎีการสแกน, ค่า RSSI, พารามิเตอร์เครือข่าย และรหัสสถานะ</h2>
+<h3>3.1 การสแกนหาเครือข่ายและค่าความแรงสัญญาณ RSSI (dBm)</h3>
+<p>ฟังก์ชัน <code>WiFi.scanNetworks()</code> ค้นหาคลื่นวิทยุรอบตัวทั้ง 13 ช่องสัญญาณ (Channels 1–13 ย่าน 2412–2472 MHz) เพื่อดึงข้อมูล:</p>
+<ul>
+<li><strong>SSID:</strong> ชื่อเครือข่าย</li>
+<li><strong>RSSI (Received Signal Strength Indicator):</strong> หน่วยเป็น <strong>dBm (Decibel-milliwatts)</strong> ซึ่งเป็นค่ากำลังงานที่ภาครับตรวจจับได้เทียบกับ 1 mW ตามสเกลลอการิทึม เนื่องจากสัญญาณวิทยุมีกำลังต่ำมากในระดับไมโครวัตต์ จึงแสดงผลเป็นค่าติดลบเสมอ:</li>
+<li>$\ge -50\text{ dBm}$: สัญญาณดีเยี่ยม (Excellent Signal - ใกล้ Router มาก)</li>
+<li>$\ge -65\text{ dBm}$: สัญญาณดี เหมาะสำหรับงาน IoT ส่งข้อมูลต่อเนื่อง (Good Signal)</li>
+<li>$\ge -75\text{ dBm}$: สัญญาณระดับปานกลาง/พอใช้ (Fair Signal)</li>
+<li>$&lt; -80\text{ dBm}$: สัญญาณอ่อนมาก อาจเกิด Packet Loss หรือหลุดบ่อย (Poor Signal)</li>
+<li><strong>Security Type:</strong> การเข้ารหัสความปลอดภัย เช่น <code>OPEN</code>, <code>WEP</code>, <code>WPA_PSK</code>, <code>WPA2_PSK</code>, <code>WPA3_SAE</code></li>
+</ul>
+<hr class="divider">
+<h3>3.2 ตารางรหัสสถานะ <code>WiFi.status()</code> (<code>wl_status_t</code>)</h3>
+<div class="tbl-wrap"><table><thead><tr><th>รหัสตัวเลข</th><th>ค่าคงที่ Enum</th><th>ความหมาย</th><th>สถานะการทำงาน</th></tr></thead><tbody><tr><td><strong>3</strong></td><td><code>WL_CONNECTED</code></td><td>เชื่อมต่อสำเร็จและได้รับ IP Address จากเราเตอร์แล้ว</td><td>ใช้งานเครือข่าย/ส่งข้อมูลได้ทันที</td></tr><tr><td><strong>6</strong></td><td><code>WL_DISCONNECTED</code></td><td>หลุดการเชื่อมต่อ หรือถูกสั่งตัดการเชื่อมต่อจาก AP</td><td>เกิดขึ้นเมื่อ Access Point ปิดตัว หรือสัญญาณหลุด</td></tr><tr><td><strong>4</strong></td><td><code>WL_CONNECT_FAILED</code></td><td>การเชื่อมต่อล้มเหลว</td><td>มักเกิดจาก <strong>รหัสผ่าน Wi-Fi ผิด</strong> หรือ AP ปฏิเสธ</td></tr><tr><td><strong>1</strong></td><td><code>WL_NO_SSID_AVAIL</code></td><td>ไม่พบชื่อ SSID เป้าหมาย</td><td>เกิดขึ้นเมื่อตั้งชื่อ Wi-Fi ผิด หรืออยู่นอกระยะสัญญาณ</td></tr><tr><td><strong>5</strong></td><td><code>WL_CONNECTION_LOST</code></td><td>สัญญาณขาดหายระหว่างการเชื่อมต่อ</td><td>สัญญาณอ่อนมาก (RSSI ต่ำกว่า -85 dBm)</td></tr><tr><td><strong>0</strong></td><td><code>WL_IDLE_STATUS</code></td><td>อยู่ในสถานะพัก / กำลังสลับโหมด</td><td>ค่าชั่วคราวระหว่างรอคำสั่งใหม่</td></tr><tr><td><strong>2</strong></td><td><code>WL_SCAN_COMPLETED</code></td><td>สแกนหาเครือข่ายเสร็จสมบูรณ์</td><td>พร้อมเรียกดูรายการเครือข่ายที่พบ</td></tr><tr><td><strong>255</strong></td><td><code>WL_NO_SHIELD</code></td><td>ไม่พบชิป Wi-Fi</td><td>ฮาร์ดแวร์ขัดข้องหรือไม่รองรับ</td></tr></tbody></table></div>
+<hr class="divider">
+<h3>3.3 ตารางพารามิเตอร์เครือข่ายและการใช้งาน (Network Parameters)</h3>
+<div class="tbl-wrap"><table><thead><tr><th>คำสั่ง API</th><th>เลเยอร์ (OSI Model)</th><th>ตัวอย่างค่าที่ได้รับ</th><th>ประโยชน์ในการพัฒนาระบบ IoT</th></tr></thead><tbody><tr><td><code>WiFi.localIP()</code></td><td>Network (Layer 3)</td><td><code>192.168.1.145</code></td><td>หมายเลข IP บนวง LAN สำหรับเปิดหน้าเว็บหรือรับคำสั่ง</td></tr><tr><td><code>WiFi.subnetMask()</code></td><td>Network (Layer 3)</td><td><code>255.255.255.0</code></td><td>กำหนดขอบเขตขนาดของเครือข่าย Local Subnet</td></tr><tr><td><code>WiFi.gatewayIP()</code></td><td>Network (Layer 3)</td><td><code>192.168.1.1</code></td><td>IP ของเราเตอร์หลักที่ใช้ส่งข้อมูลออกสู่อินเทอร์เน็ต</td></tr><tr><td><code>WiFi.dnsIP()</code></td><td>Application (Layer 7)</td><td><code>8.8.8.8</code></td><td>เซิร์ฟเวอร์แปลงชื่อโดเมน (เช่น Google DNS)</td></tr><tr><td><code>WiFi.RSSI()</code></td><td>Physical (Layer 1)</td><td><code>-58 dBm</code></td><td>ความแรงสัญญาณวิทยุ (ยิ่งเข้าใกล้ 0 ยิ่งแรง)</td></tr><tr><td><code>WiFi.macAddress()</code></td><td>Data Link (Layer 2)</td><td><code>24:0A:C4:58:3B:1C</code></td><td>Hardware ID ไม่ซ้ำกันในโลก ใช้เป็น Device UUID ใน Cloud</td></tr><tr><td><code>WiFi.BSSIDstr()</code></td><td>Data Link (Layer 2)</td><td><code>A4:2B:B0:E3:71:00</code></td><td>MAC Address ของ Access Point ที่เราเกาะอยู่</td></tr><tr><td><code>WiFi.channel()</code></td><td>Physical (Layer 1)</td><td><code>6</code> (ช่อง 1–13)</td><td>ช่องความถี่วิทยุ 2.4 GHz เพื่อหลีกเลี่ยงสัญญาณรบกวน</td></tr></tbody></table></div>
+<hr class="divider">
+<h2>⚡ 4. สถาปัตยกรรม Event-Driven vs Status Polling</h2>
+<div class="code-box"><div class="code-head"><span>text</span><button type="button" class="btn-copy" onclick="copyText('cb_ink75f')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_ink75f">[วิธีแบบเดิม: Status Polling ใน loop]
+loop() ──&gt; เช็ค if (WiFi.status() != WL_CONNECTED) ──&gt; สั่ง delay(500) ──&gt; สั่ง reconnect ──&gt; [CPU เสียรอบการทำงาน]
+
+[วิธีขั้นสูง: Event-Driven Callback Handler]
+WiFi Stack (เบื้องหลัง) ── [เกิด Event หลุดสัญญาณ] ──&gt; เรียก Interrupt Callback อัตโนมัติ ──&gt; reconnect ทันที
+loop()                  ── [ทำงานเซนเซอร์ / หน้าจอ / ควบคุม Relay ได้ต่อเนื่อง ไม่ต้องเสียเวลาเช็คสถานะ]</pre></div>
+<h3>ตารางเปรียบเทียบเชิงลึก:</h3>
+<div class="tbl-wrap"><table><thead><tr><th>มิติการเปรียบเทียบ</th><th>🔴 Status Polling ใน loop()</th><th>🟢 Event-Driven Callback</th></tr></thead><tbody><tr><td><strong>สถาปัตยกรรม</strong></td><td><strong>Synchronous / Polling</strong> (ถาม-ตอบเป็นรอบ)</td><td><strong>Asynchronous / Interrupt-driven</strong> (แจ้งเตือนเมื่อเกิดเหตุ)</td></tr><tr><td><strong>ภาระ CPU (Overhead)</strong></td><td>❌ <strong>สิ้นเปลืองรอบ CPU</strong> ในการเรียก <code>WiFi.status()</code> ซ้ำๆ</td><td>✅ <strong>Zero CPU Overhead</strong> ใน Main Thread (ทำงานเฉพาะเมื่อสถานะเปลี่ยนจริง)</td></tr><tr><td><strong>ความเร็วในการกู้คืนสัญญาณ</strong></td><td>⚠️ <strong>ช้ากว่า</strong> ขึ้นกับรอบเวลา (เช่น เช็คทุก 5-10s) หรือติด Delay</td><td>⚡ <strong>รวดเร็วทันที (Real-time)</strong> สั่งต่อใหม่ในหลักมิลลิวินาที</td></tr><tr><td><strong>ความเสี่ยงที่ระบบหลักจะค้าง</strong></td><td>❌ <strong>เสี่ยงสูง</strong> หากติด <code>while</code> หรือ <code>delay</code> งานควบคุมรีเลย์จะหยุดชะงัก</td><td>✅ <strong>ปลอดภัย 100% (Non-blocking)</strong> ทำงานในระดับ OS/Driver Background</td></tr><tr><td><strong>ความสะอาดของโค้ด</strong></td><td>⚠️ โค้ดใน <code>loop()</code> ปะปนระหว่างงาน Application กับ Network</td><td>✅ โค้ดใน <code>loop()</code> สะอาดมาก แยก Network Handler ไว้ใน <code>setup()</code></td></tr><tr><td><strong>การนำไปใช้งานจริง</strong></td><td>เหมาะสำหรับผู้เริ่มต้นศึกษาหลักการทำงาน</td><td><strong>มาตรฐานสำหรับอุปกรณ์ IoT เชิงพาณิชย์ (Production Grade)</strong></td></tr></tbody></table></div>
+<h3>การเขียนโค้ด Event-Driven:</h3>
+<ol>
+<li><strong>ESP32:</strong></li>
+</ol>
+<div class="code-box"><div class="code-head"><span>cpp</span><button type="button" class="btn-copy" onclick="copyText('cb_dkv2ft')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_dkv2ft">   WiFi.onEvent([](WiFiEvent_t event, WiFiEventInfo_t info) {
+     if (event == ARDUINO_EVENT_WIFI_STA_DISCONNECTED) {
+       Serial.println("[Event] สัญญาณหลุด! เชื่อมต่อใหม่ใน Background...");
+       WiFi.reconnect();
+     } else if (event == ARDUINO_EVENT_WIFI_STA_GOT_IP) {
+       Serial.printf("[Event] ได้รับ IP: %s (RSSI: %d dBm)\n", WiFi.localIP().toString().c_str(), WiFi.RSSI());
+     }
+   });</pre></div>
+<ol>
+<li><strong>ESP8266:</strong></li>
+</ol>
+<div class="code-box"><div class="code-head"><span>cpp</span><button type="button" class="btn-copy" onclick="copyText('cb_tm0u04')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_tm0u04">   WiFiEventHandler disconnectHandler = WiFi.onStationModeDisconnected([](const WiFiEventStationModeDisconnected&amp; evt) {
+     Serial.println("[Event] Disconnected! Reconnecting...");
+     WiFi.reconnect();
+   });</pre></div>
+<hr class="divider">
+<h2>📁 5. โครงสร้างโปรเจกต์ (Project Structure)</h2>
+<div class="code-box"><div class="code-head"><span>text</span><button type="button" class="btn-copy" onclick="copyText('cb_3fpx4i')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_3fpx4i">lab3/
+ ├── platformio.ini         (การตั้งค่า PlatformIO)
+ ├── diagram.json           (ไดอะแกรมวงจรจำลอง Wokwi)
+ ├── wokwi.toml             (การตั้งค่า Wokwi Simulator Runner)
+ ├── index.html             (เว็บแอปพลิเคชันใบงานออนไลน์พร้อมระบบ Auto-Grader)
+ ├── Code.gs                (สคริปต์ Google Apps Script ตรวจคะแนนและบันทึก Google Sheets)
+ ├── GUIDE.md               (คู่มือและเฉลยการทดลอง)
+ └── solution/
+      ├── platformio.ini
+      ├── diagram.json
+      ├── wokwi.toml
+      ├── lab3_solution.ino (ไฟล์โปรแกรมฉบับสมบูรณ์สำหรับ Arduino IDE)
+      └── src/
+           └── main.cpp     (ไฟล์โปรแกรมฉบับสมบูรณ์สำหรับ PlatformIO)</pre></div>
+<hr class="divider">
+<h2>🧠 6. เฉลยแบบทดสอบปรนัย (Quiz Answer Keys)</h2>
+<ul>
+<li><strong>ข้อที่ 1 (ตอบ ค - 1c):</strong> ค่า RSSI มีหน่วยเป็น dBm เป็นค่าติดลบเทียบกับ 1 mW ตามสเกลลอการิทึม โดยสัญญาณที่เข้าใกล้ 0 มากกว่า (เช่น -45 dBm) จะแรงกว่าค่าที่ลบมาก (เช่น -85 dBm)</li>
+<li><strong>ข้อที่ 2 (ตอบ ข - 2b):</strong> โหมด <code>WIFI_STA</code> ทำให้อุปกรณ์ทำหน้าที่เป็นลูกข่าย (Client) เกาะ Wi-Fi Router ส่วนโหมด <code>WIFI_AP</code> ทำให้อุปกรณ์ปล่อยสัญญาณ Wi-Fi ให้เครื่องอื่นเข้ามาเชื่อมต่อ</li>
+<li><strong>ข้อที่ 3 (ตอบ ก - 3a):</strong> ฟังก์ชัน <code>WiFi.scanNetworks()</code> สแกนหาคลื่น Wi-Fi ในบริเวณใกล้เคียงและส่งค่ากลับเป็นจำนวนเครือข่ายที่ค้นพบ (int)</li>
+<li><strong>ข้อที่ 4 (ตอบ ค - 4c):</strong> ฟังก์ชัน <code>WiFi.status()</code> ส่งคืนค่าคงที่ <code>WL_CONNECTED</code> มีค่าตัวเลขคือ 3 หมายถึงเชื่อมต่อสำเร็จและได้รับ IP เรียบร้อย</li>
+<li><strong>ข้อที่ 5 (ตอบ ข - 5b):</strong> แนวทางปฏิบัติที่ดีที่สุดคือใช้สถาปัตยกรรม <strong>Event-Driven Callback</strong> (เช่น <code>WiFi.onEvent()</code> บน ESP32 หรือ <code>WiFiEventHandler</code> บน ESP8266) เพื่อให้ระบบเชื่อมต่อใหม่อัตโนมัติในระดับ Background Task</li>
+</ul>
+<hr class="divider">
+<h2>✍️ 7. เฉลยคำถามวิเคราะห์เชิงลึก</h2>
+<ol>
+<li><strong>ค่า RSSI คืออะไร และมีผลอย่างไรต่อการติดตั้งอุปกรณ์ IoT?</strong></li>
+</ol>
+<div class="qa-box">RSSI (Received Signal Strength Indication) มีหน่วยเป็น dBm เป็นค่ากำลังของคลื่นวิทยุที่บอร์ดรับได้ ยิ่งติดลบน้อย (เช่น -40 ถึง -60 dBm) ยิ่งเสถียร หากค่าต่ำกว่า -80 dBm แพ็กเก็ตข้อมูลจะเริ่มสูญหาย (Packet Loss) ทำให้อุปกรณ์หลุดบ่อย จึงต้องติดตั้งอุปกรณ์ในจุดที่มี RSSI ไม่ต่ำกว่า -70 dBm</div>
+<ol>
+<li><strong>โหมด Station (STA), Access Point (AP) และ AP+STA แตกต่างกันอย่างไรในทางสถาปัตยกรรม และยกตัวอย่างการใช้งานจริง?</strong></li>
+</ol>
+<div class="qa-box">- <strong>STA (Station):</strong> อุปกรณ์ทำหน้าที่เป็น Client ไปเกาะเราเตอร์หลัก เช่น ส่งข้อมูลอุณหภูมิขึ้น Cloud Dashboard<br>- <strong>AP (Access Point):</strong> อุปกรณ์ปล่อย Hotspot ของตัวเอง เช่น กล้องติดรถยนต์หรือสมาร์ตสวิตช์ในโรงงานที่ไม่มีเราเตอร์<br>- <strong>AP+STA (Dual Mode):</strong> ทำงานทั้งสองโหมดพร้อมกัน เช่น ระบบ Wi-Fi Provisioning / Captive Portal ให้ผู้ใช้เกาะ Hotspot เพื่อตั้งค่ารหัสผ่านบ้าน</div>
+<ol>
+<li><strong>เหตุใดสถาปัตยกรรมแบบ Event-Driven Callback (เช่น WiFi.onEvent()) จึงมีประสิทธิภาพและความเสถียรสูงกว่าการเขียนคำสั่ง Status Polling ใน loop() เพื่อตรวจจับ Wi-Fi หลุด?</strong></li>
+</ol>
+<div class="qa-box">การ Polling ใน <code>loop()</code> ทำให้สูญเสียรอบประมวลผล CPU และหากมีคำสั่ง <code>delay()</code> อื่นๆ ขวางอยู่ จะทำให้การตรวจจับสัญญาณหลุดล่าช้า ขณะที่ Event-Driven ทำงานแบบ Asynchronous ขับเคลื่อนด้วย System Event Callback ทันทีที่เกิดเหตุการณ์ ทำให้กู้คืนสัญญาณได้เร็วกว่าและไม่กระทบการทำงานหลักของโปรแกรม</div>
+
+    </section>
+
+    
+    <section class="card">
+      <div class="code-card-top">
+        <h2 style="margin:0;border:none;padding:0;"><i class="fa-solid fa-file-code"></i> ซอร์สโค้ดเฉลยฉบับสมบูรณ์ (solution/src/main.cpp)</h2>
+        <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+          <a href="solution/src/main.cpp" download="main.cpp" class="btn-copy"><i class="fa-solid fa-download"></i> ดาวน์โหลดไฟล์</a>
+          <button type="button" class="btn-copy" onclick="copyText('fullSolCode')"><i class="fa-regular fa-copy"></i> คัดลอกโค้ดทั้งหมด</button>
+        </div>
+      </div>
+      <pre id="fullSolCode" style="max-height:520px;overflow:auto;">/**
+ * =====================================================================
+ *  Lab 3 — Solution Code (PlatformIO / C++)
+ *  ชื่อ: การเชื่อมต่อ WiFi เบื้องต้น (WiFi Scan &amp; Station Mode with Event-Driven Auto-Reconnect)
+ * =====================================================================
+ *
+ *  คุณสมบัติเด่น (Key Features):
+ *  ► STEP 1 — WiFi Scan &amp; Parameters Analysis
+ *      สแกนหาเครือข่ายทั้งหมด แสดง SSID, RSSI (dBm), Channel, Security
+ *      พร้อมค้นหาเครือข่ายเป้าหมาย TARGET_SSID
+ *
+ *  ► STEP 2 — WiFi Parameters &amp; Station Connect
+ *      ทำความเข้าใจสถานะการเชื่อมต่อ (WL_CONNECTED, WL_DISCONNECTED, ฯลฯ)
+ *      แสดง IP, Subnet, Gateway, DNS, RSSI, BSSID และ MAC Address
+ *
+ *  ► STEP 3 — Event-Driven Auto-Reconnect (ฟังก์ชันพิเศษไม่ใช้การ Polling ใน loop)
+ *      ใช้สถาปัตยกรรม Callback / Event Handler:
+ *        - ESP32  : WiFi.onEvent() ดักจับ ARDUINO_EVENT_WIFI_STA_DISCONNECTED &amp; GOT_IP
+ *        - ESP8266: WiFi.onStationModeDisconnected() &amp; onStationModeGotIP()
+ *      ระบบจะเชื่อมต่อใหม่โดยอัตโนมัติในระดับ System Task ทันทีที่สัญญาณหลุด
+ *      ทำให้ loop() ทำงานได้อิสระ ไม่ต้องคอยเช็ค if (WiFi.status() != WL_CONNECTED)
+ *
+ *  Board Support:
+ *      - ESP32   : IPST-WiFi, ESP32 DevKitC  (env: ipst_wifi)
+ *      - ESP8266 : AX-WiFi, NodeMCU v2       (env: ax_wifi)
+ * =====================================================================
+ */
+
+#include &lt;Arduino.h&gt;
+
+#if defined(ESP8266)
+  #include &lt;ESP8266WiFi.h&gt;
+  #define LED_PIN       2       // GPIO 2 (SLED บน AX-WiFi, Active LOW)
+  #define LED_ON        LOW
+  #define LED_OFF       HIGH
+  #define ENC_OPEN      ENC_TYPE_NONE
+  WiFiEventHandler gotIpEventHandler, disconnectedEventHandler;
+#elif defined(ESP32)
+  #include &lt;WiFi.h&gt;
+  #define LED_PIN       18      // GPIO 18 (LED Built-in บน ESP32 IPST-WiFi, Active HIGH)
+  #define LED_ON        HIGH
+  #define LED_OFF       LOW
+  #define ENC_OPEN      WIFI_AUTH_OPEN
+#endif
+
+// ─── WiFi Credentials (เปลี่ยนเป็น "Wokwi-GUEST" สำหรับ Wokwi Simulation) ─────
+const char* TARGET_SSID = "iot_512";    // หรือ "Wokwi-GUEST"
+const char* PASSWORD    = "iot123456";   // หรือ "" (Wokwi ไม่มีรหัสผ่าน)
+
+// ─── Forward Declarations ────────────────────────────────────────────────────
+void stepScan();
+void stepConnect();
+void initWiFiEvents();
+void blinkLED(int times, int onMs = 150, int offMs = 150);
+void printDivider(char ch = '-', int len = 60);
+String getStatusDescription(wl_status_t status);
+
+// =============================================================================
+//  HELPER: แปลงรหัสสถานะ WiFi.status() เป็นข้อความอธิบายความหมาย
+// =============================================================================
+String getStatusDescription(wl_status_t status) {
+  switch (status) {
+    case WL_CONNECTED:       return "WL_CONNECTED (3): เชื่อมต่อเครือข่ายสำเร็จและได้รับ IP";
+    case WL_NO_SHIELD:       return "WL_NO_SHIELD (255): ไม่พบโมดูล Wi-Fi หรือฮาร์ดแวร์ขัดข้อง";
+    case WL_IDLE_STATUS:     return "WL_IDLE_STATUS (0): อยู่ในสถานะพัก/กำลังเปลี่ยนโหมด";
+    case WL_NO_SSID_AVAIL:   return "WL_NO_SSID_AVAIL (1): ไม่พบชื่อ SSID ที่กำหนดในระยะสัญญาณ";
+    case WL_SCAN_COMPLETED:  return "WL_SCAN_COMPLETED (2): การสแกนหาเครือข่ายเสร็จสมบูรณ์";
+    case WL_CONNECT_FAILED:  return "WL_CONNECT_FAILED (4): การเชื่อมต่อล้มเหลว (เช่น รหัสผ่านผิด)";
+    case WL_CONNECTION_LOST: return "WL_CONNECTION_LOST (5): สัญญาณเครือข่ายขาดหาย";
+    case WL_DISCONNECTED:    return "WL_DISCONNECTED (6): ตัดการเชื่อมต่อจาก Access Point";
+    default:                 return "UNKNOWN_STATUS: ไม่ทราบสถานะ (" + String((int)status) + ")";
+  }
+}
+
+// =============================================================================
+//  LED HELPER
+// =============================================================================
+void blinkLED(int times, int onMs, int offMs) {
+  for (int i = 0; i &lt; times; i++) {
+    digitalWrite(LED_PIN, LED_ON);
+    delay(onMs);
+    digitalWrite(LED_PIN, LED_OFF);
+    if (i &lt; times - 1) delay(offMs);
+  }
+}
+
+void printDivider(char ch, int len) {
+  for (int i = 0; i &lt; len; i++) Serial.print(ch);
+  Serial.println();
+}
+
+// =============================================================================
+//  EVENT-DRIVEN WIFI HANDLER (ระบบตอบสนองอัตโนมัติเมื่อเกิดเหตุการณ์)
+// =============================================================================
+#if defined(ESP32)
+void onWiFiEvent(WiFiEvent_t event, WiFiEventInfo_t info) {
+  switch (event) {
+    case ARDUINO_EVENT_WIFI_STA_START:
+      Serial.println("[WiFi Event] Station Interface Started (พร้อมทำงาน)");
+      break;
+    case ARDUINO_EVENT_WIFI_STA_CONNECTED:
+      Serial.println("[WiFi Event] เชื่อมต่อกับ Access Point สำเร็จ! กำลังขอ IP ผ่าน DHCP...");
+      break;
+    case ARDUINO_EVENT_WIFI_STA_GOT_IP:
+      Serial.printf("[WiFi Event] ได้รับหมายเลข IP Address: %s\n", WiFi.localIP().toString().c_str());
+      blinkLED(3); // กะพริบไฟ 3 ครั้งยืนยันการรับ IP สำเร็จ
+      break;
+    case ARDUINO_EVENT_WIFI_STA_DISCONNECTED:
+      Serial.println("[WiFi Event ⚠️] สัญญาณ Wi-Fi หลุด! (Event-Driven Auto-Reconnect กำลังเชื่อมต่อใหม่ใน Background...)");
+      WiFi.reconnect();
+      break;
+    default:
+      break;
+  }
+}
+#endif
+
+void initWiFiEvents() {
+  #if defined(ESP32)
+  // ลงทะเบียน Event Callback สำหรับ ESP32
+  WiFi.onEvent(onWiFiEvent);
+  #elif defined(ESP8266)
+  // ลงทะเบียน Event Handler สำหรับ ESP8266
+  gotIpEventHandler = WiFi.onStationModeGotIP([](const WiFiEventStationModeGotIP&amp; event) {
+    Serial.printf("[WiFi Event] ได้รับหมายเลข IP Address: %s\n", WiFi.localIP().toString().c_str());
+    blinkLED(3);
+  });
+
+  disconnectedEventHandler = WiFi.onStationModeDisconnected([](const WiFiEventStationModeDisconnected&amp; event) {
+    Serial.println("[WiFi Event ⚠️] สัญญาณ Wi-Fi หลุด! (Event-Driven Auto-Reconnect กำลังเชื่อมต่อใหม่ใน Background...)");
+    WiFi.reconnect();
+  });
+  #endif
+
+  // สั่งให้ Wi-Fi Stack เชื่อมต่อใหม่อัตโนมัติในระดับเฟิร์มแวร์
+  WiFi.setAutoReconnect(true);
+  WiFi.persistent(true);
+}
+
+// =============================================================================
+//  STEP 1: WIFI SCAN
+// =============================================================================
+void stepScan() {
+  printDivider('=', 60);
+  Serial.println("  STEP 1: การสแกนหาเครือข่าย Wi-Fi (WiFi Network Scanner)");
+  printDivider('=', 60);
+
+  WiFi.mode(WIFI_STA);
+  WiFi.disconnect();
+  delay(100);
+
+  Serial.println("[SCAN] กำลังเริ่มการสแกนหาเครือข่ายไร้สาย...");
+  int n = WiFi.scanNetworks();
+
+  if (n == 0) {
+    Serial.println("[SCAN] ไม่พบเครือข่าย Wi-Fi ใดๆ ในระยะสัญญาณ");
+  } else {
+    Serial.printf("[SCAN] สแกนเสร็จสิ้น! พบทั้งหมด %d เครือข่าย:\n\n", n);
+    Serial.printf("%-4s | %-24s | %-8s | %-4s | %-12s\n", "No.", "SSID", "RSSI", "CH", "Security");
+    printDivider('-', 60);
+
+    bool foundTarget = false;
+    for (int i = 0; i &lt; n; i++) {
+      String secType = "OPEN";
+      #if defined(ESP8266)
+      if (WiFi.encryptionType(i) != ENC_TYPE_NONE) secType = "ENCRYPTED";
+      #elif defined(ESP32)
+      if (WiFi.encryptionType(i) != WIFI_AUTH_OPEN) secType = "ENCRYPTED";
+      #endif
+
+      Serial.printf("[%02d] | %-24s | %4d dBm | %-4d | %-12s\n",
+                    i + 1,
+                    WiFi.SSID(i).c_str(),
+                    WiFi.RSSI(i),
+                    WiFi.channel(i),
+                    secType.c_str());
+
+      if (WiFi.SSID(i) == TARGET_SSID) foundTarget = true;
+    }
+    printDivider('-', 60);
+
+    if (foundTarget) {
+      Serial.printf("[SCAN] ✓ พบเครือข่ายเป้าหมาย \"%s\" พร้อมทำการเชื่อมต่อ\n", TARGET_SSID);
+    } else {
+      Serial.printf("[SCAN] ⚠️ ไม่พบเครือข่ายเป้าหมาย \"%s\"\n", TARGET_SSID);
+    }
+  }
+  Serial.println();
+}
+
+// =============================================================================
+//  STEP 2: WIFI CONNECT &amp; PARAMETERS DISPLAY
+// =============================================================================
+void stepConnect() {
+  printDivider('=', 60);
+  Serial.println("  STEP 2: การเชื่อมต่อ Wi-Fi และแสดงพารามิเตอร์เครือข่าย");
+  printDivider('=', 60);
+
+  Serial.printf("[CONNECT] กำลังเชื่อมต่อ SSID: \"%s\" ...\n", TARGET_SSID);
+  Serial.printf("[STATUS ก่อนต่อ] %s\n", getStatusDescription(WiFi.status()).c_str());
+
+  WiFi.begin(TARGET_SSID, PASSWORD);
+
+  int timeout = 0;
+  while (WiFi.status() != WL_CONNECTED &amp;&amp; timeout &lt; 30) {
+    delay(500);
+    Serial.print(".");
+    timeout++;
+  }
+  Serial.println();
+
+  if (WiFi.status() == WL_CONNECTED) {
+    Serial.println("\n[CONNECT] ✓ เชื่อมต่อ Wi-Fi สำเร็จ!");
+    printDivider('-', 60);
+    Serial.printf("  1. สถานะเครือข่าย (Status)      : %s\n", getStatusDescription(WiFi.status()).c_str());
+    Serial.printf("  2. หมายเลข IP (Local IP)        : %s\n", WiFi.localIP().toString().c_str());
+    Serial.printf("  3. ซับเน็ตมาสก์ (Subnet Mask)    : %s\n", WiFi.subnetMask().toString().c_str());
+    Serial.printf("  4. เกตเวย์ (Gateway IP)          : %s\n", WiFi.gatewayIP().toString().c_str());
+    Serial.printf("  5. เซิร์ฟเวอร์ DNS (Primary DNS) : %s\n", WiFi.dnsIP().toString().c_str());
+    Serial.printf("  6. ความแรงสัญญาณ (RSSI)         : %d dBm\n", WiFi.RSSI());
+    Serial.printf("  7. หมายเลข MAC (MAC Address)    : %s\n", WiFi.macAddress().c_str());
+    Serial.printf("  8. Access Point BSSID           : %s\n", WiFi.BSSIDstr().c_str());
+    printDivider('-', 60);
+  } else {
+    Serial.printf("\n[CONNECT] ✗ เชื่อมต่อไม่สำเร็จ! สถานะ: %s\n", getStatusDescription(WiFi.status()).c_str());
+  }
+}
+
+// =============================================================================
+//  SETUP
+// =============================================================================
+void setup() {
+  Serial.begin(115200);
+  delay(1000);
+
+  pinMode(LED_PIN, OUTPUT);
+  digitalWrite(LED_PIN, LED_OFF);
+
+  Serial.println("\n============================================================");
+  Serial.println("  IoT Lab 3: WiFi Parameters &amp; Event-Driven Auto-Reconnect");
+  Serial.println("============================================================");
+
+  // 1. ลงทะเบียน Event-Driven Auto-Reconnect Functions
+  initWiFiEvents();
+
+  // 2. ดำเนินการ Step 1: Scan
+  stepScan();
+
+  // 3. ดำเนินการ Step 2: Connect
+  stepConnect();
+}
+
+// =============================================================================
+//  LOOP — Main application runs freely without polling WiFi status
+// =============================================================================
+void loop() {
+  // ── สังเกตว่าใน loop() ไม่มีคำสั่ง if (WiFi.status() != WL_CONNECTED) เลย ──
+  // เพราะระบบใช้ Event-Driven Handler (WiFi.onEvent / onStationModeDisconnected)
+  // คอยดักจับและกู้คืนการเชื่อมต่อให้อัตโนมัติในระดับเบื้องหลัง (Background Task)
+  
+  static unsigned long lastLog = 0;
+  if (millis() - lastLog &gt;= 10000) {
+    lastLog = millis();
+    Serial.printf("[MAIN TASK Running...] Free Heap: %d Bytes | WiFi Status: %d (%s)\n",
+                  ESP.getFreeHeap(),
+                  (int)WiFi.status(),
+                  WiFi.status() == WL_CONNECTED ? "Connected" : "Disconnected");
+  }
+
+  delay(10);
+}
+</pre>
+    </section>
+  </div>
+
+  <script>
+    function copyText(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      navigator.clipboard.writeText(el.innerText).then(() => alert('คัดลอกโค้ดเรียบร้อยแล้ว!'));
+    }
+  </script>
+</body>
+</html>
