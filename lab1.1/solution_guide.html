@@ -155,19 +155,19 @@
 <ul>
 <li><strong>ช่องที่ 1 &amp; 2:</strong> กำหนดโหมดพินสวิตช์และรีเลย์:</li>
 </ul>
-<div class="code-box"><div class="code-head"><span>cpp</span><button type="button" class="btn-copy" onclick="copyText('cb_t1i9v9')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_t1i9v9">  pinMode(BUTTON_PIN, INPUT_PULLUP);
+<div class="code-box"><div class="code-head"><span>cpp</span><button type="button" class="btn-copy" onclick="copyText('cb_tq4u1f')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_tq4u1f">  pinMode(BUTTON_PIN, INPUT_PULLUP);
   pinMode(RELAY_PIN, OUTPUT);</pre></div>
 <ul>
 <li><strong>ช่องที่ 3 &amp; 4:</strong> ตรวจจับเมื่อมีอีเวนต์กดปุ่มลง และสลับสถานะ:</li>
 </ul>
-<div class="code-box"><div class="code-head"><span>cpp</span><button type="button" class="btn-copy" onclick="copyText('cb_bxuwee')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_bxuwee">  if (currentButtonState == LOW) {
+<div class="code-box"><div class="code-head"><span>cpp</span><button type="button" class="btn-copy" onclick="copyText('cb_6mevj1')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_6mevj1">  if (currentButtonState == LOW) {
     relayState = !relayState;
     digitalWrite(RELAY_PIN, relayState);
   }</pre></div>
 <ul>
 <li><strong>ช่องที่ 5:</strong> สั่งปิดรีเลย์เมื่อกดค้าง:</li>
 </ul>
-<div class="code-box"><div class="code-head"><span>cpp</span><button type="button" class="btn-copy" onclick="copyText('cb_2ddcfg')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_2ddcfg">  digitalWrite(RELAY_PIN, LOW);</pre></div>
+<div class="code-box"><div class="code-head"><span>cpp</span><button type="button" class="btn-copy" onclick="copyText('cb_2alpvk')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_2alpvk">  digitalWrite(RELAY_PIN, LOW);</pre></div>
 <hr class="divider">
 <h3>2. เฉลยแบบทดสอบแบบเลือกตอบ 5 ข้อ (Multiple Choice Quiz Answers)</h3>
 <div class="tbl-wrap"><table><thead><tr><th>ข้อที่</th><th>หัวข้อคำถาม</th><th>ตัวเลือกที่ถูกต้อง</th><th>คำอธิบายและเหตุผลเชิงวิชาการ</th></tr></thead><tbody><tr><td><strong>1</strong></td><td>ลอจิกและระดับแรงดันของ <code>INPUT_PULLUP</code></td><td><strong>ค. ยังไม่กดเป็น HIGH (3.3V), เมื่อกดเป็น LOW (0V)</strong></td><td>ตัวต้านทานพูลอัปภายในดึงแรงดันไว้ที่ 3.3V เมื่อกดสวิตช์หน้าสัมผัสจะต่อลงกราวด์ (0V) จึงทำงานแบบ Active-LOW</td></tr><tr><td><strong>2</strong></td><td>สาเหตุและผลกระทบของ Contact Bouncing</td><td><strong>ก. แผ่นโลหะสปริงตัวเด้งสั่นช่วง 5–20ms</strong></td><td>ความเร็วของไมโครคอนโทรลเลอร์สูงระดับไมโครวินาที จึงตรวจจับการสั่นช่วงสั้นๆ เป็นการกดปุ่มหลายครั้ง</td></tr><tr><td><strong>3</strong></td><td>ข้อเสียของการใช้ <code>delay()</code> ทำ Debounce</td><td><strong>ข. เป็น Blocking Code ที่หยุดการทำงานของ CPU</strong></td><td>การใช้ <code>delay()</code> ขัดขวางการทำงานของ Background Tasks, Watchdog Timer, และการสื่อสารเครือข่าย WiFi</td></tr><tr><td><strong>4</strong></td><td>เงื่อนไขตรวจจับสัญญาณขอบขาลง (Falling Edge)</td><td><strong>ข. <code>lastState</code> เป็น HIGH และ <code>currentState</code> เปลี่ยนเป็น LOW</strong></td><td>ขอบขาลงแสดงถึงจังหวะเวลาที่แรงดันเปลี่ยนจาก 3.3V ลงสู่ 0V ซึ่งคือจังหวะที่ผู้ใช้เพิ่งกดปุ่มลงพอดี</td></tr><tr><td><strong>5</strong></td><td>ประโยชน์ของ Flag <code>longPressTriggered</code></td><td><strong>ง. ล็อคไม่ให้ประมวลผล Reset ซ้ำขณะยังกดค้าง</strong></td><td>ป้องกันไม่ให้โค้ดสั่ง Reset ซ้ำทุกๆ 10-20ms ในรอบลูป ช่วยให้ระบบทำคำสั่งเพียง 1 ครั้งต่อการกดค้าง 1 รอบ</td></tr></tbody></table></div>

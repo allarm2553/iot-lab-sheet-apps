@@ -154,7 +154,7 @@
 <div class="tbl-wrap"><table><thead><tr><th>อุปกรณ์ / โมดูล</th><th>ขาสัญญาณ</th><th>ESP32 (IPST-WiFi)</th><th>ESP8266 (AX-WiFi)</th><th>คำอธิบายและหมายเหตุ</th></tr></thead><tbody><tr><td><strong>DHT11 Sensor</strong></td><td>DATA (Out)</td><td><span class="pin-badge">GPIO 33</span></td><td><span class="pin-badge">GPIO 2 (D4)</span></td><td>วัดอุณหภูมิและความชื้นสัมพัทธ์ (ไฟเลี้ยง 3.3V)</td></tr><tr><td><strong>Relay 1 (พัดลม)</strong></td><td>IN (Signal)</td><td><span class="pin-badge">GPIO 5</span></td><td><span class="pin-badge">GPIO 13 (D7)</span></td><td>ควบคุมเปิด-ปิดพัดลมระบายความร้อน (Active HIGH)</td></tr><tr><td><strong>ปุ่มกดสวิตช์</strong></td><td>SW / Input</td><td><span class="pin-badge">GPIO 0 (SW1)</span></td><td><span class="pin-badge">GPIO 0 (FLASH)</span></td><td>สลับสถานะรีเลย์บนบอร์ดแบบ Manual (Active LOW)</td></tr><tr><td><strong>จอ OLED SSD1306</strong></td><td>SDA / SCL</td><td><span class="pin-badge">GPIO 21 / 22</span></td><td><span class="pin-badge">GPIO 4 / 5 (D2/D1)</span></td><td>I2C Address <code>0x3C</code> แสดง IP และสถานะระบบ</td></tr><tr><td><strong>Onboard LED</strong></td><td>LED</td><td><span class="pin-badge">GPIO 18</span></td><td><span class="pin-badge">GPIO 2 (D4)</span></td><td>แสดงสถานะการทำงานของบอร์ด</td></tr></tbody></table></div>
 <hr class="divider">
 <h2>🌐 3. สถาปัตยกรรม REST API Endpoints</h2>
-<div class="code-box"><div class="code-head"><span>mermaid</span><button type="button" class="btn-copy" onclick="copyText('cb_3twykd')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_3twykd">sequenceDiagram
+<div class="code-box"><div class="code-head"><span>mermaid</span><button type="button" class="btn-copy" onclick="copyText('cb_3ry6qu')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_3ry6qu">sequenceDiagram
     autonumber
     actor Client as 🌐 Web Browser (Client)
     participant Server as ⚡ ESP32 / ESP8266 Web Server
@@ -238,7 +238,7 @@
 #include &lt;DHT.h&gt;
 
 #define DHTPIN          33
-#define DHTTYPE         DHT22   // ใช้ DHT22 ใน Wokwi (บอร์ดจริงเปลี่ยนเป็น DHT11)
+#define DHTTYPE         DHT11   // บอร์ดจริงใช้ DHT11 (Wokwi ใช้ DHT22)
 #define ANALOG_PIN      36
 #define FAN_PIN         19   // Relay 1: Fan (GPIO 19)
 #define LED_PIN         18   // Onboard Status LED (GPIO 18)
@@ -259,8 +259,8 @@ void setRelay(uint8_t pin, bool state) {
   digitalWrite(pin, state ? RELAY_ON : RELAY_OFF);
 }
 
-const char* ssid     = "Wokwi-GUEST";
-const char* password = "";
+const char* ssid     = "iot_512";
+const char* password = "iot123456";
 const char* nodeName = "Smart-Node-01";
 String      nodeId   = "";
 
@@ -350,7 +350,10 @@ void updateOled(const char* note = "") {
   display.drawLine(0, 10, 128, 10, SSD1306_WHITE);
   display.setCursor(0, 14); display.printf("T:%.1fC  H:%.1f%%", temperature, humidity);
   display.setCursor(0, 26); display.printf("Soil/VR: %.1f %%", analogPercent);
-  display.setCursor(0, 38); display.print((note &amp;&amp; strlen(note)) ? note : "http://localhost:8180");
+  String ipLine = (WiFi.status() == WL_CONNECTED)
+      ? ("IP: " + WiFi.localIP().toString())
+      : ("AP: " + WiFi.softAPIP().toString());
+  display.setCursor(0, 38); display.print((note &amp;&amp; strlen(note)) ? note : ipLine.c_str());
   display.drawLine(0, 50, 128, 50, SSD1306_WHITE);
   display.setCursor(0, 54); display.printf("Fan:%s | Pump:%s", fanState ? "ON " : "OFF", pumpState ? "ON" : "OFF");
   display.display();
@@ -426,9 +429,28 @@ void setup() {
     updateOled("Connecting WiFi...");
   }
 
-  WiFi.begin(ssid, password, 6);
-  while (WiFi.status() != WL_CONNECTED) { delay(250); Serial.print("."); }
-  Serial.println("\n[WiFi] Connected! Open http://localhost:8180");
+  WiFi.mode(WIFI_STA);
+  WiFi.begin(ssid, password);
+  Serial.printf("\n[WiFi] Connecting to %s ", ssid);
+  unsigned long wifiStart = millis();
+  while (WiFi.status() != WL_CONNECTED &amp;&amp; millis() - wifiStart &lt; 15000) {
+    delay(250);
+    Serial.print(".");
+  }
+
+  String activeIp = "";
+  if (WiFi.status() == WL_CONNECTED) {
+    activeIp = WiFi.localIP().toString();
+    Serial.printf("\n[WiFi] Connected! Router IP: http://%s\n", activeIp.c_str());
+    updateOled(("IP: " + activeIp).c_str());
+  } else {
+    WiFi.mode(WIFI_AP);
+    WiFi.softAP("ESP32-Lab41-HTTP", "12345678");
+    activeIp = WiFi.softAPIP().toString();
+    Serial.printf("\n[WiFi] Router not found -&gt; AP Mode: ESP32-Lab41-HTTP (pass: 12345678)\n");
+    Serial.printf("[WiFi] Open Dashboard: http://%s\n", activeIp.c_str());
+    updateOled(("AP: " + activeIp).c_str());
+  }
 
   LittleFS.begin(true);
   server.on("/", []() {

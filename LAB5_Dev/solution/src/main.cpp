@@ -45,8 +45,8 @@
 #include <ArduinoJson.h>
 #include <DHT.h>
 
-// ตั้งค่าตรรกะรีเลย์: false = Active HIGH (Wokwi default), true = Active LOW (บอร์ดรีเลย์จริง / Wokwi pnp)
-#define RELAY_ACTIVE_LOW false
+// ตั้งค่าตรรกะรีเลย์: true = Active LOW (บอร์ดรีเลย์จริง / Wokwi pnp), false = Active HIGH (Wokwi default)
+#define RELAY_ACTIVE_LOW true
 #if RELAY_ACTIVE_LOW
   #define RELAY_ON  LOW
   #define RELAY_OFF HIGH
@@ -59,8 +59,8 @@ void setRelay(uint8_t pin, bool state) {
   digitalWrite(pin, state ? RELAY_ON : RELAY_OFF);
 }
 
-const char* ssid         = "Wokwi-GUEST";
-const char* password     = "";
+const char* ssid         = "iot_512";
+const char* password     = "iot123456";
 const char* mqttServer   = "broker.emqx.io";
 const int   mqttPort     = 1883;
 const char* subTopic     = "esp-node/control/cmd";
@@ -141,23 +141,48 @@ void publishSensorState() {
 }
 
 void mqttCallback(char* topic, byte* payload, unsigned int length) {
-  Serial.printf("[MQTT SUB <- %s] ", topic);
+  String rawMsg;
+  rawMsg.reserve(length);
+  for (unsigned int i = 0; i < length; i++) rawMsg += (char)payload[i];
+  Serial.printf("[MQTT SUB <- %s] %s\n", topic, rawMsg.c_str());
+
   JsonDocument doc;
-  if (deserializeJson(doc, payload, length)) {
-    Serial.println("Invalid JSON");
+  if (deserializeJson(doc, rawMsg)) {
+    Serial.println("[MQTT] Invalid JSON");
     return;
   }
 
-  if (String(topic) == subTopic && doc["action"].is<const char*>()) {
-    String action = doc["action"].as<String>();
-    if (action == "toggle_fan") {
-      fanState = doc["value"].as<bool>();
+  if (String(topic) == subTopic) {
+    bool changed = false;
+    if (doc["action"].is<const char*>()) {
+      String action = doc["action"].as<String>();
+      if (action == "toggle_fan") {
+        fanState = doc["value"].as<bool>();
+        setRelay(FAN_PIN, fanState);
+        digitalWrite(LED_PIN, (fanState || pumpState) ? HIGH : LOW);
+        updateOledDisplay(fanState ? "MQTT: Fan ON" : "MQTT: Fan OFF");
+        publishDeviceState("MQTT_FAN");
+        changed = true;
+      } else if (action == "toggle_pump") {
+        pumpState = doc["value"].as<bool>();
+        setRelay(PUMP_RELAY_PIN, pumpState);
+        digitalWrite(LED_PIN, (fanState || pumpState) ? HIGH : LOW);
+        updateOledDisplay(pumpState ? "MQTT: Pump ON" : "MQTT: Pump OFF");
+        publishDeviceState("MQTT_PUMP");
+        changed = true;
+      }
+    }
+    if (!changed && doc["fan"].is<bool>()) {
+      fanState = doc["fan"].as<bool>();
       setRelay(FAN_PIN, fanState);
+      digitalWrite(LED_PIN, (fanState || pumpState) ? HIGH : LOW);
       updateOledDisplay(fanState ? "MQTT: Fan ON" : "MQTT: Fan OFF");
       publishDeviceState("MQTT_FAN");
-    } else if (action == "toggle_pump") {
-      pumpState = doc["value"].as<bool>();
+    }
+    if (!changed && doc["pump"].is<bool>()) {
+      pumpState = doc["pump"].as<bool>();
       setRelay(PUMP_RELAY_PIN, pumpState);
+      digitalWrite(LED_PIN, (fanState || pumpState) ? HIGH : LOW);
       updateOledDisplay(pumpState ? "MQTT: Pump ON" : "MQTT: Pump OFF");
       publishDeviceState("MQTT_PUMP");
     }
@@ -214,6 +239,7 @@ void setup() {
   while (WiFi.status() != WL_CONNECTED) { delay(400); Serial.print("."); }
   Serial.println("\n[WiFi] IP: " + WiFi.localIP().toString());
 
+  mqttClient.setBufferSize(512);
   mqttClient.setServer(mqttServer, mqttPort);
   mqttClient.setCallback(mqttCallback);
 }

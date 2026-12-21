@@ -45,8 +45,8 @@
 #include <ArduinoJson.h>
 #include <DHT.h>
 
-// ตั้งค่าตรรกะรีเลย์: false = Active HIGH (Wokwi default), true = Active LOW (บอร์ดรีเลย์จริง / Wokwi pnp)
-#define RELAY_ACTIVE_LOW false
+// ตั้งค่าตรรกะรีเลย์: true = Active LOW (บอร์ดรีเลย์จริง / Wokwi pnp), false = Active HIGH (Wokwi default)
+#define RELAY_ACTIVE_LOW true
 #if RELAY_ACTIVE_LOW
   #define RELAY_ON  LOW
   #define RELAY_OFF HIGH
@@ -59,8 +59,8 @@ void setRelay(uint8_t pin, bool state) {
   digitalWrite(pin, state ? RELAY_ON : RELAY_OFF);
 }
 
-const char* ssid         = "Wokwi-GUEST";
-const char* password     = "";
+const char* ssid         = "iot_512";
+const char* password     = "iot123456";
 const char* mqttServer   = "broker.emqx.io";
 const int   mqttPort     = 1883;
 const char* subTopic     = "esp-node/control/cmd";

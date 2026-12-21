@@ -98,17 +98,29 @@
       </div>
     </header>
 
-    <!-- Node Identity Bar -->
-    <section class="card" style="margin-bottom:1rem; padding:0.75rem 1.15rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem;">
-      <div style="display:flex; align-items:center; gap:0.65rem; flex-wrap:wrap;">
-        <span style="background:rgba(56,189,248,0.16); color:#38bdf8; border:1px solid rgba(56,189,248,0.4); padding:0.28rem 0.75rem; border-radius:999px; font-size:0.82rem; font-weight:700;">
-          <i class="fa-solid fa-microchip"></i> Node Name: <strong id="valNodeName" style="color:#fff;">Smart-Node-01</strong>
-        </span>
-        <span style="background:rgba(167,139,250,0.16); color:#c4b5fd; border:1px solid rgba(167,139,250,0.4); padding:0.28rem 0.75rem; border-radius:999px; font-size:0.82rem; font-weight:700; font-family:var(--mono);">
-          <i class="fa-solid fa-fingerprint"></i> Node ID: <strong id="valNodeId" style="color:#fff;">-</strong>
-        </span>
+    <!-- ESP32 IP Connection & Node Identity Bar -->
+    <section class="card" style="margin-bottom:1rem; padding:0.85rem 1.15rem; display:flex; flex-direction:column; gap:0.75rem;">
+      <div style="display:flex; gap:0.6rem; align-items:center; flex-wrap:wrap;">
+        <label for="espIpInput" style="font-size:0.82rem; font-weight:600; color:#93c5fd; white-space:nowrap;">
+          <i class="fa-solid fa-network-wired"></i> ESP32 IP Address:
+        </label>
+        <input type="text" id="espIpInput" placeholder="เช่น 192.168.1.120 หรือ 192.168.4.1 (เว้นว่างถ้าเปิดจากบอร์ดโดยตรง)"
+               style="flex:1; min-width:220px; background:#090d16; border:1px solid rgba(56,189,248,0.35); border-radius:8px; padding:0.45rem 0.75rem; color:#f8fafc; font-family:var(--mono); font-size:0.82rem; outline:none;">
+        <button type="button" class="btn btn-auto" style="padding:0.45rem 0.9rem; font-size:0.82rem;" onclick="applyEspIp()">
+          <i class="fa-solid fa-plug"></i> เชื่อมต่อบอร์ด
+        </button>
       </div>
-      <span style="font-size:0.78rem; color:var(--muted);">อัปเดตผ่าน <code>GET /api/dashboard</code> &amp; <code>POST /api/control</code></span>
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem;">
+        <div style="display:flex; align-items:center; gap:0.65rem; flex-wrap:wrap;">
+          <span style="background:rgba(56,189,248,0.16); color:#38bdf8; border:1px solid rgba(56,189,248,0.4); padding:0.28rem 0.75rem; border-radius:999px; font-size:0.82rem; font-weight:700;">
+            <i class="fa-solid fa-microchip"></i> Node Name: <strong id="valNodeName" style="color:#fff;">Smart-Node-01</strong>
+          </span>
+          <span style="background:rgba(167,139,250,0.16); color:#c4b5fd; border:1px solid rgba(167,139,250,0.4); padding:0.28rem 0.75rem; border-radius:999px; font-size:0.82rem; font-weight:700; font-family:var(--mono);">
+            <i class="fa-solid fa-fingerprint"></i> Node ID: <strong id="valNodeId" style="color:#fff;">-</strong>
+          </span>
+        </div>
+        <span style="font-size:0.78rem; color:var(--muted);">อัปเดตผ่าน <code>GET /api/dashboard</code> &amp; <code>POST /api/control</code></span>
+      </div>
     </section>
 
     <section class="grid-3">
@@ -121,13 +133,14 @@
       <div class="card">
         <div class="card-title"><span><i class="fa-solid fa-droplet" style="color:#c084fc;"></i> ความชื้นสัมพัทธ์ (Humidity)</span><span style="font-size:0.75rem;color:#94a3b8;">DHT11/22 (GPIO 33)</span></div>
         <div class="metric-val" id="valHum" style="color:#c084fc;">--.- %</div>
-        <div class="metric-sub">เกณฑ์เปิดปั๊ม AUTO: &le; <strong id="thHumTxt">55.0</strong> %</div>
+        <div class="metric-sub">ความชื้นอากาศโดยรอบ (DHT Sensor)</div>
       </div>
 
       <div class="card">
         <div class="card-title"><span><i class="fa-solid fa-seedling" style="color:#fbbf24;"></i> ความชื้นดิน / Analog VR</span><span style="font-size:0.75rem;color:#94a3b8;">ADC (GPIO 36)</span></div>
         <div class="metric-val" id="valSoil" style="color:#fbbf24;">0.0 %</div>
         <div class="progress-track"><div id="soilBar" class="progress-fill"></div></div>
+        <div class="metric-sub">เกณฑ์เปิดปั๊ม AUTO: &le; <strong id="thHumTxt">55.0</strong> % (ปิด &ge; +5%)</div>
       </div>
     </section>
 
@@ -155,12 +168,12 @@
           <button type="button" id="btnPump" class="btn btn-off" style="min-width:105px;" onclick="sendControl({autoMode:false,pump:!state.pump})">PUMP: OFF</button>
         </div>
         <div class="slider-row">
-          <label><span>เกณฑ์อุณหภูมิเปิดพัดลม</span><strong id="lblThT">30.0 °C</strong></label>
-          <input type="range" id="inThT" min="20" max="45" step="0.5" value="30" onchange="updateThresholds()">
+          <label><span>เกณฑ์อุณหภูมิเปิดพัดลม (DHT)</span><strong id="lblThT">30.0 °C</strong></label>
+          <input type="range" id="inThT" min="20" max="45" step="0.5" value="30" oninput="document.getElementById('lblThT').textContent=parseFloat(this.value).toFixed(1)+' °C'" onchange="updateThresholds()">
         </div>
         <div class="slider-row">
-          <label><span>เกณฑ์ความชื้นเปิดปั๊ม</span><strong id="lblThH">55.0 %</strong></label>
-          <input type="range" id="inThH" min="30" max="85" step="1" value="55" onchange="updateThresholds()">
+          <label><span>เกณฑ์ความชื้นดินเปิดปั๊ม (Soil / VR)</span><strong id="lblThH">55.0 %</strong></label>
+          <input type="range" id="inThH" min="10" max="90" step="1" value="55" oninput="document.getElementById('lblThH').textContent=parseFloat(this.value).toFixed(1)+' %'" onchange="updateThresholds()">
         </div>
       </div>
     </section>
@@ -179,6 +192,30 @@
   <script>
     const state = { autoMode: true, fan: false, pump: false };
     const histT = [], histH = [], histS = [];
+
+    function getBaseUrl() {
+      const raw = (document.getElementById('espIpInput')?.value || '').trim();
+      if (!raw) return '';
+      return raw.startsWith('http://') || raw.startsWith('https://') ? raw.replace(/\/+$/, '') : 'http://' + raw.replace(/\/+$/, '');
+    }
+
+    function applyEspIp() {
+      const raw = (document.getElementById('espIpInput')?.value || '').trim();
+      try { localStorage.setItem('lab42_esp_ip', raw); } catch (e) {}
+      fetchDashboard();
+    }
+
+    (function initIpInput() {
+      const inp = document.getElementById('espIpInput');
+      if (!inp) return;
+      const isHostedExternally = location.hostname.includes('github.io') || location.protocol === 'file:' || location.port === '4000';
+      if (isHostedExternally) {
+        try {
+          const saved = localStorage.getItem('lab42_esp_ip');
+          if (saved) inp.value = saved;
+        } catch (e) {}
+      }
+    })();
 
     function drawChart() {
       const c = document.getElementById('dashChart'), ctx = c.getContext('2d'), w = c.width, h = c.height;
@@ -200,7 +237,7 @@
 
     async function fetchDashboard() {
       try {
-        const d = await (await fetch('/api/dashboard')).json();
+        const d = await (await fetch(getBaseUrl() + '/api/dashboard')).json();
         document.getElementById('connPill').textContent = 'ONLINE';
         document.getElementById('connPill').className = 'pill online';
 
@@ -249,7 +286,7 @@
     }
 
     async function sendControl(payload) {
-      await fetch('/api/control', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+      await fetch(getBaseUrl() + '/api/control', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
       fetchDashboard();
     }
     function updateThresholds() {

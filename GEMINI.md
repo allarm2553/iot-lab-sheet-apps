@@ -58,3 +58,17 @@
   - **ห้ามนำชื่อหรือห้องที่นักศึกษาพิมพ์เองมาเขียนทับคอลัมน์ B (`ชื่อ-นามสกุล`) และคอลัมน์ C (`กลุ่ม/ห้อง`) ที่ครูวางไว้ล่วงหน้า**
   - บังคับฟอร์แมตคอลัมน์ A และ C เป็น Plain Text (`setNumberFormat("@")`) และใช้ `sanitizeGroupValue()` ป้องกันไม่ให้ Google Sheets แปลงห้องเรียน เช่น `4/5`, `4/6` เป็นวันที่ (`Mon May 04 2026...GMT+0700`)
   - เมื่อครูสั่งปลดล็อกส่งงานใหม่ (`clearStudentSubmissionFromAllSheets`) ให้ลบเฉพาะแถวในแท็บใบงานย่อย และรีเซ็ตเฉพาะช่องคะแนนของแล็บนั้นในหน้า `📊 สรุปคะแนนรวม` เป็น `"-"` โดย **ห้ามลบแถวรายชื่อของนักศึกษาออกจากหน้าสรุปคะแนนรวม**
+
+
+---
+
+### 5. มาตรฐานเฟิร์มแวร์บอร์ดจริง, รีเลย์ Active LOW, ADC Calibration และการอัปโหลด (Hardware-Verified Standard)
+- **ชื่ออุปกรณ์มาตรฐาน:** ใช้ **Relay 1 (`พัดลม / Fan`)** และ **Relay 2 (`ปั๊มน้ำ / Pump Relay`)** เสมอ (ไม่ใช้คำว่า Mist Relay / พ่นหมอก)
+- **ห้ามใช้ขาต้องห้าม:** ห้ามใช้ **`GPIO 9`** (SPI Flash ภายใน ESP32) และห้ามใช้ **`GPIO 18`** เป็นอินพุตปุ่มกด (ต่อ LED บนบอร์ด IPST-WiFi) รวมถึงต้องป้องกันไม่ให้ขาปุ่มกด (`SW1/SW2`) ทับขารีเลย์ (`Relay 1/2`)
+- **แยกมาตรฐาน `solution/` (บอร์ดจริง) vs `vscode-wokwi-template/` (จำลอง Wokwi):**
+  - `solution/`: ใช้ Wi-Fi จริง (`iot_512` / `iot123456`), Auto-channel (`WiFi.begin(ssid, password)` ห้ามล็อก channel 6), `DHT11`, `#define RELAY_ACTIVE_LOW true` (บอร์ดรีเลย์จริงเป็น Active LOW), มี Timeout 15 วินาทีพร้อม AP Fallback (`192.168.4.1`), แสดง IP จริงบนจอ OLED, เรียก `WiFi.mode(WIFI_STA)` ก่อน `WiFi.macAddress()`, และตั้ง `mqttClient.setBufferSize(512)`
+  - `vscode-wokwi-template/`: ใช้ `Wokwi-GUEST`, `DHT22`, `#define RELAY_ACTIVE_LOW false`
+- **การอัปโหลดผ่าน PlatformIO (Firmware + LittleFS):** ต้องรัน `-t upload` และ `-t uploadfs` แยกเป็น 2 คำสั่งต่อกัน (`pio run ... -t upload && pio run ... -t uploadfs`) ห้ามรวมในคำสั่ง `pio run` เดียว (เพราะ LDF จะถูกปิดเมื่อมี `-t uploadfs`)
+- **มาตรฐาน Dashboard & Calibration:**
+  - **Lab 4.2:** มีช่องกรอก ESP32 IP Address บนหน้า Dashboard (`data/index.html`) และโหมด AUTO ให้ **Pump Relay (`GPIO 23`)** ควบคุมตาม **ความชื้นดิน / Analog VR (`GPIO 36`)**
+  - **Lab 6.1 Perform:** หน้า WebConfig รองรับ **ADC Min / Max Calibration** สำหรับ Analog & Soil (รองรับทั้ง `Min < Max` และแบบกลับทิศ `Min > Max`), แสดงค่า `Raw ADC` ทั้งบนหน้าเว็บและ Serial Monitor, แยกการ์ด **อุณหภูมิ** กับ **ความชื้นสัมพัทธ์** ชัดเจน, แสดงเฉพาะการ์ดเซ็นเซอร์ที่เปิดใช้งาน และอัปเดตเวอร์ชันแคช `sw.js` ทุกครั้งที่แก้หน้าเว็บ PWA

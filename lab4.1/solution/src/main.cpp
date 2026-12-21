@@ -25,7 +25,7 @@
 #include <DHT.h>
 
 #define DHTPIN          33
-#define DHTTYPE         DHT22   // ใช้ DHT22 ใน Wokwi (บอร์ดจริงเปลี่ยนเป็น DHT11)
+#define DHTTYPE         DHT11   // บอร์ดจริงใช้ DHT11 (Wokwi ใช้ DHT22)
 #define ANALOG_PIN      36
 #define FAN_PIN         19   // Relay 1: Fan (GPIO 19)
 #define LED_PIN         18   // Onboard Status LED (GPIO 18)
@@ -46,8 +46,8 @@ void setRelay(uint8_t pin, bool state) {
   digitalWrite(pin, state ? RELAY_ON : RELAY_OFF);
 }
 
-const char* ssid     = "Wokwi-GUEST";
-const char* password = "";
+const char* ssid     = "iot_512";
+const char* password = "iot123456";
 const char* nodeName = "Smart-Node-01";
 String      nodeId   = "";
 
@@ -137,7 +137,10 @@ void updateOled(const char* note = "") {
   display.drawLine(0, 10, 128, 10, SSD1306_WHITE);
   display.setCursor(0, 14); display.printf("T:%.1fC  H:%.1f%%", temperature, humidity);
   display.setCursor(0, 26); display.printf("Soil/VR: %.1f %%", analogPercent);
-  display.setCursor(0, 38); display.print((note && strlen(note)) ? note : "http://localhost:8180");
+  String ipLine = (WiFi.status() == WL_CONNECTED)
+      ? ("IP: " + WiFi.localIP().toString())
+      : ("AP: " + WiFi.softAPIP().toString());
+  display.setCursor(0, 38); display.print((note && strlen(note)) ? note : ipLine.c_str());
   display.drawLine(0, 50, 128, 50, SSD1306_WHITE);
   display.setCursor(0, 54); display.printf("Fan:%s | Pump:%s", fanState ? "ON " : "OFF", pumpState ? "ON" : "OFF");
   display.display();
@@ -213,9 +216,28 @@ void setup() {
     updateOled("Connecting WiFi...");
   }
 
-  WiFi.begin(ssid, password, 6);
-  while (WiFi.status() != WL_CONNECTED) { delay(250); Serial.print("."); }
-  Serial.println("\n[WiFi] Connected! Open http://localhost:8180");
+  WiFi.mode(WIFI_STA);
+  WiFi.begin(ssid, password);
+  Serial.printf("\n[WiFi] Connecting to %s ", ssid);
+  unsigned long wifiStart = millis();
+  while (WiFi.status() != WL_CONNECTED && millis() - wifiStart < 15000) {
+    delay(250);
+    Serial.print(".");
+  }
+
+  String activeIp = "";
+  if (WiFi.status() == WL_CONNECTED) {
+    activeIp = WiFi.localIP().toString();
+    Serial.printf("\n[WiFi] Connected! Router IP: http://%s\n", activeIp.c_str());
+    updateOled(("IP: " + activeIp).c_str());
+  } else {
+    WiFi.mode(WIFI_AP);
+    WiFi.softAP("ESP32-Lab41-HTTP", "12345678");
+    activeIp = WiFi.softAPIP().toString();
+    Serial.printf("\n[WiFi] Router not found -> AP Mode: ESP32-Lab41-HTTP (pass: 12345678)\n");
+    Serial.printf("[WiFi] Open Dashboard: http://%s\n", activeIp.c_str());
+    updateOled(("AP: " + activeIp).c_str());
+  }
 
   LittleFS.begin(true);
   server.on("/", []() {

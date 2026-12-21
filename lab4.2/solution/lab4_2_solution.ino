@@ -21,7 +21,7 @@
 #include <DHT.h>
 
 #define DHTPIN          33
-#define DHTTYPE         DHT22   // ใช้ DHT22 ใน Wokwi (บอร์ดจริงเปลี่ยนเป็น DHT11)
+#define DHTTYPE         DHT11   // บอร์ดจริงใช้ DHT11 (Wokwi ใช้ DHT22)
 #define ANALOG_PIN      36
 #define FAN_PIN         19   // Relay 1: Fan (GPIO 19)
 #define LED_PIN         18   // Onboard Status LED (GPIO 18)
@@ -29,7 +29,8 @@
 #define SW1_PIN         0       // SW1 Toggle Fan
 #define SW2_PIN         5       // SW2 Toggle Pump
 
-#define RELAY_ACTIVE_LOW false
+// บอร์ดรีเลย์จริงส่วนใหญ่เป็น Active LOW (true: LOW=เปิด, HIGH=ปิด) | Wokwi default เป็น Active HIGH (false)
+#define RELAY_ACTIVE_LOW true
 #if RELAY_ACTIVE_LOW
   #define RELAY_ON  LOW
   #define RELAY_OFF HIGH
@@ -42,8 +43,8 @@ void setRelay(uint8_t pin, bool state) {
   digitalWrite(pin, state ? RELAY_ON : RELAY_OFF);
 }
 
-const char* ssid     = "Wokwi-GUEST";
-const char* password = "";
+const char* ssid     = "iot_512";
+const char* password = "iot123456";
 const char* nodeName = "Smart-Node-01";
 String      nodeId   = "";
 
@@ -130,6 +131,7 @@ poll();setInterval(poll,2000);
 void applyOutputs() {
   setRelay(FAN_PIN, fanState);
   setRelay(PUMP_RELAY_PIN, pumpState);
+  digitalWrite(LED_PIN, (fanState || pumpState) ? HIGH : LOW);
 }
 
 void updateOled(const char* note = "") {
@@ -141,7 +143,10 @@ void updateOled(const char* note = "") {
   display.drawLine(0, 10, 128, 10, SSD1306_WHITE);
   display.setCursor(0, 14); display.printf("T:%.1fC  H:%.1f%%", temperature, humidity);
   display.setCursor(0, 26); display.printf("Soil/VR: %.1f %%", analogPercent);
-  display.setCursor(0, 38); display.print((note && strlen(note)) ? note : "http://localhost:8180");
+  String ipLine = (WiFi.status() == WL_CONNECTED)
+      ? ("IP: " + WiFi.localIP().toString())
+      : ("AP: " + WiFi.softAPIP().toString());
+  display.setCursor(0, 38); display.print((note && strlen(note)) ? note : ipLine.c_str());
   display.drawLine(0, 50, 128, 50, SSD1306_WHITE);
   display.setCursor(0, 54); display.printf("Fan:%s | Pump:%s", fanState ? "ON " : "OFF", pumpState ? "ON" : "OFF");
   display.display();
@@ -177,6 +182,20 @@ void handleDashboard() {
   server.send(200, "application/json", out);
 }
 
+void evaluateAutoControl() {
+  if (!autoMode) return;
+  // Relay 1 (Fan - GPIO 19): ควบคุมตามอุณหภูมิ DHT (มี Fail-Safe เมื่อเซ็นเซอร์หลุด)
+  if (!isnan(temperature)) {
+    if (temperature >= tempThreshold) fanState = true;
+    else if (temperature <= tempThreshold - 0.5) fanState = false;
+  } else {
+    fanState = false;
+  }
+  // Relay 2 (Pump - GPIO 23): ควบคุมตามความชื้นดิน / Analog VR (GPIO 36)
+  if (analogPercent <= humThreshold) pumpState = true;
+  else if (analogPercent >= humThreshold + 5.0) pumpState = false;
+}
+
 void handleControl() {
   sendCors();
   if (!server.hasArg("plain")) { server.send(400, "application/json", "{\"error\":\"Missing body\"}"); return; }
@@ -186,12 +205,15 @@ void handleControl() {
   if (doc["autoMode"].is<bool>())      autoMode = doc["autoMode"];
   if (doc["tempThreshold"].is<float>()) tempThreshold = doc["tempThreshold"];
   if (doc["humThreshold"].is<float>())  humThreshold = doc["humThreshold"];
-  if (!autoMode) {
+  if (doc["soilThreshold"].is<float>()) humThreshold = doc["soilThreshold"];
+  if (autoMode) {
+    evaluateAutoControl();
+  } else {
     if (doc["fan"].is<bool>())  fanState  = doc["fan"];
     if (doc["pump"].is<bool>()) pumpState = doc["pump"];
   }
   applyOutputs();
-  updateOled("Dashboard Updated!");
+  updateOled(autoMode ? "AUTO Updated!" : "MANUAL Updated!");
   server.send(200, "application/json", "{\"success\":true}");
 }
 
@@ -228,9 +250,28 @@ void setup() {
     updateOled("Connecting WiFi...");
   }
 
-  WiFi.begin(ssid, password, 6);
-  while (WiFi.status() != WL_CONNECTED) { delay(250); Serial.print("."); }
-  Serial.println("\n[WiFi] Connected! Open http://localhost:8180");
+  WiFi.mode(WIFI_STA);
+  WiFi.begin(ssid, password);
+  Serial.printf("\n[WiFi] Connecting to %s ", ssid);
+  unsigned long wifiStart = millis();
+  while (WiFi.status() != WL_CONNECTED && millis() - wifiStart < 15000) {
+    delay(250);
+    Serial.print(".");
+  }
+
+  String activeIp = "";
+  if (WiFi.status() == WL_CONNECTED) {
+    activeIp = WiFi.localIP().toString();
+    Serial.printf("\n[WiFi] Connected! Router IP: http://%s\n", activeIp.c_str());
+    updateOled(("IP: " + activeIp).c_str());
+  } else {
+    WiFi.mode(WIFI_AP);
+    WiFi.softAP("ESP32-Lab42-Dash", "12345678");
+    activeIp = WiFi.softAPIP().toString();
+    Serial.printf("\n[WiFi] Router not found -> AP Mode: ESP32-Lab42-Dash (pass: 12345678)\n");
+    Serial.printf("[WiFi] Open Dashboard: http://%s\n", activeIp.c_str());
+    updateOled(("AP: " + activeIp).c_str());
+  }
 
   LittleFS.begin(true);
   server.on("/api/dashboard", HTTP_GET, handleDashboard);
@@ -239,7 +280,7 @@ void setup() {
   server.on("/api/control", HTTP_OPTIONS, []() { sendCors(); server.send(204); });
   server.onNotFound(handleFileRequest);
   server.begin();
-  updateOled("Ready :8180");
+  updateOled(("IP:" + activeIp).c_str());
 }
 
 void loop() {
@@ -277,19 +318,19 @@ void loop() {
     float t = dht.readTemperature(), h = dht.readHumidity();
     vrRaw = analogRead(ANALOG_PIN);
     analogPercent = (vrRaw / 4095.0) * 100.0;
-    if (isnan(t) || isnan(h)) {
-      fanState = false; pumpState = false; applyOutputs(); updateOled("SENSOR ERROR!");
-      return;
+    bool dhtOk = !(isnan(t) || isnan(h));
+    if (dhtOk) {
+      temperature = t;
+      humidity = h;
+    } else {
+      temperature = NAN;
+      humidity = NAN;
     }
-    temperature = t; humidity = h;
     if (autoMode) {
-      if (temperature >= tempThreshold) fanState = true;
-      else if (temperature <= tempThreshold - 0.5) fanState = false;
-      if (humidity <= humThreshold) pumpState = true;
-      else if (humidity >= humThreshold + 5.0) pumpState = false;
+      evaluateAutoControl();
       applyOutputs();
     }
-    updateOled();
+    updateOled(dhtOk ? "" : "DHT ERR (Pump OK)");
   }
   delay(1);
 }

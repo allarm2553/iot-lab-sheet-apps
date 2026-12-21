@@ -150,7 +150,7 @@
 <hr class="divider">
 <h2>📁 โครงสร้างไฟล์ในระบบ LittleFS (<code>data/</code>)</h2>
 <p>ไฟล์หน้าเว็บทั้งหมดจะถูกจัดเก็บไว้ในโฟลเดอร์ <code>data/</code> ภายในโปรเจกต์:</p>
-<div class="code-box"><div class="code-head"><span>text</span><button type="button" class="btn-copy" onclick="copyText('cb_xk5get')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_xk5get">lab3.1/
+<div class="code-box"><div class="code-head"><span>text</span><button type="button" class="btn-copy" onclick="copyText('cb_3e6b3z')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_3e6b3z">lab3.1/
  ├── platformio.ini         (การตั้งค่าโปรเจกต์ PlatformIO พร้อม board_build.filesystem = littlefs และ lib_deps = DHT)
  ├── index.html             (เว็บแอปพลิเคชันใบงานออนไลน์พร้อมระบบ Auto-Grader)
  ├── Code.gs                (สคริปต์ Google Apps Script ตรวจคะแนนและบันทึก Google Sheets)
@@ -169,7 +169,7 @@
 <li>ตรวจสอบว่าใน <code>platformio.ini</code> มีการกำหนด <code>board_build.filesystem = littlefs</code></li>
 <li>เปิดหน้าต่าง Terminal ใน VS Code แล้วรันคำสั่ง:</li>
 </ol>
-<div class="code-box"><div class="code-head"><span>bash</span><button type="button" class="btn-copy" onclick="copyText('cb_7ggmnc')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_7ggmnc">   # อัปโหลดระบบไฟล์ LittleFS ไปยังบอร์ด ESP32
+<div class="code-box"><div class="code-head"><span>bash</span><button type="button" class="btn-copy" onclick="copyText('cb_1u77g0')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_1u77g0">   # อัปโหลดระบบไฟล์ LittleFS ไปยังบอร์ด ESP32
    pio run -e ipst_wifi -t uploadfs
 
    # จากนั้น Build และ Flash เฟิร์มแวร์หลัก
@@ -194,7 +194,7 @@
 <div class="qa-box"><strong>แนวคำตอบ:</strong> การแยกไฟล์ Static (HTML, CSS, JS) เก็บใน LittleFS ออกจาก Dynamic Data (REST API) มีข้อดีมหาศาลทางวิศวกรรมซอฟต์แวร์ (Decoupled Architecture):<br>1. <strong>การบำรุงรักษาและพัฒนา (Maintainability):</strong> สามารถแก้ไขหน้าตา UI, CSS และสคริปต์ JS ได้โดยตรงผ่าน VS Code โดยไม่ต้องคอมไพล์เฟิร์มแวร์ C++ ใหม่ทุกครั้ง<br>2. <strong>ประหยัด RAM และ Flash Code Size:</strong> ไม่ต้องเสีย Flash Code Space ไปกับการเก็บ String HTML ยาวๆ ในโค้ดโปรแกรม<br>3. <strong>รองรับ Client ได้หลากหลาย (Reusability):</strong> REST API Endpoint เดียวกันสามารถนำไปใช้เชื่อมต่อกับ Mobile App, Node-RED หรือระบบภายนอกอื่นๆ ได้ทันทีโดยไม่ต้องเปลี่ยนโค้ดฝั่ง Server</div>
 <hr class="divider">
 <h2>🏆 โค้ดเฉลยโจทย์ท้าทาย (Challenge Solution Code)</h2>
-<div class="code-box"><div class="code-head"><span>cpp</span><button type="button" class="btn-copy" onclick="copyText('cb_fpp3iz')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_fpp3iz">/**
+<div class="code-box"><div class="code-head"><span>cpp</span><button type="button" class="btn-copy" onclick="copyText('cb_ajota9')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_ajota9">/**
  * Lab 3.1 Challenge Solution: Smart Environment IoT Web Dashboard &amp; REST API
  * Hardware: DHT11 (GPIO 33), Analog (GPIO 36), Relay 1 Fan (GPIO 19), Relay 2 Pump (GPIO 23)
  */

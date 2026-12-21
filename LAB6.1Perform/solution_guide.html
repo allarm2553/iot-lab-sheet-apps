@@ -129,7 +129,7 @@
 </ol>
 <hr class="divider">
 <h2>🏗️ โครงสร้างของระบบ (System Architecture)</h2>
-<div class="code-box"><div class="code-head"><span>code</span><button type="button" class="btn-copy" onclick="copyText('cb_e1fh92')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_e1fh92">                       ┌───────────────────────────────┐
+<div class="code-box"><div class="code-head"><span>code</span><button type="button" class="btn-copy" onclick="copyText('cb_dnu57x')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_dnu57x">                       ┌───────────────────────────────┐
                        │     LittleFS Flash Memory     │
                        │         (/config.json)        │
                        └───────────────┬───────────────┘
@@ -230,10 +230,10 @@ struct SystemConfig {
   String pubTopic   = "esp-node/state";
   String subTopic   = "esp-node/control/cmd";
 
-  // Sensors (Enable + Pin)
+  // Sensors (Enable + Pin + ADC Min/Max Calibration)
   bool   enDht      = true;  int dhtPin = 33; String dhtType = "DHT11";
-  bool   enAnalog   = true;  int analogPin = 36;
-  bool   enSoil     = true;  int soilPin = 34;
+  bool   enAnalog   = true;  int analogPin = 36; int analogMin = 0; int analogMax = 4095;
+  bool   enSoil     = true;  int soilPin = 34;   int soilMin = 0;   int soilMax = 4095;
   bool   enBme      = false; String bmeAddr = "0x76";
   bool   enDs18     = false; int ds18Pin = 4;
   bool   enLdr      = false; int ldrPin = 35;
@@ -241,8 +241,8 @@ struct SystemConfig {
   bool   enUltra    = false; int trigPin = 12; int echoPin = 14;
 
   // Actuators &amp; Switches (Enable + Pin + Active HIGH/LOW)
-  bool   enFan      = true;  int fanPin = 19;  bool fanActiveLow  = false;
-  bool   enPump     = true;  int pumpPin = 23; bool pumpActiveLow = false;
+  bool   enFan      = true;  int fanPin = 19;  bool fanActiveLow  = true;
+  bool   enPump     = true;  int pumpPin = 23; bool pumpActiveLow = true;
   bool   enSw0      = true;  int sw0Pin = 0;   // SW1: GPIO 0 (Short=Relay 1 Fan, Hold 3s=AP Config)
   bool   enSw1      = true;  int sw1Pin = 5;   // SW2: GPIO 5 (Toggle Relay 2 Pump)
   bool   enOled     = true;  int sdaPin = 21;  int sclPin = 22;
@@ -263,6 +263,14 @@ String cleanMac       = "";
 void setRelayOutput(int pin, bool state, bool activeLow) {
   digitalWrite(pin, state ? (activeLow ? LOW : HIGH) : (activeLow ? HIGH : LOW));
   digitalWrite(STATUS_LED_PIN, (fanState || pumpState) ? HIGH : LOW);
+}
+
+float mapCalibratedPercent(int raw, int adcMin, int adcMax) {
+  if (adcMax == adcMin) return 0.0f;
+  float pct = ((float)(raw - adcMin) / (float)(adcMax - adcMin)) * 100.0f;
+  if (pct &lt; 0.0f) pct = 0.0f;
+  if (pct &gt; 100.0f) pct = 100.0f;
+  return round(pct * 10.0f) / 10.0f;
 }
 
 float readUltrasonicCm(int trig, int echo) {
@@ -319,7 +327,9 @@ void loadConfig() {
     if (!s.isNull()) {
       config.enDht = s["dht"]["enabled"] | true;     config.dhtPin = s["dht"]["pin"] | 33; config.dhtType = s["dht"]["type"] | "DHT11";
       config.enAnalog = s["analog"]["enabled"] | true; config.analogPin = s["analog"]["pin"] | 36;
-      config.enSoil = s["soil"]["enabled"] | true;   config.soilPin = s["soil"]["pin"] | 34;
+      config.analogMin = s["analog"]["min"] | 0;       config.analogMax = s["analog"]["max"] | 4095;
+      config.enSoil = s["soil"]["enabled"] | true;     config.soilPin = s["soil"]["pin"] | 34;
+      config.soilMin = s["soil"]["min"] | 0;           config.soilMax = s["soil"]["max"] | 4095;
       config.enBme = s["bme"]["enabled"] | false;    config.bmeAddr = s["bme"]["addr"] | "0x76";
       config.enDs18 = s["ds18"]["enabled"] | false;  config.ds18Pin = s["ds18"]["pin"] | 4;
       config.enLdr = s["ldr"]["enabled"] | false;    config.ldrPin = s["ldr"]["pin"] | 35;
@@ -329,9 +339,9 @@ void loadConfig() {
     JsonObject a = doc["actuators"];
     if (!a.isNull()) {
       config.enFan = a["fan"]["enabled"] | true;     config.fanPin = a["fan"]["pin"] | 19;
-      config.fanActiveLow = String(a["fan"]["active"] | "HIGH") == "LOW";
+      config.fanActiveLow = String(a["fan"]["active"] | "LOW") == "LOW";
       config.enPump = a["pump"]["enabled"] | true;   config.pumpPin = a["pump"]["pin"] | 23;
-      config.pumpActiveLow = String(a["pump"]["active"] | "HIGH") == "LOW";
+      config.pumpActiveLow = String(a["pump"]["active"] | "LOW") == "LOW";
       config.enSw0 = a["sw0"]["enabled"] | true;     config.sw0Pin = a["sw0"]["pin"] | 0;
       config.enSw1 = a["sw1"]["enabled"] | true;     config.sw1Pin = a["sw1"]["pin"] | 5;
       config.enOled = a["oled"]["enabled"] | true;   config.sdaPin = a["oled"]["sda"] | 21; config.sclPin = a["oled"]["scl"] | 22;
@@ -345,7 +355,6 @@ void broadcastState(const char* src = "EVENT", bool includeSensors = false) {
   doc["nodeName"] = config.nodeName;
   doc["nodeId"]   = "ESP32-" + cleanMac;
   doc["source"]   = src;
-  pinMode(STATUS_LED_PIN, OUTPUT); digitalWrite(STATUS_LED_PIN, LOW);
   if (config.enFan)  doc["fan"]  = fanState ? 1 : 0;
   if (config.enPump) doc["pump"] = pumpState ? 1 : 0;
 
@@ -355,8 +364,22 @@ void broadcastState(const char* src = "EVENT", bool includeSensors = false) {
       if (!isnan(t)) doc["temp"] = round(t * 10.0) / 10.0;
       if (!isnan(h)) doc["humidity"] = round(h * 10.0) / 10.0;
     }
-    if (config.enAnalog) doc["analog"]   = round((analogRead(config.analogPin) / ADC_MAX) * 1000.0) / 10.0;
-    if (config.enSoil)   doc["soil"]     = round((analogRead(config.soilPin) / ADC_MAX) * 1000.0) / 10.0;
+    if (config.enAnalog) {
+      int rawA = analogRead(config.analogPin);
+      float pctA = mapCalibratedPercent(rawA, config.analogMin, config.analogMax);
+      doc["analogRaw"] = rawA;
+      doc["analog"]    = pctA;
+      Serial.printf("[ADC] Analog (GPIO %d): Raw=%d -&gt; %.1f%% (Cal %d..%d)\n",
+                    config.analogPin, rawA, pctA, config.analogMin, config.analogMax);
+    }
+    if (config.enSoil) {
+      int rawS = analogRead(config.soilPin);
+      float pctS = mapCalibratedPercent(rawS, config.soilMin, config.soilMax);
+      doc["soilRaw"] = rawS;
+      doc["soil"]    = pctS;
+      Serial.printf("[ADC] Soil   (GPIO %d): Raw=%d -&gt; %.1f%% (Cal %d..%d)\n",
+                    config.soilPin, rawS, pctS, config.soilMin, config.soilMax);
+    }
     if (config.enLdr)    doc["light"]    = round((analogRead(config.ldrPin) / ADC_MAX) * 1000.0) / 10.0;
     if (config.enPir)    doc["motion"]   = digitalRead(config.pirPin) == HIGH ? 1 : 0;
     if (config.enUltra)  doc["distance"] = round(readUltrasonicCm(config.trigPin, config.echoPin) * 10.0) / 10.0;
@@ -437,15 +460,17 @@ void setup() {
   #endif
   loadConfig();
 
+  pinMode(STATUS_LED_PIN, OUTPUT); digitalWrite(STATUS_LED_PIN, LOW);
   if (config.enOled) { Wire.begin(config.sdaPin, config.sclPin); display.begin(SSD1306_SWITCHCAPVCC, 0x3C); }
   if (config.enFan)  { pinMode(config.fanPin, OUTPUT);  setRelayOutput(config.fanPin, false, config.fanActiveLow); }
   if (config.enPump) { pinMode(config.pumpPin, OUTPUT); setRelayOutput(config.pumpPin, false, config.pumpActiveLow); }
-  if (config.enSw0)  pinMode(config.sw0Pin, INPUT_PULLUP);
-  if (config.enSw1)  pinMode(config.sw1Pin, INPUT_PULLUP);
+  if (config.enSw0 &amp;&amp; config.sw0Pin != config.fanPin &amp;&amp; config.sw0Pin != config.pumpPin) pinMode(config.sw0Pin, INPUT_PULLUP);
+  if (config.enSw1 &amp;&amp; config.sw1Pin != config.fanPin &amp;&amp; config.sw1Pin != config.pumpPin) pinMode(config.sw1Pin, INPUT_PULLUP);
   if (config.enPir)  pinMode(config.pirPin, INPUT);
   if (config.enUltra){ pinMode(config.trigPin, OUTPUT); pinMode(config.echoPin, INPUT); }
   if (config.enDht)  { dhtPtr = new DHT(config.dhtPin, config.dhtType == "DHT22" ? DHT22 : DHT11); dhtPtr-&gt;begin(); }
 
+  WiFi.mode(WIFI_STA);
   cleanMac = WiFi.macAddress(); cleanMac.replace(":", ""); cleanMac.toUpperCase();
 
   server.on("/api/config", HTTP_GET, handleGetConfig);
@@ -465,6 +490,7 @@ void setup() {
     if (type == WStype_CONNECTED) broadcastState("WS_JOIN", true);
     else if (type == WStype_TEXT) { JsonDocument doc; if (!deserializeJson(doc, payload, len)) applyCommand(doc, "WEBSOCKET"); }
   });
+  mqttClient.setBufferSize(512);
   mqttClient.setServer(config.mqttServer.c_str(), config.mqttPort);
   mqttClient.setCallback([](char* topic, byte* payload, unsigned int len) {
     JsonDocument doc; if (!deserializeJson(doc, payload, len)) applyCommand(doc, "MQTT");

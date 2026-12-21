@@ -1,5 +1,5 @@
 // Lab 6.1: Hybrid WebConfig PWA Service Worker
-const CACHE_NAME = 'iot-lab6-1-hybrid-pwa-v1';
+const CACHE_NAME = 'iot-lab6-1-hybrid-pwa-v2';
 const ASSETS = ['./', './index.html', './manifest.json'];
 
 self.addEventListener('install', (e) => {

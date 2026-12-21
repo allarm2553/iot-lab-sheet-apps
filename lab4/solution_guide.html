@@ -148,7 +148,7 @@
 <div class="tbl-wrap"><table><thead><tr><th>อุปกรณ์ / สัญญาณ</th><th>หน้าที่ทางตรรกะ</th><th>ESP32 (IPST-WiFi)</th><th>ESP8266 (AX-WiFi)</th><th>คำอธิบายและหมายเหตุ</th></tr></thead><tbody><tr><td><strong>DHT11 Sensor</strong></td><td>วัดอุณหภูมิและความชื้น</td><td><span class="pin-badge">GPIO 33</span></td><td><span class="pin-badge">GPIO 2 (D4)</span></td><td>Data Line (Pull-up 10k)</td></tr><tr><td><strong>Potentiometer (VR)</strong></td><td>อินพุตแอนะล็อกปรับเกณฑ์</td><td><span class="pin-badge">GPIO 36 (KNOB)</span></td><td><span class="pin-badge">A0 (ADC0)</span></td><td>0-4095 (12-bit) / 0-1023 (10-bit)</td></tr><tr><td><strong>Fan Relay</strong></td><td>รีเลย์ขับพัดลมระบายความร้อน</td><td><span class="pin-badge">GPIO 5</span></td><td><span class="pin-badge">GPIO 13 (D7)</span></td><td>ควบคุมพัดลมอัตโนมัติ (Active HIGH)</td></tr><tr><td><strong>Pump Relay</strong></td><td>รีเลย์ปั๊มน้ำ</td><td><span class="pin-badge">GPIO 23</span></td><td><span class="pin-badge">GPIO 16 (D0)</span></td><td>ควบคุมความชื้น (Active HIGH)</td></tr><tr><td><strong>Push Button</strong></td><td>ปุ่มกดสวิตช์ Manual Input</td><td><span class="pin-badge">GPIO 0 (SW1)</span></td><td><span class="pin-badge">GPIO 0 (D3)</span></td><td>Active LOW (Internal Pull-up)</td></tr><tr><td><strong>OLED Display</strong></td><td>จอแสดงผล I2C (0x3C)</td><td><span class="pin-badge">SDA: 21 / SCL: 22</span></td><td><span class="pin-badge">SDA: 4 / SCL: 5</span></td><td>SSD1306 128x64 พิกเซล</td></tr></tbody></table></div>
 <hr class="divider">
 <h2>🌐 3. สถาปัตยกรรมการสื่อสาร WebSockets vs HTTP Polling</h2>
-<div class="code-box"><div class="code-head"><span>text</span><button type="button" class="btn-copy" onclick="copyText('cb_1pq5jv')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_1pq5jv">[วิธีแบบเดิม: HTTP Polling ทุก 2 วินาที]
+<div class="code-box"><div class="code-head"><span>text</span><button type="button" class="btn-copy" onclick="copyText('cb_qxkfpq')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_qxkfpq">[วิธีแบบเดิม: HTTP Polling ทุก 2 วินาที]
 Browser ── [GET /api/data + HTTP Header 500 Bytes] ──&gt; ESP32 ──&gt; [HTTP 200 OK + JSON] ──&gt; Browser
 (สิ้นเปลืองแบนด์วิดท์ เสียรอบ CPU และเกิด Latency สูง)
 
@@ -229,7 +229,7 @@ Browser &lt;═════════════════ [ Persistent TCP
 #include &lt;DHT.h&gt;
 
 #define DHTPIN          33
-#define DHTTYPE         DHT22   // ใช้ DHT22 ใน Wokwi (บอร์ดจริงเปลี่ยนเป็น DHT11)
+#define DHTTYPE         DHT11   // บอร์ดจริงใช้ DHT11 (Wokwi ใช้ DHT22)
 #define ANALOG_PIN      36
 #define FAN_PIN         19   // Relay 1: Fan (GPIO 19)
 #define LED_PIN         18   // Onboard Status LED (GPIO 18)
@@ -251,8 +251,8 @@ void setRelay(uint8_t pin, bool state) {
   digitalWrite(pin, state ? RELAY_ON : RELAY_OFF);
 }
 
-const char* ssid     = "Wokwi-GUEST";
-const char* password = "";
+const char* ssid     = "iot_512";
+const char* password = "iot123456";
 const char* nodeName = "Smart-Node-01";
 String      nodeId   = "";
 
@@ -345,7 +345,10 @@ void updateOled(const char* note = "") {
   display.drawLine(0, 10, 128, 10, SSD1306_WHITE);
   display.setCursor(0, 14); display.printf("T:%.1fC  H:%.1f%%", temperature, humidity);
   display.setCursor(0, 26); display.printf("Soil/VR: %.1f %%", analogPercent);
-  display.setCursor(0, 38); display.print((note &amp;&amp; strlen(note)) ? note : "http://localhost:8180");
+  String ipLine = (WiFi.status() == WL_CONNECTED)
+      ? ("IP: " + WiFi.localIP().toString())
+      : ("AP: " + WiFi.softAPIP().toString());
+  display.setCursor(0, 38); display.print((note &amp;&amp; strlen(note)) ? note : ipLine.c_str());
   display.drawLine(0, 50, 128, 50, SSD1306_WHITE);
   display.setCursor(0, 54); display.printf("Fan:%s | Pump:%s", fanState ? "ON " : "OFF", pumpState ? "ON" : "OFF");
   display.display();
@@ -414,9 +417,28 @@ void setup() {
     updateOled("Connecting WiFi...");
   }
 
-  WiFi.begin(ssid, password, 6);
-  while (WiFi.status() != WL_CONNECTED) { delay(250); Serial.print("."); }
-  Serial.println("\n[WiFi] Connected! Open http://localhost:8180 (WS :8181)");
+  WiFi.mode(WIFI_STA);
+  WiFi.begin(ssid, password);
+  Serial.printf("\n[WiFi] Connecting to %s ", ssid);
+  unsigned long wifiStart = millis();
+  while (WiFi.status() != WL_CONNECTED &amp;&amp; millis() - wifiStart &lt; 15000) {
+    delay(250);
+    Serial.print(".");
+  }
+
+  String activeIp = "";
+  if (WiFi.status() == WL_CONNECTED) {
+    activeIp = WiFi.localIP().toString();
+    Serial.printf("\n[WiFi] Connected! Router IP: http://%s (WS Port 81)\n", activeIp.c_str());
+    updateOled(("IP: " + activeIp).c_str());
+  } else {
+    WiFi.mode(WIFI_AP);
+    WiFi.softAP("ESP32-Lab4-WS", "12345678");
+    activeIp = WiFi.softAPIP().toString();
+    Serial.printf("\n[WiFi] Router not found -&gt; AP Mode: ESP32-Lab4-WS (pass: 12345678)\n");
+    Serial.printf("[WiFi] Open Dashboard: http://%s (WS Port 81)\n", activeIp.c_str());
+    updateOled(("AP: " + activeIp).c_str());
+  }
 
   LittleFS.begin(true);
   server.on("/", []() {
@@ -432,7 +454,7 @@ void setup() {
 
   webSocket.begin();
   webSocket.onEvent(webSocketEvent);
-  updateOled("WS Ready :8180");
+  updateOled(("IP:" + activeIp).c_str());
 }
 
 void loop() {

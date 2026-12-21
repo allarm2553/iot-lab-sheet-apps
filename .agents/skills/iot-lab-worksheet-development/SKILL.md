@@ -897,3 +897,32 @@ flowchart TD
    - `.pio/build/esp32dev/firmware.bin` & `firmware.elf`: ใส่ไฟล์ Firmware ที่คอมไพล์แล้วไว้ล่วงหน้าเพื่อให้กดรันจำลอง (Play ▶) ใน VS Code ได้ทันที
 
 
+
+
+---
+
+## 16. Hardware-Verified ESP32 (IPST-WiFi) Firmware, Relay & LittleFS Standards
+
+Validated end-to-end on real **IPST-WiFi ESP32** hardware (`Labs 3.1, 3.2, 4, 4.1, 4.2, 5, 5 Dev, 6, 6.1`):
+
+1. **Unified IPST-WiFi ESP32 Pinout (Zero Conflict):**
+   - `SW1` (Toggle Relay 1 / BOOT / Hold 3s AP Config): **`GPIO 0`** (`INPUT_PULLUP`, Active LOW)
+   - `SW2` (Toggle Relay 2): **`GPIO 5`** (`INPUT_PULLUP`, Active LOW)
+   - `Relay 1` (Fan / พัดลม): **`GPIO 19`**
+   - `Relay 2` (Pump / ปั๊มน้ำ): **`GPIO 23`** (always use **Pump Relay**, not Mist Relay)
+   - `LED` (On-board Status LED): **`GPIO 18`** (NEVER use as button input)
+   - `DHT11 / DHT22`: **`GPIO 33`** | `Analog VR / KNOB-S`: **`GPIO 36`** | `OLED SSD1306 (0x3C)`: **`SDA 21 / SCL 22`**
+   - **Never use `GPIO 9`** (internal ESP32 SPI Flash). Guard switch pin initialization so `sw0Pin`/`sw1Pin` can never overwrite `fanPin`/`pumpPin`.
+2. **Real Board (`solution/`) vs Wokwi (`vscode-wokwi-template/`):**
+   - `solution/` defaults: `ssid = "iot_512"`, `password = "iot123456"`, auto-channel `WiFi.begin(ssid, password)` (never hardcode channel 6), 15s timeout with AP Fallback (`192.168.4.1`), `DHT11`, `#define RELAY_ACTIVE_LOW true`, real IP on OLED (never hardcode `localhost:8180`), call `WiFi.mode(WIFI_STA)` before `WiFi.macAddress()`, and `mqttClient.setBufferSize(512)`.
+   - `vscode-wokwi-template/` defaults: `Wokwi-GUEST`, `DHT22`, `#define RELAY_ACTIVE_LOW false`.
+3. **PlatformIO Flashing Rule (Firmware + LittleFS):**
+   - Always invoke upload and filesystem upload as **two separate commands**:
+     ```bash
+     pio run -d <dir> -e <env> --upload-port <port> -t upload && pio run -d <dir> -e <env> --upload-port <port> -t uploadfs
+     ```
+     Never combine `-t upload -t uploadfs` in a single `pio run` call (it disables PlatformIO LDF).
+4. **Dashboard & Calibration Best Practices:**
+   - **Lab 4.2:** Include an ESP32 IP Address input bar in `data/index.html` for external/GitHub Pages access; drive **Pump Relay (`GPIO 23`)** in AUTO mode from **Soil Moisture / Analog VR (`GPIO 36`)**.
+   - **Lab 6.1 Perform:** Support **ADC Min / Max Calibration** (`mapCalibratedPercent(raw, min, max)` handling both normal `min < max` and inverted `min > max` capacitive soil sensors), print Raw ADC to both Dashboard and Serial Monitor, render separate Temperature and Humidity cards for DHT, only render cards for enabled sensors, and bump `CACHE_NAME` in `sw.js` whenever updating PWA files.
+   - **Copy Code Escaping:** Inside JS template literals (backticks), escape C++ quotes as `\\"` so copied code compiles cleanly without `operator""` errors.

@@ -272,6 +272,8 @@
               </div>
               <div class="hw-fields">
                 <div class="mini-field"><label>ADC Pin (GPIO)</label><input type="number" id="pin_analog" value="36" onchange="syncConfigPreview()"></div>
+                <div class="mini-field"><label>ADC Min (0%)</label><input type="number" id="min_analog" value="0" onchange="syncConfigPreview()"></div>
+                <div class="mini-field"><label>ADC Max (100%)</label><input type="number" id="max_analog" value="4095" onchange="syncConfigPreview()"></div>
               </div>
             </div>
 
@@ -283,6 +285,8 @@
               </div>
               <div class="hw-fields">
                 <div class="mini-field"><label>ADC Pin (GPIO)</label><input type="number" id="pin_soil" value="34" onchange="syncConfigPreview()"></div>
+                <div class="mini-field"><label>ADC Min (0%/แห้ง)</label><input type="number" id="min_soil" value="0" onchange="syncConfigPreview()"></div>
+                <div class="mini-field"><label>ADC Max (100%/เปียก)</label><input type="number" id="max_soil" value="4095" onchange="syncConfigPreview()"></div>
               </div>
             </div>
 
@@ -394,7 +398,7 @@
                 <label class="switch"><input type="checkbox" id="en_sw1" checked onchange="syncConfigPreview()"><span class="slider"></span></label>
               </div>
               <div class="hw-fields">
-                <div class="mini-field"><label>GPIO Pin (INPUT_PULLUP)</label><input type="number" id="pin_sw1" value="19" onchange="syncConfigPreview()"></div>
+                <div class="mini-field"><label>GPIO Pin (INPUT_PULLUP)</label><input type="number" id="pin_sw1" value="5" onchange="syncConfigPreview()"></div>
               </div>
             </div>
 
@@ -465,8 +469,8 @@
         subTopic: document.getElementById('cfgSubTopic').value.trim() || 'esp-node/control/cmd',
         sensors: {
           dht:    { enabled: document.getElementById('en_dht').checked, type: document.getElementById('dht_type').value, pin: +document.getElementById('pin_dht').value },
-          analog: { enabled: document.getElementById('en_analog').checked, pin: +document.getElementById('pin_analog').value },
-          soil:   { enabled: document.getElementById('en_soil').checked, pin: +document.getElementById('pin_soil').value },
+          analog: { enabled: document.getElementById('en_analog').checked, pin: +document.getElementById('pin_analog').value, min: +document.getElementById('min_analog').value, max: +document.getElementById('max_analog').value },
+          soil:   { enabled: document.getElementById('en_soil').checked, pin: +document.getElementById('pin_soil').value, min: +document.getElementById('min_soil').value, max: +document.getElementById('max_soil').value },
           bme:    { enabled: document.getElementById('en_bme').checked, addr: document.getElementById('bme_addr').value, pins: document.getElementById('pin_bme').value },
           ds18:   { enabled: document.getElementById('en_ds18').checked, pin: +document.getElementById('pin_ds18').value },
           ldr:    { enabled: document.getElementById('en_ldr').checked, pin: +document.getElementById('pin_ldr').value },
@@ -495,8 +499,8 @@
       if (c.sensors) {
         const s = c.sensors;
         if (s.dht)    { document.getElementById('en_dht').checked = !!s.dht.enabled; if (s.dht.type) document.getElementById('dht_type').value = s.dht.type; if (s.dht.pin !== undefined) document.getElementById('pin_dht').value = s.dht.pin; }
-        if (s.analog) { document.getElementById('en_analog').checked = !!s.analog.enabled; if (s.analog.pin !== undefined) document.getElementById('pin_analog').value = s.analog.pin; }
-        if (s.soil)   { document.getElementById('en_soil').checked = !!s.soil.enabled; if (s.soil.pin !== undefined) document.getElementById('pin_soil').value = s.soil.pin; }
+        if (s.analog) { document.getElementById('en_analog').checked = !!s.analog.enabled; if (s.analog.pin !== undefined) document.getElementById('pin_analog').value = s.analog.pin; if (s.analog.min !== undefined) document.getElementById('min_analog').value = s.analog.min; if (s.analog.max !== undefined) document.getElementById('max_analog').value = s.analog.max; }
+        if (s.soil)   { document.getElementById('en_soil').checked = !!s.soil.enabled; if (s.soil.pin !== undefined) document.getElementById('pin_soil').value = s.soil.pin; if (s.soil.min !== undefined) document.getElementById('min_soil').value = s.soil.min; if (s.soil.max !== undefined) document.getElementById('max_soil').value = s.soil.max; }
         if (s.bme)    { document.getElementById('en_bme').checked = !!s.bme.enabled; if (s.bme.addr) document.getElementById('bme_addr').value = s.bme.addr; }
         if (s.ds18)   { document.getElementById('en_ds18').checked = !!s.ds18.enabled; if (s.ds18.pin !== undefined) document.getElementById('pin_ds18').value = s.ds18.pin; }
         if (s.ldr)    { document.getElementById('en_ldr').checked = !!s.ldr.enabled; if (s.ldr.pin !== undefined) document.getElementById('pin_ldr').value = s.ldr.pin; }
@@ -534,30 +538,33 @@
 
       const has = (k) => liveData[k] !== undefined && liveData[k] !== null;
 
-      if (cfg.sensors.dht.enabled || has('temp') || has('humidity')) {
+      if (cfg.sensors.dht.enabled) {
         const t = has('temp') ? Number(liveData.temp).toFixed(1) + ' °C' : '--.- °C';
         const h = has('humidity') ? Number(liveData.humidity).toFixed(1) + ' %' : '--.- %';
-        cards.push(`<div class="card"><div class="card-title"><span><i class="fa-solid fa-temperature-half" style="color:#38bdf8;"></i> อุณหภูมิ (${cfg.sensors.dht.type})</span><span class="badge-pin">GPIO ${cfg.sensors.dht.pin}</span></div><div class="metric-val" style="color:#38bdf8;">${t}</div><div class="metric-sub">ความชื้นสัมพัทธ์: <strong style="color:#c084fc;">${h}</strong></div></div>`);
+        cards.push(`<div class="card"><div class="card-title"><span><i class="fa-solid fa-temperature-half" style="color:#38bdf8;"></i> อุณหภูมิ (${cfg.sensors.dht.type})</span><span class="badge-pin">GPIO ${cfg.sensors.dht.pin}</span></div><div class="metric-val" style="color:#38bdf8;">${t}</div><div class="metric-sub">เซ็นเซอร์วัดอุณหภูมิอากาศ</div></div>`);
+        cards.push(`<div class="card"><div class="card-title"><span><i class="fa-solid fa-droplet" style="color:#c084fc;"></i> ความชื้นสัมพัทธ์ (${cfg.sensors.dht.type})</span><span class="badge-pin">GPIO ${cfg.sensors.dht.pin}</span></div><div class="metric-val" style="color:#c084fc;">${h}</div><div class="metric-sub">เซ็นเซอร์วัดความชื้นอากาศ</div></div>`);
       }
-      if (cfg.sensors.analog.enabled || has('analog') || has('gas') || has('vr')) {
-        const v = has('analog') ? liveData.analog : (has('gas') ? liveData.gas : (has('vr') ? liveData.vr : (has('soil') ? liveData.soil : 0)));
+      if (cfg.sensors.analog.enabled) {
+        const v = has('analog') ? liveData.analog : (has('gas') ? liveData.gas : (has('vr') ? liveData.vr : 0));
         const pct = Math.min(100, Math.max(0, Number(v)));
-        cards.push(`<div class="card"><div class="card-title"><span><i class="fa-solid fa-gauge" style="color:#fbbf24;"></i> Analog (MQ Gas / VR)</span><span class="badge-pin">GPIO ${cfg.sensors.analog.pin}</span></div><div class="metric-val" style="color:#fbbf24;">${pct.toFixed(1)} %</div><div class="progress-track"><div class="progress-fill" style="width:${pct}%;"></div></div></div>`);
+        const rawTxt = has('analogRaw') ? `Raw ADC: ${liveData.analogRaw} | Cal: ${cfg.sensors.analog.min}–${cfg.sensors.analog.max}` : `Cal: ${cfg.sensors.analog.min}–${cfg.sensors.analog.max}`;
+        cards.push(`<div class="card"><div class="card-title"><span><i class="fa-solid fa-gauge" style="color:#fbbf24;"></i> Analog (MQ Gas / VR)</span><span class="badge-pin">GPIO ${cfg.sensors.analog.pin}</span></div><div class="metric-val" style="color:#fbbf24;">${pct.toFixed(1)} %</div><div class="progress-track"><div class="progress-fill" style="width:${pct}%;"></div></div><div class="metric-sub" style="margin-top:0.4rem;">${rawTxt}</div></div>`);
       }
-      if (cfg.sensors.soil.enabled || has('soil')) {
+      if (cfg.sensors.soil.enabled) {
         const s = has('soil') ? Number(liveData.soil) : 0;
         const pct = Math.min(100, Math.max(0, s));
-        cards.push(`<div class="card"><div class="card-title"><span><i class="fa-solid fa-seedling" style="color:#4ade80;"></i> ความชื้นในดิน (Soil)</span><span class="badge-pin">GPIO ${cfg.sensors.soil.pin}</span></div><div class="metric-val" style="color:#4ade80;">${pct.toFixed(1)} %</div><div class="progress-track"><div class="progress-fill" style="width:${pct}%;background:linear-gradient(90deg,#10b981,#4ade80);"></div></div></div>`);
+        const rawTxt = has('soilRaw') ? `Raw ADC: ${liveData.soilRaw} | Cal: ${cfg.sensors.soil.min}–${cfg.sensors.soil.max}` : `Cal: ${cfg.sensors.soil.min}–${cfg.sensors.soil.max}`;
+        cards.push(`<div class="card"><div class="card-title"><span><i class="fa-solid fa-seedling" style="color:#4ade80;"></i> ความชื้นในดิน (Soil)</span><span class="badge-pin">GPIO ${cfg.sensors.soil.pin}</span></div><div class="metric-val" style="color:#4ade80;">${pct.toFixed(1)} %</div><div class="progress-track"><div class="progress-fill" style="width:${pct}%;background:linear-gradient(90deg,#10b981,#4ade80);"></div></div><div class="metric-sub" style="margin-top:0.4rem;">${rawTxt}</div></div>`);
       }
-      if (cfg.sensors.bme.enabled || has('pressure') || has('bmeTemp')) {
+      if (cfg.sensors.bme.enabled) {
         const p = has('pressure') ? Number(liveData.pressure).toFixed(1) + ' hPa' : '---.- hPa';
         cards.push(`<div class="card"><div class="card-title"><span><i class="fa-solid fa-cloud-sun" style="color:#60a5fa;"></i> ความกดอากาศ (BME280)</span><span class="badge-pin">I2C ${cfg.sensors.bme.addr}</span></div><div class="metric-val" style="color:#60a5fa;">${p}</div><div class="metric-sub">SDA/SCL: GPIO ${cfg.sensors.bme.pins}</div></div>`);
       }
-      if (cfg.sensors.ds18.enabled || has('waterTemp') || has('ds18b20')) {
+      if (cfg.sensors.ds18.enabled) {
         const wt = has('waterTemp') ? Number(liveData.waterTemp).toFixed(1) + ' °C' : (has('ds18b20') ? Number(liveData.ds18b20).toFixed(1) + ' °C' : '--.- °C');
         cards.push(`<div class="card"><div class="card-title"><span><i class="fa-solid fa-water" style="color:#22d3ee;"></i> อุณหภูมิน้ำ (DS18B20)</span><span class="badge-pin">GPIO ${cfg.sensors.ds18.pin}</span></div><div class="metric-val" style="color:#22d3ee;">${wt}</div><div class="metric-sub">1-Wire Waterproof Probe</div></div>`);
       }
-      if (cfg.sensors.ldr.enabled || has('light') || has('ldr')) {
+      if (cfg.sensors.ldr.enabled) {
         const l = has('light') ? Number(liveData.light) : (has('ldr') ? Number(liveData.ldr) : 0);
         const pct = Math.min(100, Math.max(0, l));
         cards.push(`<div class="card"><div class="card-title"><span><i class="fa-solid fa-sun" style="color:#fde047;"></i> ความสว่างแสง (LDR)</span><span class="badge-pin">GPIO ${cfg.sensors.ldr.pin}</span></div><div class="metric-val" style="color:#fde047;">${pct.toFixed(0)} %</div><div class="progress-track"><div class="progress-fill" style="width:${pct}%;background:linear-gradient(90deg,#f59e0b,#fde047);"></div></div></div>`);
@@ -597,7 +604,7 @@
             <div style="margin-top:0.2rem;display:flex;gap:0.35rem;flex-wrap:wrap;">
               <span class="badge-pin">GPIO ${cfg.actuators.pump.pin}</span>
               <span class="badge-active">Active ${cfg.actuators.pump.active}</span>
-              ${cfg.actuators.sw1.enabled ? `<span class="badge-pin">SW_PUMP: GPIO ${cfg.actuators.sw1.pin}</span>` : ''}
+              ${cfg.actuators.sw1.enabled ? `<span class="badge-pin">SW2: GPIO ${cfg.actuators.sw1.pin}</span>` : ''}
             </div>
           </div>
           <button type="button" class="btn ${state.pump ? 'btn-pump-on' : 'btn-off'}" style="min-width:105px;" onclick="toggleDevice('pump')">${state.pump ? 'PUMP: ON' : 'PUMP: OFF'}</button>

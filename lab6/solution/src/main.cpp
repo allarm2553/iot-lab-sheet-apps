@@ -46,8 +46,8 @@
   #define ADC_RESOLUTION  4095.0
 #endif
 
-// ตั้งค่าตรรกะรีเลย์: false = Active HIGH (Wokwi default), true = Active LOW (บอร์ดรีเลย์จริง / Wokwi pnp)
-#define RELAY_ACTIVE_LOW false
+// ตั้งค่าตรรกะรีเลย์: true = Active LOW (บอร์ดรีเลย์จริง / Wokwi pnp), false = Active HIGH (Wokwi default)
+#define RELAY_ACTIVE_LOW true
 #if RELAY_ACTIVE_LOW
   #define RELAY_ON  LOW
   #define RELAY_OFF HIGH
@@ -60,8 +60,8 @@ void setRelay(uint8_t pin, bool state) {
   digitalWrite(pin, state ? RELAY_ON : RELAY_OFF);
 }
 
-const char* ssid         = "Wokwi-GUEST";
-const char* password     = "";
+const char* ssid         = "iot_512";
+const char* password     = "iot123456";
 const char* mqttServer   = "broker.emqx.io";
 const int   mqttPort     = 1883;
 const char* pubTopic     = "esp-node/state";
@@ -149,11 +149,13 @@ void applyCommand(JsonDocument& doc, const char* channel) {
   if (action == "toggle_fan") {
     fanState = doc["value"].as<bool>();
     setRelay(FAN_PIN, fanState);
+    digitalWrite(LED_PIN, (fanState || pumpState) ? HIGH : LOW);
     updateOledDisplay(fanState ? "Fan: ON" : "Fan: OFF");
     broadcastDeviceState(channel);
   } else if (action == "toggle_pump") {
     pumpState = doc["value"].as<bool>();
     setRelay(PUMP_RELAY_PIN, pumpState);
+    digitalWrite(LED_PIN, (fanState || pumpState) ? HIGH : LOW);
     updateOledDisplay(pumpState ? "Pump: ON" : "Pump: OFF");
     broadcastDeviceState(channel);
   }
@@ -217,15 +219,17 @@ void setup() {
 
   WiFi.begin(ssid, password);
   while (WiFi.status() != WL_CONNECTED) { delay(400); Serial.print("."); }
+  Serial.println("\n[WiFi] Connected! IP: http://" + WiFi.localIP().toString() + " (WS :81 + Cloud MQTT)");
 
   server.onNotFound(handleFileRequest);
   server.begin();
   webSocket.begin();
   webSocket.onEvent(webSocketEvent);
 
+  mqttClient.setBufferSize(512);
   mqttClient.setServer(mqttServer, mqttPort);
   mqttClient.setCallback(mqttCallback);
-  updateOledDisplay("Hybrid Ready!");
+  updateOledDisplay(("IP:" + WiFi.localIP().toString()).c_str());
 }
 
 void loop() {
