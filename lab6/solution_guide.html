@@ -137,7 +137,7 @@
 <li><strong>Local WebSockets Server (Port 81):</strong> สื่อสารตรงกับเครื่องลูกข่าย (Clients) ในวง Wi-Fi เดียวกัน ตอบสนองทันทีแบบ 0-Latency แม้อินเทอร์เน็ตภายนอกจะล่ม</li>
 <li><strong>Cloud MQTT Client (Port 1883 / WSS:8084):</strong> เชื่อมต่อกับ Public MQTT Broker (<code>broker.emqx.io</code>) เพื่อรายงานค่าเซ็นเซอร์และรับคำสั่งจากระยะไกล</li>
 </ol>
-<div class="code-box"><div class="code-head"><span>mermaid</span><button type="button" class="btn-copy" onclick="copyText('cb_4583eg')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_4583eg">flowchart TD
+<div class="code-box"><div class="code-head"><span>mermaid</span><button type="button" class="btn-copy" onclick="copyText('cb_zvwprg')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_zvwprg">flowchart TD
     subgraph LAN [Local Area Network (ภายในบ้าน / โรงงาน)]
         DashboardLocal[Web Dashboard Local\nPort 80 / WS :81]
         ESP32[ESP32 Hybrid Node\nDHT11 + Relays + OLED]
@@ -153,11 +153,11 @@
     Broker &lt;--&gt;|MQTT over WSS :8084| DashboardCloud</pre></div>
 <hr class="divider">
 <h2>2. การเชื่อมต่อวงจรฮาร์ดแวร์</h2>
-<div class="tbl-wrap"><table><thead><tr><th>อุปกรณ์</th><th>ขาพิน ESP32 (IPST-WiFi)</th><th>ขาพิน ESP8266 (AX-WiFi)</th><th>หน้าที่การทำงาน</th></tr></thead><tbody><tr><td><strong>DHT11 Sensor</strong></td><td>GPIO 33</td><td>GPIO 2 (D4)</td><td>วัดอุณหภูมิและความชื้น</td></tr><tr><td><strong>Analog VR (Soil)</strong></td><td>GPIO 36 (VP)</td><td>A0 (ADC0)</td><td>จำลองเซ็นเซอร์ความชื้นในดิน</td></tr><tr><td><strong>Relay 1 (พัดลม)</strong></td><td><strong>GPIO 19</strong></td><td>GPIO 14 (D5)</td><td>รีเลย์ควบคุมพัดลมระบายอากาศ (OUTPUT)</td></tr><tr><td><strong>Relay 2 (พ่นหมอก)</strong></td><td><strong>GPIO 23</strong></td><td>GPIO 12 (D6)</td><td>รีเลย์ควบคุมปั๊มน้ำพ่นหมอก (OUTPUT)</td></tr><tr><td><strong>Switch 1 (SW1)</strong></td><td><strong>GPIO 0</strong></td><td>GPIO 0 (D3)</td><td>สวิตช์ปุ่มกดควบคุมพัดลม (INPUT_PULLUP)</td></tr><tr><td><strong>Switch 2 (SW2)</strong></td><td><strong>GPIO 5</strong></td><td>GPIO 2 (D4)</td><td>สวิตช์ปุ่มกดควบคุมพ่นหมอก (INPUT_PULLUP)</td></tr><tr><td><strong>OLED Display</strong></td><td>SDA: 21, SCL: 22</td><td>SDA: 4, SCL: 5</td><td>แสดงผลค่าและสถานะการเชื่อมต่อ</td></tr></tbody></table></div>
+<div class="tbl-wrap"><table><thead><tr><th>อุปกรณ์</th><th>ขาพิน ESP32 (IPST-WiFi)</th><th>ขาพิน ESP8266 (AX-WiFi)</th><th>หน้าที่การทำงาน</th></tr></thead><tbody><tr><td><strong>DHT11 Sensor</strong></td><td>GPIO 33</td><td>GPIO 2 (D4)</td><td>วัดอุณหภูมิและความชื้น</td></tr><tr><td><strong>Analog VR (Soil)</strong></td><td>GPIO 36 (VP)</td><td>A0 (ADC0)</td><td>จำลองเซ็นเซอร์ความชื้นในดิน</td></tr><tr><td><strong>Relay 1 (พัดลม)</strong></td><td><strong>GPIO 19</strong></td><td>GPIO 14 (D5)</td><td>รีเลย์ควบคุมพัดลมระบายอากาศ (OUTPUT)</td></tr><tr><td><strong>Relay 2 (ปั๊มน้ำ)</strong></td><td><strong>GPIO 23</strong></td><td>GPIO 12 (D6)</td><td>รีเลย์ควบคุมปั๊มน้ำ (OUTPUT)</td></tr><tr><td><strong>Switch 1 (SW1)</strong></td><td><strong>GPIO 0</strong></td><td>GPIO 0 (D3)</td><td>สวิตช์ปุ่มกดควบคุมพัดลม (INPUT_PULLUP)</td></tr><tr><td><strong>Switch 2 (SW2)</strong></td><td><strong>GPIO 5</strong></td><td>GPIO 2 (D4)</td><td>สวิตช์ปุ่มกดควบคุมปั๊มน้ำ (INPUT_PULLUP)</td></tr><tr><td><strong>OLED Display</strong></td><td>SDA: 21, SCL: 22</td><td>SDA: 4, SCL: 5</td><td>แสดงผลค่าและสถานะการเชื่อมต่อ</td></tr></tbody></table></div>
 <hr class="divider">
 <h2>3. ขั้นตอนที่ 1: การเขียนโปรแกรมเฟิร์มแวร์ฝั่งบอร์ด</h2>
 <h3>การประกาศตัวแปรและการจัดการพอร์ต:</h3>
-<div class="code-box"><div class="code-head"><span>cpp</span><button type="button" class="btn-copy" onclick="copyText('cb_g10877')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_g10877">#include &lt;WiFi.h&gt;
+<div class="code-box"><div class="code-head"><span>cpp</span><button type="button" class="btn-copy" onclick="copyText('cb_hhua3p')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_hhua3p">#include &lt;WiFi.h&gt;
 #include &lt;WebServer.h&gt;
 #include &lt;WebSocketsServer.h&gt;
 #include &lt;PubSubClient.h&gt;
@@ -170,7 +170,7 @@ WebSocketsServer webSocket = WebSocketsServer(81);
 WiFiClient espClient;
 PubSubClient mqttClient(espClient);</pre></div>
 <h3>การจัดการ Non-blocking Reconnect Loop ใน <code>loop()</code>:</h3>
-<div class="code-box"><div class="code-head"><span>cpp</span><button type="button" class="btn-copy" onclick="copyText('cb_a0ckbj')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_a0ckbj">void loop() {
+<div class="code-box"><div class="code-head"><span>cpp</span><button type="button" class="btn-copy" onclick="copyText('cb_2asi3w')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_2asi3w">void loop() {
   server.handleClient();
   webSocket.loop();
   
@@ -197,7 +197,7 @@ PubSubClient mqttClient(espClient);</pre></div>
 <hr class="divider">
 <h2>4. ขั้นตอนที่ 2: กลไก Bidirectional State Synchronization</h2>
 <p>เมื่อมีคำสั่งเปลี่ยนสถานะรีเลย์ (ไม่ว่าจะสั่งผ่าน Local WebSocket หรือ Cloud MQTT) ฟังก์ชัน <code>broadcastHybridState()</code> จะถูกเรียกใช้งานทันที เพื่อส่งสถานะใหม่กระจายไปให้ทุกช่องทาง:</p>
-<div class="code-box"><div class="code-head"><span>cpp</span><button type="button" class="btn-copy" onclick="copyText('cb_6kyu01')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_6kyu01">void broadcastHybridState() {
+<div class="code-box"><div class="code-head"><span>cpp</span><button type="button" class="btn-copy" onclick="copyText('cb_pia0ul')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_pia0ul">void broadcastHybridState() {
   float t = dht.readTemperature();
   float h = dht.readHumidity();
   
@@ -205,7 +205,7 @@ PubSubClient mqttClient(espClient);</pre></div>
   doc["temp"] = isnan(t) ? 0 : t;
   doc["humidity"] = isnan(h) ? 0 : h;
   doc["fan"] = fanState ? 1 : 0;
-  doc["mist"] = mistState ? 1 : 0;
+  doc["pump"] = pumpState ? 1 : 0;
   doc["mqtt"] = mqttClient.connected();
   
   String payload;
@@ -253,8 +253,8 @@ PubSubClient mqttClient(espClient);</pre></div>
  * Built on Lab 5 Full System Hardware:
  *  - DHT11 Sensor:         GPIO 33 (ESP8266: GPIO 2 / D4)
  *  - Analog VR / Soil:     GPIO 36 (ESP8266: A0)
- *  - SW0 (Toggle Fan):     GPIO 0  (INPUT_PULLUP, Active LOW)
- *  - SW1 (Toggle Pump):    GPIO 5  (INPUT_PULLUP, Active LOW)
+ *  - SW1 (Toggle Fan):     GPIO 0  (INPUT_PULLUP, Active LOW)
+ *  - SW2 (Toggle Pump):    GPIO 5  (INPUT_PULLUP, Active LOW)
  *  - Fan Output (LED/Fan): GPIO 18 หรือเลือกใช้ GPIO 19 (ESP8266: GPIO 13 / D7)
  *  - Pump Relay Output:    GPIO 23 (ESP8266: GPIO 16 / D0)
  *  - OLED SSD1306 (I2C):   SDA 21 / SCL 22 (0x3C)
@@ -277,9 +277,10 @@ PubSubClient mqttClient(espClient);</pre></div>
   #define DHTPIN          2
   #define ANALOG_PIN      A0
   #define FAN_PIN         13
+  #define LED_PIN         2    // Onboard LED (D4 / GPIO 2)
   #define PUMP_RELAY_PIN  16
-  #define SW0_PIN         0
-  #define SW1_PIN         14
+  #define SW1_PIN         0
+  #define SW2_PIN         14
   #define ADC_RESOLUTION  1023.0
 #elif defined(ESP32)
   #include &lt;WiFi.h&gt;
@@ -287,10 +288,11 @@ PubSubClient mqttClient(espClient);</pre></div>
   WebServer server(80);
   #define DHTPIN          33
   #define ANALOG_PIN      36
-  #define FAN_PIN         18    // เลือกใช้ GPIO 18 (LED บนบอร์ด) หรือเปลี่ยนเป็น 19 (GPIO 19)
+  #define FAN_PIN         19   // Relay 1: Fan (GPIO 19)
+#define LED_PIN         18   // Onboard Status LED (GPIO 18)
   #define PUMP_RELAY_PIN  23    // Relay Pump (GPIO 23)
-  #define SW0_PIN         0     // SW0 Toggle Fan
-  #define SW1_PIN         5     // SW1 Toggle Pump
+  #define SW1_PIN         0     // SW1 Toggle Fan
+  #define SW2_PIN         5     // SW2 Toggle Pump
   #define ADC_RESOLUTION  4095.0
 #endif
 
@@ -442,9 +444,11 @@ void setup() {
   #endif
   nodeId.toUpperCase();
   pinMode(FAN_PIN, OUTPUT);
+  pinMode(LED_PIN, OUTPUT);
+  digitalWrite(LED_PIN, LOW);
   pinMode(PUMP_RELAY_PIN, OUTPUT);
-  pinMode(SW0_PIN, INPUT_PULLUP);
   pinMode(SW1_PIN, INPUT_PULLUP);
+  pinMode(SW2_PIN, INPUT_PULLUP);
   setRelay(FAN_PIN, false);
   setRelay(PUMP_RELAY_PIN, false);
 
@@ -494,34 +498,34 @@ void loop() {
   }
   if (mqttClient.connected()) mqttClient.loop();
 
-  // SW0 (GPIO 0) Toggle Fan + Instant WS &amp; MQTT Sync
+  // SW1 (GPIO 0) Toggle Fan + Instant WS &amp; MQTT Sync
   static bool lastSw0 = HIGH, currSw0 = HIGH;
   static unsigned long deb0 = 0;
-  bool r0 = digitalRead(SW0_PIN);
+  bool r0 = digitalRead(SW1_PIN);
   if (r0 != lastSw0) deb0 = millis();
   if ((millis() - deb0) &gt; 50 &amp;&amp; r0 != currSw0) {
     currSw0 = r0;
     if (currSw0 == LOW) {
       fanState = !fanState; toggleCount++;
       setRelay(FAN_PIN, fanState);
-      updateOledDisplay(fanState ? "SW0: Fan ON" : "SW0: Fan OFF");
-      broadcastDeviceState("SW0");
+      updateOledDisplay(fanState ? "SW1: Fan ON" : "SW1: Fan OFF");
+      broadcastDeviceState("SW1");
     }
   }
   lastSw0 = r0;
 
-  // SW1 (GPIO 5) Toggle Pump Relay (GPIO 23) + Instant WS &amp; MQTT Sync
+  // SW2 (GPIO 5) Toggle Pump Relay (GPIO 23) + Instant WS &amp; MQTT Sync
   static bool lastSw1 = HIGH, currSw1 = HIGH;
   static unsigned long deb1 = 0;
-  bool r1 = digitalRead(SW1_PIN);
+  bool r1 = digitalRead(SW2_PIN);
   if (r1 != lastSw1) deb1 = millis();
   if ((millis() - deb1) &gt; 50 &amp;&amp; r1 != currSw1) {
     currSw1 = r1;
     if (currSw1 == LOW) {
       pumpState = !pumpState; toggleCount++;
       setRelay(PUMP_RELAY_PIN, pumpState);
-      updateOledDisplay(pumpState ? "SW1: Pump ON" : "SW1: Pump OFF");
-      broadcastDeviceState("SW1");
+      updateOledDisplay(pumpState ? "SW2: Pump ON" : "SW2: Pump OFF");
+      broadcastDeviceState("SW2");
     }
   }
   lastSw1 = r1;

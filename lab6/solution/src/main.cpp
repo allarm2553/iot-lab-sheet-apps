@@ -3,8 +3,8 @@
  * Built on Lab 5 Full System Hardware:
  *  - DHT11 Sensor:         GPIO 33 (ESP8266: GPIO 2 / D4)
  *  - Analog VR / Soil:     GPIO 36 (ESP8266: A0)
- *  - SW0 (Toggle Fan):     GPIO 0  (INPUT_PULLUP, Active LOW)
- *  - SW1 (Toggle Pump):    GPIO 5  (INPUT_PULLUP, Active LOW)
+ *  - SW1 (Toggle Fan):     GPIO 0  (INPUT_PULLUP, Active LOW)
+ *  - SW2 (Toggle Pump):    GPIO 5  (INPUT_PULLUP, Active LOW)
  *  - Fan Output (LED/Fan): GPIO 18 หรือเลือกใช้ GPIO 19 (ESP8266: GPIO 13 / D7)
  *  - Pump Relay Output:    GPIO 23 (ESP8266: GPIO 16 / D0)
  *  - OLED SSD1306 (I2C):   SDA 21 / SCL 22 (0x3C)
@@ -27,9 +27,10 @@
   #define DHTPIN          2
   #define ANALOG_PIN      A0
   #define FAN_PIN         13
+  #define LED_PIN         2    // Onboard LED (D4 / GPIO 2)
   #define PUMP_RELAY_PIN  16
-  #define SW0_PIN         0
-  #define SW1_PIN         14
+  #define SW1_PIN         0
+  #define SW2_PIN         14
   #define ADC_RESOLUTION  1023.0
 #elif defined(ESP32)
   #include <WiFi.h>
@@ -37,10 +38,11 @@
   WebServer server(80);
   #define DHTPIN          33
   #define ANALOG_PIN      36
-  #define FAN_PIN         18    // เลือกใช้ GPIO 18 (LED บนบอร์ด) หรือเปลี่ยนเป็น 19 (GPIO 19)
+  #define FAN_PIN         19   // Relay 1: Fan (GPIO 19)
+#define LED_PIN         18   // Onboard Status LED (GPIO 18)
   #define PUMP_RELAY_PIN  23    // Relay Pump (GPIO 23)
-  #define SW0_PIN         0     // SW0 Toggle Fan
-  #define SW1_PIN         5     // SW1 Toggle Pump
+  #define SW1_PIN         0     // SW1 Toggle Fan
+  #define SW2_PIN         5     // SW2 Toggle Pump
   #define ADC_RESOLUTION  4095.0
 #endif
 
@@ -192,9 +194,11 @@ void setup() {
   #endif
   nodeId.toUpperCase();
   pinMode(FAN_PIN, OUTPUT);
+  pinMode(LED_PIN, OUTPUT);
+  digitalWrite(LED_PIN, LOW);
   pinMode(PUMP_RELAY_PIN, OUTPUT);
-  pinMode(SW0_PIN, INPUT_PULLUP);
   pinMode(SW1_PIN, INPUT_PULLUP);
+  pinMode(SW2_PIN, INPUT_PULLUP);
   setRelay(FAN_PIN, false);
   setRelay(PUMP_RELAY_PIN, false);
 
@@ -244,34 +248,34 @@ void loop() {
   }
   if (mqttClient.connected()) mqttClient.loop();
 
-  // SW0 (GPIO 0) Toggle Fan + Instant WS & MQTT Sync
+  // SW1 (GPIO 0) Toggle Fan + Instant WS & MQTT Sync
   static bool lastSw0 = HIGH, currSw0 = HIGH;
   static unsigned long deb0 = 0;
-  bool r0 = digitalRead(SW0_PIN);
+  bool r0 = digitalRead(SW1_PIN);
   if (r0 != lastSw0) deb0 = millis();
   if ((millis() - deb0) > 50 && r0 != currSw0) {
     currSw0 = r0;
     if (currSw0 == LOW) {
       fanState = !fanState; toggleCount++;
       setRelay(FAN_PIN, fanState);
-      updateOledDisplay(fanState ? "SW0: Fan ON" : "SW0: Fan OFF");
-      broadcastDeviceState("SW0");
+      updateOledDisplay(fanState ? "SW1: Fan ON" : "SW1: Fan OFF");
+      broadcastDeviceState("SW1");
     }
   }
   lastSw0 = r0;
 
-  // SW1 (GPIO 5) Toggle Pump Relay (GPIO 23) + Instant WS & MQTT Sync
+  // SW2 (GPIO 5) Toggle Pump Relay (GPIO 23) + Instant WS & MQTT Sync
   static bool lastSw1 = HIGH, currSw1 = HIGH;
   static unsigned long deb1 = 0;
-  bool r1 = digitalRead(SW1_PIN);
+  bool r1 = digitalRead(SW2_PIN);
   if (r1 != lastSw1) deb1 = millis();
   if ((millis() - deb1) > 50 && r1 != currSw1) {
     currSw1 = r1;
     if (currSw1 == LOW) {
       pumpState = !pumpState; toggleCount++;
       setRelay(PUMP_RELAY_PIN, pumpState);
-      updateOledDisplay(pumpState ? "SW1: Pump ON" : "SW1: Pump OFF");
-      broadcastDeviceState("SW1");
+      updateOledDisplay(pumpState ? "SW2: Pump ON" : "SW2: Pump OFF");
+      broadcastDeviceState("SW2");
     }
   }
   lastSw1 = r1;

@@ -145,7 +145,7 @@
 </ol>
 <hr class="divider">
 <h2>🔌 การต่อวงจรและพินฮาร์ดแวร์ (Hardware Pinouts &amp; Wiring)</h2>
-<div class="tbl-wrap"><table><thead><tr><th>อุปกรณ์ / โมดูล</th><th>พิน / สัญญาณ</th><th>บอร์ด ESP32 (IPST-WiFi)</th><th>บอร์ด ESP8266 (AX-WiFi)</th><th>รายละเอียด / หมายเหตุ</th></tr></thead><tbody><tr><td><strong>Switch Button (สวิตช์ปุ่มกด)</strong></td><td>SW / Input</td><td><code>GPIO 0</code> (ปุ่ม SW1 บนบอร์ด)</td><td><code>GPIO 0 / D3</code> (ปุ่ม FLASH บนบอร์ด)</td><td>วงจรแบบ Active LOW (มี Pull-up ในตัว)</td></tr><tr><td><strong>LED / Relay 1 (พัดลม / สถานะ)</strong></td><td>VCC</td><td><code>5V</code> (หรือ <code>3.3V</code> สำหรับ LED)</td><td><code>5V</code> (หรือ <code>3.3V</code> สำหรับ LED)</td><td>ไฟเลี้ยง 5V สำหรับคอยล์รีเลย์</td></tr><tr><td></td><td>GND</td><td><code>GND</code></td><td><code>GND</code></td><td>กราวด์ร่วม</td></tr><tr><td></td><td>IN / Signal</td><td><code>GPIO 18</code> (LED) หรือ <code>GPIO 5</code> (Relay)</td><td><code>GPIO 2 / D4</code> (LED Built-in) หรือ <code>GPIO 13 / D7</code> (Relay)</td><td>ควบคุมเปิด-ปิด (Active HIGH)</td></tr><tr><td><strong>Relay 2 (ปั๊มน้ำ / พ่นหมอก - Challenge)</strong></td><td>VCC</td><td><code>5V</code></td><td><code>5V</code></td><td>ไฟเลี้ยง 5V สำหรับคอยล์รีเลย์</td></tr><tr><td></td><td>GND</td><td><code>GND</code></td><td><code>GND</code></td><td>กราวด์ร่วม</td></tr><tr><td></td><td>IN / Signal</td><td><code>GPIO 23 / พอร์ต 23</code></td><td><code>GPIO 16 / D0</code></td><td>ควบคุมเปิด-ปิดในโจทย์ท้าทาย (Active HIGH)</td></tr></tbody></table></div>
+<div class="tbl-wrap"><table><thead><tr><th>อุปกรณ์ / โมดูล</th><th>พิน / สัญญาณ</th><th>บอร์ด ESP32 (IPST-WiFi)</th><th>บอร์ด ESP8266 (AX-WiFi)</th><th>รายละเอียด / หมายเหตุ</th></tr></thead><tbody><tr><td><strong>Switch Button (สวิตช์ปุ่มกด)</strong></td><td>SW / Input</td><td><code>GPIO 0</code> (ปุ่ม SW1 บนบอร์ด)</td><td><code>GPIO 0 / D3</code> (ปุ่ม FLASH บนบอร์ด)</td><td>วงจรแบบ Active LOW (มี Pull-up ในตัว)</td></tr><tr><td><strong>LED / Relay 1 (พัดลม / สถานะ)</strong></td><td>VCC</td><td><code>5V</code> (หรือ <code>3.3V</code> สำหรับ LED)</td><td><code>5V</code> (หรือ <code>3.3V</code> สำหรับ LED)</td><td>ไฟเลี้ยง 5V สำหรับคอยล์รีเลย์</td></tr><tr><td></td><td>GND</td><td><code>GND</code></td><td><code>GND</code></td><td>กราวด์ร่วม</td></tr><tr><td></td><td>IN / Signal</td><td><code>GPIO 18</code> (LED) หรือ <code>GPIO 5</code> (Relay)</td><td><code>GPIO 2 / D4</code> (LED Built-in) หรือ <code>GPIO 13 / D7</code> (Relay)</td><td>ควบคุมเปิด-ปิด (Active HIGH)</td></tr><tr><td><strong>Relay 2 (ปั๊มน้ำ / ปั๊มน้ำ - Challenge)</strong></td><td>VCC</td><td><code>5V</code></td><td><code>5V</code></td><td>ไฟเลี้ยง 5V สำหรับคอยล์รีเลย์</td></tr><tr><td></td><td>GND</td><td><code>GND</code></td><td><code>GND</code></td><td>กราวด์ร่วม</td></tr><tr><td></td><td>IN / Signal</td><td><code>GPIO 23 / พอร์ต 23</code></td><td><code>GPIO 16 / D0</code></td><td>ควบคุมเปิด-ปิดในโจทย์ท้าทาย (Active HIGH)</td></tr></tbody></table></div>
 <hr class="divider">
 <h2>🛠️ ตารางการตรวจวินิจฉัยและแก้ปัญหา (Troubleshooting Matrix)</h2>
 <div class="tbl-wrap"><table><thead><tr><th>อาการที่พบ (Symptom)</th><th>สาเหตุที่แท้จริง (Root Cause)</th><th>แนวทางแก้ไข (Solution)</th></tr></thead><tbody><tr><td><strong>สวิตช์ติดๆ ดับๆ สลับสถานะเองแม้ไม่ได้แตะ</strong></td><td>ไม่ได้เปิด Pull-up (ใช้ <code>pinMode(pin, INPUT)</code> ธรรมดา) ทำให้ขาอยู่ในสถานะสัญญาณลอย (Floating State)</td><td>แก้ไขเป็น <code>pinMode(pin, INPUT_PULLUP);</code></td></tr><tr><td><strong>กดปุ่ม 1 ครั้ง แต่วงจรนับว่ากด 2-3 ครั้ง</strong></td><td>เกิดการสั่นของหน้าสัมผัสโลหะ (Mechanical Contact Bouncing)</td><td>เพิ่มกลไก Debounce ด้วย <code>millis()</code> โดยกำหนด <code>debounceDelay = 50ms</code></td></tr><tr><td><strong>ใช้ <code>delay(50)</code> แล้วระบบหน่วง หรือ WiFi หลุด</strong></td><td>คำสั่ง <code>delay()</code> เป็นแบบ Blocking หยุดการทำงานของ CPU ทั้งหมด</td><td>ปรับใช้ Non-blocking Timer ด้วย <code>millis()</code> เพื่อให้ซีพียูทำงานอื่นควบคู่ได้</td></tr><tr><td><strong>กดปุ่มค้างแล้วระบบรันคำสั่ง Reset ซ้ำๆ วนลูป</strong></td><td>ขาดตัวแปร Lock Flag ในขณะที่กดค้าง</td><td>เพิ่ม <code>bool longPressTriggered = true;</code> เมื่อรันคำสั่งแล้ว และรีเซ็ตเป็น <code>false</code> เมื่อปล่อยปุ่ม</td></tr></tbody></table></div>
@@ -155,19 +155,19 @@
 <ul>
 <li><strong>ช่องที่ 1 &amp; 2:</strong> กำหนดโหมดพินสวิตช์และรีเลย์:</li>
 </ul>
-<div class="code-box"><div class="code-head"><span>cpp</span><button type="button" class="btn-copy" onclick="copyText('cb_6fonpa')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_6fonpa">  pinMode(BUTTON_PIN, INPUT_PULLUP);
+<div class="code-box"><div class="code-head"><span>cpp</span><button type="button" class="btn-copy" onclick="copyText('cb_t1i9v9')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_t1i9v9">  pinMode(BUTTON_PIN, INPUT_PULLUP);
   pinMode(RELAY_PIN, OUTPUT);</pre></div>
 <ul>
 <li><strong>ช่องที่ 3 &amp; 4:</strong> ตรวจจับเมื่อมีอีเวนต์กดปุ่มลง และสลับสถานะ:</li>
 </ul>
-<div class="code-box"><div class="code-head"><span>cpp</span><button type="button" class="btn-copy" onclick="copyText('cb_awze84')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_awze84">  if (currentButtonState == LOW) {
+<div class="code-box"><div class="code-head"><span>cpp</span><button type="button" class="btn-copy" onclick="copyText('cb_bxuwee')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_bxuwee">  if (currentButtonState == LOW) {
     relayState = !relayState;
     digitalWrite(RELAY_PIN, relayState);
   }</pre></div>
 <ul>
 <li><strong>ช่องที่ 5:</strong> สั่งปิดรีเลย์เมื่อกดค้าง:</li>
 </ul>
-<div class="code-box"><div class="code-head"><span>cpp</span><button type="button" class="btn-copy" onclick="copyText('cb_bhj7ez')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_bhj7ez">  digitalWrite(RELAY_PIN, LOW);</pre></div>
+<div class="code-box"><div class="code-head"><span>cpp</span><button type="button" class="btn-copy" onclick="copyText('cb_2ddcfg')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_2ddcfg">  digitalWrite(RELAY_PIN, LOW);</pre></div>
 <hr class="divider">
 <h3>2. เฉลยแบบทดสอบแบบเลือกตอบ 5 ข้อ (Multiple Choice Quiz Answers)</h3>
 <div class="tbl-wrap"><table><thead><tr><th>ข้อที่</th><th>หัวข้อคำถาม</th><th>ตัวเลือกที่ถูกต้อง</th><th>คำอธิบายและเหตุผลเชิงวิชาการ</th></tr></thead><tbody><tr><td><strong>1</strong></td><td>ลอจิกและระดับแรงดันของ <code>INPUT_PULLUP</code></td><td><strong>ค. ยังไม่กดเป็น HIGH (3.3V), เมื่อกดเป็น LOW (0V)</strong></td><td>ตัวต้านทานพูลอัปภายในดึงแรงดันไว้ที่ 3.3V เมื่อกดสวิตช์หน้าสัมผัสจะต่อลงกราวด์ (0V) จึงทำงานแบบ Active-LOW</td></tr><tr><td><strong>2</strong></td><td>สาเหตุและผลกระทบของ Contact Bouncing</td><td><strong>ก. แผ่นโลหะสปริงตัวเด้งสั่นช่วง 5–20ms</strong></td><td>ความเร็วของไมโครคอนโทรลเลอร์สูงระดับไมโครวินาที จึงตรวจจับการสั่นช่วงสั้นๆ เป็นการกดปุ่มหลายครั้ง</td></tr><tr><td><strong>3</strong></td><td>ข้อเสียของการใช้ <code>delay()</code> ทำ Debounce</td><td><strong>ข. เป็น Blocking Code ที่หยุดการทำงานของ CPU</strong></td><td>การใช้ <code>delay()</code> ขัดขวางการทำงานของ Background Tasks, Watchdog Timer, และการสื่อสารเครือข่าย WiFi</td></tr><tr><td><strong>4</strong></td><td>เงื่อนไขตรวจจับสัญญาณขอบขาลง (Falling Edge)</td><td><strong>ข. <code>lastState</code> เป็น HIGH และ <code>currentState</code> เปลี่ยนเป็น LOW</strong></td><td>ขอบขาลงแสดงถึงจังหวะเวลาที่แรงดันเปลี่ยนจาก 3.3V ลงสู่ 0V ซึ่งคือจังหวะที่ผู้ใช้เพิ่งกดปุ่มลงพอดี</td></tr><tr><td><strong>5</strong></td><td>ประโยชน์ของ Flag <code>longPressTriggered</code></td><td><strong>ง. ล็อคไม่ให้ประมวลผล Reset ซ้ำขณะยังกดค้าง</strong></td><td>ป้องกันไม่ให้โค้ดสั่ง Reset ซ้ำทุกๆ 10-20ms ในรอบลูป ช่วยให้ระบบทำคำสั่งเพียง 1 ครั้งต่อการกดค้าง 1 รอบ</td></tr></tbody></table></div>
@@ -184,7 +184,7 @@
 <p>เขียนโค้ดภาษา C++ ปรับปรุงตรรกะในฟังก์ชัน <code>loop()</code> ให้มีคุณสมบัติต่อไปนี้ครบถ้วน:</p>
 <ol>
 <li><strong>Toggle Count:</strong> นับจำนวนครั้งการกดสวิตช์สลับสถานะ Relay 1 (พัดลม)</li>
-<li><strong>Mist Relay Trigger:</strong> เมื่อกดสวิตช์ครบ 3 ครั้ง ให้เปิดการทำงานของ Relay 2 (ปั๊มพ่นหมอก - GPIO 23)</li>
+<li><strong>Pump Relay Trigger:</strong> เมื่อกดสวิตช์ครบ 3 ครั้ง ให้เปิดการทำงานของ Relay 2 (ปั๊มน้ำ - GPIO 23)</li>
 <li><strong>Long Press Reset:</strong> เมื่อกดปุ่มค้างไว้นานกว่า 2 วินาที ให้สั่งปิดดับรีเลย์ทั้งสองตัวพร้อมกันทันที (Safe State) และรีเซ็ตตัวนับเป็น 0 พร้อมส่งข้อความแจ้งเตือนทาง Serial Monitor</li>
 </ol>
 
@@ -206,7 +206,7 @@
  *  - Interfacing Push Button switch with software debounce (non-blocking millis).
  *  - Single-click toggle Relay 1 (Fan) on button press.
  *  - Challenge: 
- *    - Keeps count of button toggles. On the 3rd press, turns ON Relay 2 (Pump/Mist).
+ *    - Keeps count of button toggles. On the 3rd press, turns ON Relay 2 (Pump).
  *    - Detects Long Press (held down &gt; 2000ms) to shut down and reset all loads.
  *  - Macro abstraction (RELAY_ON / RELAY_OFF) for Active-HIGH / Active-LOW compatibility.
  *  - Cross-platform support (ESP32 IPST-WiFi &amp; ESP8266 AX-WiFi).
@@ -221,13 +221,13 @@
 #define BOARD_NAME      "ESP8266 (AX-WiFi / NodeMCU)"
 #define BUTTON_PIN      0            // D3 / GPIO 0 (ปุ่ม FLASH บนบอร์ด)
 #define FAN_RELAY_PIN   13           // D7 / GPIO 13 สำหรับ AX-WiFi
-#define MIST_RELAY_PIN  16           // D0 / GPIO 16 สำหรับ AX-WiFi
+#define PUMP_RELAY_PIN  16           // D0 / GPIO 16 สำหรับ AX-WiFi
 #define ALERT_LED_PIN   2            // Onboard LED (GPIO 2 / D4)
 #elif defined(ESP32)
 #define BOARD_NAME      "ESP32 (IPST-WiFi / DevKit)"
 #define BUTTON_PIN      0            // GPIO 0 (ปุ่ม SW1 บนบอร์ด หรือ Push Button)
-#define FAN_RELAY_PIN   5            // พอร์ต 5 สำหรับ IPST-WiFi
-#define MIST_RELAY_PIN  23           // พอร์ต 23 สำหรับ IPST-WiFi
+#define FAN_RELAY_PIN   19            // GPIO 19 สำหรับ IPST-WiFi
+#define PUMP_RELAY_PIN  23           // พอร์ต 23 สำหรับ IPST-WiFi
 #define ALERT_LED_PIN   18           // Onboard LED (GPIO 18)
 #endif
 
@@ -248,7 +248,7 @@ bool longPressTriggered = false;
 
 // Relay and count states
 bool fanState = false;
-bool mistState = false;
+bool pumpState = false;
 int toggleCount = 0;
 
 void setup() {
@@ -258,19 +258,19 @@ void setup() {
   // 1. ตั้งค่า INPUT_PULLUP สำหรับสวิตช์ปุ่มกด และ OUTPUT สำหรับขารีเลย์
   pinMode(BUTTON_PIN, INPUT_PULLUP);
   pinMode(FAN_RELAY_PIN, OUTPUT);
-  pinMode(MIST_RELAY_PIN, OUTPUT);
+  pinMode(PUMP_RELAY_PIN, OUTPUT);
   pinMode(ALERT_LED_PIN, OUTPUT);
   
   // กำหนดสถานะเริ่มต้นที่ปลอดภัย (Safe Initial State)
   digitalWrite(FAN_RELAY_PIN, RELAY_OFF);
-  digitalWrite(MIST_RELAY_PIN, RELAY_OFF);
+  digitalWrite(PUMP_RELAY_PIN, RELAY_OFF);
   digitalWrite(ALERT_LED_PIN, LOW);
   
   Serial.println("=================================================");
   Serial.println(" Lab 1.1: Digital Inputs &amp; Debouncing Initialized");
   Serial.printf(" Board : %s\n", BOARD_NAME);
   Serial.printf(" Button: GPIO %d (INPUT_PULLUP)\n", BUTTON_PIN);
-  Serial.printf(" Relays: Fan=GPIO %d, Mist=GPIO %d\n", FAN_RELAY_PIN, MIST_RELAY_PIN);
+  Serial.printf(" Relays: Fan=GPIO %d, Pump=GPIO %d\n", FAN_RELAY_PIN, PUMP_RELAY_PIN);
   Serial.println("=================================================");
 }
 
@@ -301,11 +301,11 @@ void loop() {
         Serial.printf("&gt;&gt; [BUTTON CLICK] Toggle #%d | Fan Relay: %s\n", 
                       toggleCount, fanState ? "ON" : "OFF");
         
-        // โจทย์ท้าทาย: เมื่อกด Toggle ครบ 3 ครั้ง ให้เปิดการทำงานของ Relay 2 (Mist Pump)
+        // โจทย์ท้าทาย: เมื่อกด Toggle ครบ 3 ครั้ง ให้เปิดการทำงานของ Relay 2 (Pump Relay)
         if (toggleCount == 3) {
-          mistState = true;
-          digitalWrite(MIST_RELAY_PIN, RELAY_ON);
-          Serial.println("&gt;&gt; [CHALLENGE TRIGGERED] กดครบ 3 ครั้ง -&gt; เปิดปั๊มพ่นหมอก (Mist Relay ON)");
+          pumpState = true;
+          digitalWrite(PUMP_RELAY_PIN, RELAY_ON);
+          Serial.println("&gt;&gt; [CHALLENGE TRIGGERED] กดครบ 3 ครั้ง -&gt; เปิดปั๊มน้ำ (Pump Relay ON)");
         }
       }
     }
@@ -318,11 +318,11 @@ void loop() {
       
       // เมื่อกดค้างครบ 2 วินาที: สั่ง Safe Reset ปิดรีเลย์ทุกตัว และล้างตัวนับ
       fanState = false;
-      mistState = false;
+      pumpState = false;
       toggleCount = 0;
       
       digitalWrite(FAN_RELAY_PIN, RELAY_OFF);
-      digitalWrite(MIST_RELAY_PIN, RELAY_OFF);
+      digitalWrite(PUMP_RELAY_PIN, RELAY_OFF);
       
       // กระพริบไฟเตือน Reset
       digitalWrite(ALERT_LED_PIN, HIGH);

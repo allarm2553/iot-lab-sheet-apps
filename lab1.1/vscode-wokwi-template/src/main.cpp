@@ -9,12 +9,12 @@
 #if defined(ESP8266)
   #define BUTTON_PIN      0   // D3 (ปุ่ม FLASH บนบอร์ด AX-WiFi)
   #define FAN_RELAY_PIN  13   // D7 (Relay 1 - พัดลม)
-  #define MIST_RELAY_PIN 16   // D0 (Relay 2 - ปั๊มพ่นหมอก)
+  #define PUMP_RELAY_PIN 16   // D0 (Relay 2 - ปั๊มน้ำ)
   #define ONBOARD_LED     2   // D4 (LED Built-in)
 #else
   #define BUTTON_PIN      0   // GPIO 0 (ปุ่ม BOOT / SW1 บนบอร์ด ESP32)
-  #define FAN_RELAY_PIN   5   // GPIO 5 (Relay 1 - พัดลม)
-  #define MIST_RELAY_PIN 23   // GPIO 23 (Relay 2 - ปั๊มพ่นหมอก)
+  #define FAN_RELAY_PIN   19   // GPIO 19 (Relay 1 - พัดลม)
+  #define PUMP_RELAY_PIN 23   // GPIO 23 (Relay 2 - ปั๊มน้ำ)
   #define ONBOARD_LED    18   // GPIO 18 (LED Built-in / Indicator)
 #endif
 
@@ -37,7 +37,7 @@ void setRelay(uint8_t pin, bool state) {
 
 // --- Global Variables for State Machine & Debounce ---
 bool fanRelayState = false;
-bool mistRelayState = false;
+bool pumpRelayState = false;
 int toggleCount = 0;
 
 int lastButtonState = HIGH;      // สถานะปุ่มรอบก่อนหน้า (สำหรับตรวจจับการสั่น)
@@ -62,12 +62,12 @@ void setup() {
 
   // 2. ตั้งค่าโหมดพินรีเลย์และ LED เป็น OUTPUT
   pinMode(FAN_RELAY_PIN, OUTPUT);
-  pinMode(MIST_RELAY_PIN, OUTPUT);
+  pinMode(PUMP_RELAY_PIN, OUTPUT);
   pinMode(ONBOARD_LED, OUTPUT);
 
   // 3. เริ่มต้นด้วยการปิดโหลดทั้งหมดอย่างปลอดภัย
   setRelay(FAN_RELAY_PIN, false);
-  setRelay(MIST_RELAY_PIN, false);
+  setRelay(PUMP_RELAY_PIN, false);
   digitalWrite(ONBOARD_LED, LOW);
 }
 
@@ -100,10 +100,10 @@ void loop() {
         // -------------------------------------------------------------
 
         // -------------------------------------------------------------
-        // 🏆 TODO 2 (Grand Challenge): หากกดครบ 3 ครั้ง ให้เปิด Relay 2 (Mist)
+        // 🏆 TODO 2 (Grand Challenge): หากกดครบ 3 ครั้ง ให้เปิด Relay 2 (Pump)
         // if (toggleCount >= 3) {
-        //   mistRelayState = true;
-        //   setRelay(MIST_RELAY_PIN, true);
+        //   pumpRelayState = true;
+        //   setRelay(PUMP_RELAY_PIN, true);
         // }
         // -------------------------------------------------------------
 
@@ -111,13 +111,13 @@ void loop() {
         Serial.printf("[STATUS] Button: LOW | PressCount: %d | Relay1: %s | Relay2: %s\n",
                       toggleCount,
                       fanRelayState ? "ON" : "OFF",
-                      mistRelayState ? "ON" : "OFF");
+                      pumpRelayState ? "ON" : "OFF");
       } else {
         // เมื่อปล่อยปุ่ม (Rising Edge: LOW -> HIGH)
         Serial.printf("[STATUS] Button: HIGH | PressCount: %d | Relay1: %s | Relay2: %s\n",
                       toggleCount,
                       fanRelayState ? "ON" : "OFF",
-                      mistRelayState ? "ON" : "OFF");
+                      pumpRelayState ? "ON" : "OFF");
       }
     }
   }
@@ -134,9 +134,9 @@ void loop() {
     if ((millis() - buttonPressTime) > longPressDuration) {
       longPressTriggered = true;
       fanRelayState = false;
-      mistRelayState = false;
+      pumpRelayState = false;
       setRelay(FAN_RELAY_PIN, false);
-      setRelay(MIST_RELAY_PIN, false);
+      setRelay(PUMP_RELAY_PIN, false);
       digitalWrite(ONBOARD_LED, LOW);
       toggleCount = 0;
 

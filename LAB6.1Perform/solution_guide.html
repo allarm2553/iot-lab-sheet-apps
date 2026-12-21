@@ -129,7 +129,7 @@
 </ol>
 <hr class="divider">
 <h2>🏗️ โครงสร้างของระบบ (System Architecture)</h2>
-<div class="code-box"><div class="code-head"><span>code</span><button type="button" class="btn-copy" onclick="copyText('cb_bvklfi')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_bvklfi">                       ┌───────────────────────────────┐
+<div class="code-box"><div class="code-head"><span>code</span><button type="button" class="btn-copy" onclick="copyText('cb_e1fh92')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_e1fh92">                       ┌───────────────────────────────┐
                        │     LittleFS Flash Memory     │
                        │         (/config.json)        │
                        └───────────────┬───────────────┘
@@ -146,7 +146,7 @@
             └─────────────────────┘         └─────────────────────┘</pre></div>
 <hr class="divider">
 <h2>⚙️ พารามิเตอร์ที่สามารถกำหนดค่าผ่าน <code>config.html</code></h2>
-<div class="tbl-wrap"><table><thead><tr><th>กลุ่มการตั้งค่า</th><th>พารามิเตอร์</th><th>คำอธิบาย</th><th>ค่าเริ่มต้น (Default)</th></tr></thead><tbody><tr><td><strong>Wi-Fi</strong></td><td><code>ssid</code></td><td>ชื่อสัญญาณเครือข่าย Wi-Fi</td><td><code>iot_512</code></td></tr><tr><td></td><td><code>password</code></td><td>รหัสผ่าน Wi-Fi</td><td><code>iot123456</code></td></tr><tr><td><strong>MQTT</strong></td><td><code>mqttServer</code></td><td>URL หรือ IP ของ MQTT Broker</td><td><code>broker.emqx.io</code></td></tr><tr><td></td><td><code>mqttPort</code></td><td>พอร์ตเชื่อมต่อ MQTT</td><td><code>1883</code></td></tr><tr><td></td><td><code>mqttUser</code></td><td>Username สำหรับยืนยันตัวตน</td><td><code>elec</code></td></tr><tr><td></td><td><code>mqttPassword</code></td><td>Password สำหรับยืนยันตัวตน</td><td><code>elec1234</code></td></tr><tr><td></td><td><code>topicPrefix</code></td><td>Namespace แบ่งกลุ่ม MQTT</td><td><code>allarm-iot</code></td></tr><tr><td><strong>Core Hardware</strong></td><td><code>dhtType</code></td><td>ชนิดของเซ็นเซอร์อุณหภูมิ/ความชื้น</td><td><code>11</code> (DHT11) หรือ <code>22</code> (DHT22)</td></tr><tr><td></td><td><code>dhtPin</code></td><td>ขา GPIO ต่อ Data เซ็นเซอร์ DHT</td><td><code>GPIO 33</code> (IPST-WiFi)</td></tr><tr><td></td><td><code>analogPin</code></td><td>ขา GPIO รับค่าแอนะล็อก MQ Gas / VR</td><td><code>GPIO 36</code> (VP)</td></tr><tr><td></td><td><code>fanRelayPin</code></td><td>ขา GPIO ขับรีเลย์พัดลม</td><td><code>GPIO 5</code></td></tr><tr><td></td><td><code>mistRelayPin</code></td><td>ขา GPIO ขับรีเลย์พ่นหมอก</td><td><code>GPIO 23</code></td></tr><tr><td></td><td><code>fanButtonPin</code></td><td>ขา GPIO สวิตช์ปุ่มกดพัดลม (SW_FAN ใช้ร่วมกับ Reset กดค้าง 3s)</td><td><code>GPIO 0</code></td></tr><tr><td></td><td><code>mistButtonPin</code></td><td>ขา GPIO สวิตช์ปุ่มกดพ่นหมอก (SW_MIST)</td><td><code>GPIO 19</code></td></tr><tr><td></td><td><code>resetButtonPin</code></td><td>ขา GPIO ปุ่ม Factory Reset (กดค้าง $\ge 3$s)</td><td><code>GPIO 0</code> (Flash)</td></tr><tr><td><strong>Extension Sensors</strong></td><td><code>soilPin</code></td><td>ขา ADC วัดความชื้นในดิน</td><td><code>GPIO 34</code></td></tr><tr><td></td><td><code>bmeAddress</code></td><td>I2C Address โมดูล BME280</td><td><code>0x76</code> หรือ <code>0x77</code></td></tr><tr><td></td><td><code>ds18b20Pin</code></td><td>ขา 1-Wire วัดอุณหภูมิน้ำ</td><td><code>GPIO 4</code></td></tr><tr><td></td><td><code>ldrPin</code></td><td>ขา ADC วัดความเข้มแสง</td><td><code>GPIO 35</code></td></tr><tr><td></td><td><code>pirPin</code></td><td>ขา Digital ตรวจจับความเคลื่อนไหว</td><td><code>GPIO 27</code></td></tr><tr><td></td><td><code>trigPin / echoPin</code></td><td>ขา Trigger / Echo เซ็นเซอร์ Ultrasonic</td><td><code>12 / 14</code></td></tr></tbody></table></div>
+<div class="tbl-wrap"><table><thead><tr><th>กลุ่มการตั้งค่า</th><th>พารามิเตอร์</th><th>คำอธิบาย</th><th>ค่าเริ่มต้น (Default)</th></tr></thead><tbody><tr><td><strong>Wi-Fi</strong></td><td><code>ssid</code></td><td>ชื่อสัญญาณเครือข่าย Wi-Fi</td><td><code>iot_512</code></td></tr><tr><td></td><td><code>password</code></td><td>รหัสผ่าน Wi-Fi</td><td><code>iot123456</code></td></tr><tr><td><strong>MQTT</strong></td><td><code>mqttServer</code></td><td>URL หรือ IP ของ MQTT Broker</td><td><code>broker.emqx.io</code></td></tr><tr><td></td><td><code>mqttPort</code></td><td>พอร์ตเชื่อมต่อ MQTT</td><td><code>1883</code></td></tr><tr><td></td><td><code>mqttUser</code></td><td>Username สำหรับยืนยันตัวตน</td><td><code>elec</code></td></tr><tr><td></td><td><code>mqttPassword</code></td><td>Password สำหรับยืนยันตัวตน</td><td><code>elec1234</code></td></tr><tr><td></td><td><code>topicPrefix</code></td><td>Namespace แบ่งกลุ่ม MQTT</td><td><code>allarm-iot</code></td></tr><tr><td><strong>Core Hardware</strong></td><td><code>dhtType</code></td><td>ชนิดของเซ็นเซอร์อุณหภูมิ/ความชื้น</td><td><code>11</code> (DHT11) หรือ <code>22</code> (DHT22)</td></tr><tr><td></td><td><code>dhtPin</code></td><td>ขา GPIO ต่อ Data เซ็นเซอร์ DHT</td><td><code>GPIO 33</code> (IPST-WiFi)</td></tr><tr><td></td><td><code>analogPin</code></td><td>ขา GPIO รับค่าแอนะล็อก MQ Gas / VR</td><td><code>GPIO 36</code> (VP)</td></tr><tr><td></td><td><code>fanRelayPin</code></td><td>ขา GPIO ขับรีเลย์พัดลม</td><td><code>GPIO 5</code></td></tr><tr><td></td><td><code>pumpRelayPin</code></td><td>ขา GPIO ขับรีเลย์ปั๊มน้ำ</td><td><code>GPIO 23</code></td></tr><tr><td></td><td><code>fanButtonPin</code></td><td>ขา GPIO สวิตช์ปุ่มกดพัดลม (SW_FAN ใช้ร่วมกับ Reset กดค้าง 3s)</td><td><code>GPIO 0</code></td></tr><tr><td></td><td><code>pumpButtonPin</code></td><td>ขา GPIO สวิตช์ปุ่มกดปั๊มน้ำ (SW_PUMP)</td><td><code>GPIO 5</code></td></tr><tr><td></td><td><code>resetButtonPin</code></td><td>ขา GPIO ปุ่ม Factory Reset (กดค้าง $\ge 3$s)</td><td><code>GPIO 0</code> (Flash)</td></tr><tr><td><strong>Extension Sensors</strong></td><td><code>soilPin</code></td><td>ขา ADC วัดความชื้นในดิน</td><td><code>GPIO 34</code></td></tr><tr><td></td><td><code>bmeAddress</code></td><td>I2C Address โมดูล BME280</td><td><code>0x76</code> หรือ <code>0x77</code></td></tr><tr><td></td><td><code>ds18b20Pin</code></td><td>ขา 1-Wire วัดอุณหภูมิน้ำ</td><td><code>GPIO 4</code></td></tr><tr><td></td><td><code>ldrPin</code></td><td>ขา ADC วัดความเข้มแสง</td><td><code>GPIO 35</code></td></tr><tr><td></td><td><code>pirPin</code></td><td>ขา Digital ตรวจจับความเคลื่อนไหว</td><td><code>GPIO 27</code></td></tr><tr><td></td><td><code>trigPin / echoPin</code></td><td>ขา Trigger / Echo เซ็นเซอร์ Ultrasonic</td><td><code>12 / 14</code></td></tr></tbody></table></div>
 <hr class="divider">
 <h2>🔑 ระบบสร้าง MQTT Topic อัตโนมัติ (Auto MAC Topics)</h2>
 <p>ในการทำงานจริง เมื่อมีบอร์ด ESP32 หลายสิบตัวเชื่อมต่อไปยัง Public Broker ตัวเดียวกัน (เช่น <code>broker.emqx.io</code>) หากใช้ Topic เดียวกัน บอร์ดจะแย่งกันรับส่งคำสั่งทำให้ระบบรวน</p>
@@ -216,6 +216,8 @@
   #define ADC_MAX 4095.0
 #endif
 
+#define STATUS_LED_PIN 18
+
 struct SystemConfig {
   // Network &amp; MQTT
   String nodeName   = "Smart-Node-01";
@@ -239,10 +241,10 @@ struct SystemConfig {
   bool   enUltra    = false; int trigPin = 12; int echoPin = 14;
 
   // Actuators &amp; Switches (Enable + Pin + Active HIGH/LOW)
-  bool   enFan      = true;  int fanPin = 18;  bool fanActiveLow  = false;
+  bool   enFan      = true;  int fanPin = 19;  bool fanActiveLow  = false;
   bool   enPump     = true;  int pumpPin = 23; bool pumpActiveLow = false;
-  bool   enSw0      = true;  int sw0Pin = 0;   // SW_FAN (Short=Fan, Hold 3s=AP Config)
-  bool   enSw1      = true;  int sw1Pin = 19;   // SW_MIST (Toggle Pump/Mist)
+  bool   enSw0      = true;  int sw0Pin = 0;   // SW1: GPIO 0 (Short=Relay 1 Fan, Hold 3s=AP Config)
+  bool   enSw1      = true;  int sw1Pin = 5;   // SW2: GPIO 5 (Toggle Relay 2 Pump)
   bool   enOled     = true;  int sdaPin = 21;  int sclPin = 22;
 } config;
 
@@ -260,6 +262,7 @@ String cleanMac       = "";
 
 void setRelayOutput(int pin, bool state, bool activeLow) {
   digitalWrite(pin, state ? (activeLow ? LOW : HIGH) : (activeLow ? HIGH : LOW));
+  digitalWrite(STATUS_LED_PIN, (fanState || pumpState) ? HIGH : LOW);
 }
 
 float readUltrasonicCm(int trig, int echo) {
@@ -325,12 +328,12 @@ void loadConfig() {
     }
     JsonObject a = doc["actuators"];
     if (!a.isNull()) {
-      config.enFan = a["fan"]["enabled"] | true;     config.fanPin = a["fan"]["pin"] | 18;
+      config.enFan = a["fan"]["enabled"] | true;     config.fanPin = a["fan"]["pin"] | 19;
       config.fanActiveLow = String(a["fan"]["active"] | "HIGH") == "LOW";
       config.enPump = a["pump"]["enabled"] | true;   config.pumpPin = a["pump"]["pin"] | 23;
       config.pumpActiveLow = String(a["pump"]["active"] | "HIGH") == "LOW";
       config.enSw0 = a["sw0"]["enabled"] | true;     config.sw0Pin = a["sw0"]["pin"] | 0;
-      config.enSw1 = a["sw1"]["enabled"] | true;     config.sw1Pin = a["sw1"]["pin"] | 19;
+      config.enSw1 = a["sw1"]["enabled"] | true;     config.sw1Pin = a["sw1"]["pin"] | 5;
       config.enOled = a["oled"]["enabled"] | true;   config.sdaPin = a["oled"]["sda"] | 21; config.sclPin = a["oled"]["scl"] | 22;
     }
   }
@@ -342,6 +345,7 @@ void broadcastState(const char* src = "EVENT", bool includeSensors = false) {
   doc["nodeName"] = config.nodeName;
   doc["nodeId"]   = "ESP32-" + cleanMac;
   doc["source"]   = src;
+  pinMode(STATUS_LED_PIN, OUTPUT); digitalWrite(STATUS_LED_PIN, LOW);
   if (config.enFan)  doc["fan"]  = fanState ? 1 : 0;
   if (config.enPump) doc["pump"] = pumpState ? 1 : 0;
 
@@ -504,7 +508,7 @@ void loop() {
       currSw1 = r1;
       if (currSw1 == LOW) {
         pumpState = !pumpState; setRelayOutput(config.pumpPin, pumpState, config.pumpActiveLow);
-        updateOled(pumpState ? "SW_MIST: ON" : "SW_MIST: OFF"); broadcastState("SW_MIST", false);
+        updateOled(pumpState ? "SW_PUMP: ON" : "SW_PUMP: OFF"); broadcastState("SW_PUMP", false);
       }
     }
     lastSw1 = r1;

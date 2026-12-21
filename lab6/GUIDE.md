@@ -46,9 +46,9 @@ flowchart TD
 | **DHT11 Sensor** | GPIO 33 | GPIO 2 (D4) | วัดอุณหภูมิและความชื้น |
 | **Analog VR (Soil)** | GPIO 36 (VP) | A0 (ADC0) | จำลองเซ็นเซอร์ความชื้นในดิน |
 | **Relay 1 (พัดลม)** | **GPIO 19** | GPIO 14 (D5) | รีเลย์ควบคุมพัดลมระบายอากาศ (OUTPUT) |
-| **Relay 2 (พ่นหมอก)** | **GPIO 23** | GPIO 12 (D6) | รีเลย์ควบคุมปั๊มน้ำพ่นหมอก (OUTPUT) |
+| **Relay 2 (ปั๊มน้ำ)** | **GPIO 23** | GPIO 12 (D6) | รีเลย์ควบคุมปั๊มน้ำ (OUTPUT) |
 | **Switch 1 (SW1)** | **GPIO 0** | GPIO 0 (D3) | สวิตช์ปุ่มกดควบคุมพัดลม (INPUT_PULLUP) |
-| **Switch 2 (SW2)** | **GPIO 5** | GPIO 2 (D4) | สวิตช์ปุ่มกดควบคุมพ่นหมอก (INPUT_PULLUP) |
+| **Switch 2 (SW2)** | **GPIO 5** | GPIO 2 (D4) | สวิตช์ปุ่มกดควบคุมปั๊มน้ำ (INPUT_PULLUP) |
 | **OLED Display** | SDA: 21, SCL: 22 | SDA: 4, SCL: 5 | แสดงผลค่าและสถานะการเชื่อมต่อ |
 
 ---
@@ -114,7 +114,7 @@ void broadcastHybridState() {
   doc["temp"] = isnan(t) ? 0 : t;
   doc["humidity"] = isnan(h) ? 0 : h;
   doc["fan"] = fanState ? 1 : 0;
-  doc["mist"] = mistState ? 1 : 0;
+  doc["pump"] = pumpState ? 1 : 0;
   doc["mqtt"] = mqttClient.connected();
   
   String payload;

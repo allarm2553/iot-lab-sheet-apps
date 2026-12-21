@@ -90,7 +90,7 @@ function doGet(e) {
 // Auto-grading logic for Lab 1.1
 function gradeSubmission(data) {
   var blankKeywords = ["INPUT_PULLUP", "OUTPUT", "LOW", "!relayState|!fanState|!ledState", "LOW|LOW|RELAY_OFF"];
-  var challengeKeywords = ["0|d3|12|BUTTON_PIN", "18|d5|5|13|d7|RELAY_PIN|FAN_RELAY_PIN", "14|23|16|d0|MIST_RELAY_PIN", "count|toggleCount", "3", "longPressTriggered", "digitalWrite", "millis"];
+  var challengeKeywords = ["0|d3|12|BUTTON_PIN", "18|19|d5|5|13|d7|RELAY_PIN|FAN_RELAY_PIN", "14|23|16|d0|PUMP_RELAY_PIN|MIST_RELAY_PIN", "count|toggleCount", "3", "longPressTriggered", "digitalWrite", "millis"];
   
   var q1Keywords = ["floating|สัญญาณลอย|ไม่นิ่ง|คลื่นรบกวน", "input_pullup|pull-up|pullup|ดึงขึ้น", "gnd|3.3v|ความต้านทาน"];
   var q2Keywords = ["blocking|บล็อก|ค้าง|หยุดรอ", "non-blocking|millis|ต่อเนื่อง|ไม่สะดุด", "wifi|สื่อสาร|ตอบสนอง|watchdog"];

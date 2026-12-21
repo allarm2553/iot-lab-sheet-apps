@@ -1845,11 +1845,11 @@
                 <td><code>GPIO 13 / D7</code> (หรือ LED <code>GPIO 2</code>)</td>
               </tr>
               <tr>
-                <td rowspan="3" style="vertical-align: middle; font-weight: 600;">Relay 2 / Mist Pump (ปั๊มพ่นหมอก - Challenge)</td>
+                <td rowspan="3" style="vertical-align: middle; font-weight: 600;">Relay 2 / Pump Relay (ปั๊มน้ำ - Challenge)</td>
                 <td>VCC</td>
                 <td>5V (VIN)</td>
                 <td>5V (VIN)</td>
-                <td rowspan="3" style="vertical-align: middle;">รีเลย์ตัวที่ 2 สำหรับขับปั๊มพ่นหมอก (เปิดเมื่อกดสวิตช์ครบ 3 ครั้ง)</td>
+                <td rowspan="3" style="vertical-align: middle;">รีเลย์ตัวที่ 2 สำหรับขับปั๊มน้ำ (เปิดเมื่อกดสวิตช์ครบ 3 ครั้ง)</td>
               </tr>
               <tr>
                 <td>GND</td>
@@ -1947,7 +1947,7 @@
               <!-- Push Button Pin 2 (Black) -> GND (Left Side) -->
               <path d="M 175 130 C 240 130, 275 327, 325 327" fill="none" stroke="#1e293b" stroke-width="3" stroke-linecap="round"/>
 
-              <!-- Mist Relay IN (Purple) -> GPIO 23 (Right Side Top) -->
+              <!-- Pump Relay IN (Purple) -> GPIO 23 (Right Side Top) -->
               <path d="M 505 117 C 550 117, 595 65, 640 65" fill="none" stroke="#9333ea" stroke-width="3.5" stroke-linecap="round"/>
               
               <!-- Fan Relay IN (Blue) -> GPIO 5 (Right Side Middle) -->
@@ -1956,12 +1956,12 @@
               <!-- Alert LED Anode (Red) -> GPIO 18 (Right Side Middle) -->
               <path d="M 505 242 C 550 242, 590 310, 640 310" fill="none" stroke="#e11d48" stroke-width="3.5" stroke-linecap="round"/>
 
-              <!-- 5V Power Rail (Red) -> Fan Relay VCC & Jumper to Mist Relay -->
+              <!-- 5V Power Rail (Red) -> Fan Relay VCC & Jumper to Pump Relay -->
               <path d="M 505 352 C 565 352, 605 210, 640 210" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linecap="round"/>
               <path d="M 640 210 C 625 210, 625 90, 640 90" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linecap="round"/>
               <circle cx="640" cy="210" r="3.5" fill="#dc2626"/>
 
-              <!-- GND Rail (Black) -> Fan Relay GND, Mist Relay GND & LED Resistor -->
+              <!-- GND Rail (Black) -> Fan Relay GND, Pump Relay GND & LED Resistor -->
               <path d="M 505 327 C 555 327, 595 235, 640 235" fill="none" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round"/>
               <path d="M 640 235 C 620 235, 620 115, 640 115" fill="none" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round"/>
               <circle cx="640" cy="235" r="3.5" fill="#1e293b"/>
@@ -2024,9 +2024,9 @@
                   <rect x="168" y="294" width="8" height="6" rx="1"/><!-- GND -->
                   <rect x="168" y="319" width="8" height="6" rx="1"/><!-- 5V VIN -->
                 </g>
-                <text x="164" y="90" fill="#c084fc" font-size="9" font-weight="bold" text-anchor="end">GPIO 23 (Relay 2 Mist)</text>
+                <text x="164" y="90" fill="#c084fc" font-size="9" font-weight="bold" text-anchor="end">GPIO 23 (Relay 2 Pump)</text>
                 <text x="164" y="215" fill="#fda4af" font-size="9" font-weight="bold" text-anchor="end">GPIO 18 (Alert LED)</text>
-                <text x="164" y="240" fill="#93c5fd" font-size="9" font-weight="bold" text-anchor="end">GPIO 5 (Relay 1 Fan)</text>
+                <text x="164" y="240" fill="#93c5fd" font-size="9" font-weight="bold" text-anchor="end">GPIO 19 (Relay 1 Fan)</text>
                 <text x="164" y="300" fill="#cbd5e1" font-size="9" font-weight="bold" text-anchor="end">GND</text>
                 <text x="164" y="325" fill="#f87171" font-size="9" font-weight="bold" text-anchor="end">5V (VIN)</text>
               </g>
@@ -2052,14 +2052,14 @@
               </g>
 
               <!-- ==================================================== -->
-              <!-- 4. RELAY 2: MIST PUMP (Top Right Component)          -->
+              <!-- 4. RELAY 2: PUMP RELAY (Top Right Component)          -->
               <!-- ==================================================== -->
               <g transform="translate(640, 25)" filter="url(#shadow11)">
                 <rect x="0" y="0" width="165" height="100" rx="6" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
                 <rect x="45" y="12" width="75" height="76" rx="4" fill="url(#relayBlue11)" stroke="#1d4ed8" stroke-width="1"/>
                 <text x="82" y="38" fill="#ffffff" font-size="10" font-weight="bold" text-anchor="middle">SONGLE</text>
                 <text x="82" y="52" fill="#93c5fd" font-size="8" text-anchor="middle">SRD-05VDC</text>
-                <text x="82" y="66" fill="#ffffff" font-size="9" font-weight="bold" text-anchor="middle">RELAY 2 (MIST)</text>
+                <text x="82" y="66" fill="#ffffff" font-size="9" font-weight="bold" text-anchor="middle">RELAY 2 (PUMP)</text>
                 <rect x="125" y="15" width="32" height="70" rx="3" fill="url(#terminalGreen11)"/>
                 <circle cx="141" cy="28" r="4" fill="#0f172a"/>
                 <circle cx="141" cy="50" r="4" fill="#0f172a"/>
@@ -2127,7 +2127,7 @@
             </div>
             <div class="guide-item">
               <span class="guide-badge"><i class="fa-solid fa-trophy"></i> โจทย์ท้าทาย (3x Toggle)</span>
-              <span>เมื่อกดปุ่มสลับสถานะ <b>ครบ 3 ครั้ง</b> Relay 2 (Mist) จะเปิดทำงานพร้อมกัน</span>
+              <span>เมื่อกดปุ่มสลับสถานะ <b>ครบ 3 ครั้ง</b> Relay 2 (Pump) จะเปิดทำงานพร้อมกัน</span>
             </div>
           </div>
         </div>
@@ -2183,7 +2183,7 @@
                 <span class="chip-badge off" id="plotterRelay1Badge">GPIO 5: LOW</span>
               </div>
               <div class="telemetry-chip">
-                <div class="chip-label"><i class="fa-solid fa-droplet" style="color: #c084fc;"></i> Relay 2 (Mist)</div>
+                <div class="chip-label"><i class="fa-solid fa-droplet" style="color: #c084fc;"></i> Relay 2 (Pump)</div>
                 <div class="chip-value" id="plotterRelay2Val">OFF</div>
                 <span class="chip-badge off" id="plotterRelay2Badge">GPIO 23: LOW</span>
               </div>
@@ -2296,7 +2296,7 @@
 
 #define BUTTON_PIN 0  // (GPIO 0: SW1/BOOT บน ESP32, หรือ D3 บน ESP8266)
 #define RELAY_PIN 18  // (GPIO 18 / Relay 1 Fan)
-#define RELAY2_PIN 23 // (GPIO 23 / Relay 2 Mist Pump - Challenge)
+#define RELAY2_PIN 23 // (GPIO 23 / Relay 2 Pump Relay - Challenge)
 
 bool lastButtonState = HIGH;
 bool currentButtonState = HIGH;
@@ -2360,7 +2360,7 @@ void loop() {
 
         <div class="challenge-frame">
           <h3><i class="fa-solid fa-trophy"></i> โจทย์ท้าทายการทดลอง (Challenge)</h3>
-          <p><strong>โจทย์:</strong> ปรับปรุงตรรกะให้ทำงานขั้นสูงยิ่งขึ้น โดยเมื่อผู้ใช้กดปุ่มควบคุมสวิตช์สลับสถานะ (Toggle) **ครบ 3 ครั้ง** ให้สั่งเปิดการทำงานของ **Relay 2 (ปั๊มน้ำพ่นหมอก - GPIO 23)** เพิ่มเติม และเมื่อกดปุ่มค้างไว้ (Long Press) นานกว่า 2 วินาที ให้สั่งปิดดับการทำงานของรีเลย์ทั้ง 2 ตัวลงพร้อมๆ กันทันที</p>
+          <p><strong>โจทย์:</strong> ปรับปรุงตรรกะให้ทำงานขั้นสูงยิ่งขึ้น โดยเมื่อผู้ใช้กดปุ่มควบคุมสวิตช์สลับสถานะ (Toggle) **ครบ 3 ครั้ง** ให้สั่งเปิดการทำงานของ **Relay 2 (ปั๊มน้ำ - GPIO 23)** เพิ่มเติม และเมื่อกดปุ่มค้างไว้ (Long Press) นานกว่า 2 วินาที ให้สั่งปิดดับการทำงานของรีเลย์ทั้ง 2 ตัวลงพร้อมๆ กันทันที</p>
         </div>
       </div>
 
@@ -3176,7 +3176,7 @@ void loop() {
               simRelay1State = !simRelay1State;
               simToggleCount++;
 
-              // Challenge Rule: 3 Toggle clicks activate Relay 2 (Mist)
+              // Challenge Rule: 3 Toggle clicks activate Relay 2 (Pump)
               if (simToggleCount >= 3) {
                 simRelay2State = true;
               }
@@ -3251,7 +3251,7 @@ void loop() {
       drawSignalTrack(ctx, w, h, rawBuffer, 0, stepY, '#f43f5e', 'Track 1: RAW Input (GPIO 0 / Active-LOW)');
       drawSignalTrack(ctx, w, h, debouncedBuffer, stepY, stepY, '#4ade80', 'Track 2: Debounced Filter (50ms Window)');
       drawSignalTrack(ctx, w, h, relay1Buffer, 2 * stepY, stepY, '#38bdf8', 'Track 3: Relay 1 Fan (Toggle Logic)');
-      drawSignalTrack(ctx, w, h, relay2Buffer, 3 * stepY, stepY, '#c084fc', 'Track 4: Relay 2 Mist (3x Toggle Challenge)');
+      drawSignalTrack(ctx, w, h, relay2Buffer, 3 * stepY, stepY, '#c084fc', 'Track 4: Relay 2 Pump (3x Toggle Challenge)');
     }
 
     function drawSignalTrack(ctx, w, h, buffer, startY, trackHeight, color, label) {
@@ -3358,11 +3358,11 @@ void loop() {
         r1Badge.textContent = simRelay1State ? 'GPIO 5: HIGH' : 'GPIO 5: LOW';
       }
 
-      // 5. Relay 2 Mist
+      // 5. Relay 2 Pump
       const r2Val = document.getElementById('plotterRelay2Val');
       const r2Badge = document.getElementById('plotterRelay2Badge');
       if (r2Val && r2Badge) {
-        r2Val.textContent = simRelay2State ? 'ON (MISTING)' : 'OFF';
+        r2Val.textContent = simRelay2State ? 'ON (PUMPING)' : 'OFF';
         r2Val.style.color = simRelay2State ? '#c084fc' : '#94a3b8';
         r2Badge.className = simRelay2State ? 'chip-badge on' : 'chip-badge off';
         r2Badge.textContent = simRelay2State ? 'GPIO 23: HIGH' : 'GPIO 23: LOW';
@@ -3836,7 +3836,7 @@ void loop() {
 
 #define BUTTON_PIN 0  // (GPIO 0: SW1/BOOT บน ESP32)
 #define RELAY_PIN 18  // (GPIO 18 / Relay 1 Fan)
-#define RELAY2_PIN 23 // (GPIO 23 / Relay 2 Mist Pump)
+#define RELAY2_PIN 23 // (GPIO 23 / Relay 2 Pump Relay)
 
 bool lastButtonState = HIGH;
 bool currentButtonState = HIGH;

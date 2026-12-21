@@ -229,7 +229,7 @@
       </div>
       <div class="qa-box" style="border-left-color:#10b981;">
         <strong>แนวคำตอบสรุปผลการทดลอง (0.50 คะแนน):</strong>
-        <p>จากการทดลองสามารถสร้างระบบ Embedded Web Server บน ESP32/ESP8266 โดยเก็บหน้าเว็บ Dashboard (HTML/CSS/JS) ไว้ใน LittleFS และเชื่อมต่อข้อมูลผ่าน REST API (<code>GET /api/dashboard</code> และ <code>POST /api/control</code>) ได้สำเร็จ หน้าเว็บสามารถแสดงค่าอุณหภูมิ ความชื้น ค่า VR ผ่านมาตรวัด SVG Gauge และกราฟ Canvas แบบเรียลไทม์ สั่งสลับโหมด AUTO/MANUAL และควบคุมรีเลย์พัดลม/พ่นหมอกได้พร้อมแสดงสถานะบนจอ OLED SSD1306 รวมถึงมีระบบ Fail-Safe ตัดการทำงานรีเลย์เมื่อเซ็นเซอร์หลุด</p>
+        <p>จากการทดลองสามารถสร้างระบบ Embedded Web Server บน ESP32/ESP8266 โดยเก็บหน้าเว็บ Dashboard (HTML/CSS/JS) ไว้ใน LittleFS และเชื่อมต่อข้อมูลผ่าน REST API (<code>GET /api/dashboard</code> และ <code>POST /api/control</code>) ได้สำเร็จ หน้าเว็บสามารถแสดงค่าอุณหภูมิ ความชื้น ค่า VR ผ่านมาตรวัด SVG Gauge และกราฟ Canvas แบบเรียลไทม์ สั่งสลับโหมด AUTO/MANUAL และควบคุมรีเลย์พัดลม/ปั๊มน้ำได้พร้อมแสดงสถานะบนจอ OLED SSD1306 รวมถึงมีระบบ Fail-Safe ตัดการทำงานรีเลย์เมื่อเซ็นเซอร์หลุด</p>
       </div>
     </section>
 
@@ -252,7 +252,7 @@ void handleDashboard() {
   doc["vrPercent"]     = round(vrPercent * 10.0) / 10.0;
   doc["autoMode"]      = autoMode;
   doc["fan"]           = fanState;
-  doc["mist"]          = mistState;
+  doc["pump"]          = pumpState;
   doc["tempThreshold"] = tempThreshold;
   doc["humThreshold"]  = humThreshold;
   doc["ip"]            = WiFi.localIP().toString();
@@ -277,7 +277,7 @@ void handleControl() {
   if (doc["humThreshold"].is&lt;float&gt;())  humThreshold = doc["humThreshold"];
   if (!autoMode) {
     if (doc["fan"].is&lt;bool&gt;())  fanState = doc["fan"];
-    if (doc["mist"].is&lt;bool&gt;()) mistState = doc["mist"];
+    if (doc["pump"].is&lt;bool&gt;()) pumpState = doc["pump"];
   }
   applyOutputs();
   updateOled("Dashboard Updated!");
@@ -299,15 +299,15 @@ void handleFileRequest() {
 
 // 4. Hysteresis &amp; Fail-Safe inside loop()
 if (isnan(t) || isnan(h)) {
-  fanState = false; mistState = false; applyOutputs();
+  fanState = false; pumpState = false; applyOutputs();
   updateOled("SENSOR ERROR!");
   return;
 }
 if (autoMode) {
   if (temperature &gt;= tempThreshold) fanState = true;
   else if (temperature &lt;= tempThreshold - 0.5) fanState = false;
-  if (humidity &lt;= humThreshold) mistState = true;
-  else if (humidity &gt;= humThreshold + 5.0) mistState = false;
+  if (humidity &lt;= humThreshold) pumpState = true;
+  else if (humidity &gt;= humThreshold + 5.0) pumpState = false;
   applyOutputs();
 }</pre>
     </section>

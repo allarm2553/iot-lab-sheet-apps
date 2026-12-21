@@ -26,6 +26,8 @@
   #define ADC_MAX 4095.0
 #endif
 
+#define STATUS_LED_PIN 18
+
 struct SystemConfig {
   // Network & MQTT
   String nodeName   = "Smart-Node-01";
@@ -49,10 +51,10 @@ struct SystemConfig {
   bool   enUltra    = false; int trigPin = 12; int echoPin = 14;
 
   // Actuators & Switches (Enable + Pin + Active HIGH/LOW)
-  bool   enFan      = true;  int fanPin = 18;  bool fanActiveLow  = false;
+  bool   enFan      = true;  int fanPin = 19;  bool fanActiveLow  = false;
   bool   enPump     = true;  int pumpPin = 23; bool pumpActiveLow = false;
-  bool   enSw0      = true;  int sw0Pin = 0;   // SW_FAN (Short=Fan, Hold 3s=AP Config)
-  bool   enSw1      = true;  int sw1Pin = 19;   // SW_MIST (Toggle Pump/Mist)
+  bool   enSw0      = true;  int sw0Pin = 0;   // SW1: GPIO 0 (Short=Relay 1 Fan, Hold 3s=AP Config)
+  bool   enSw1      = true;  int sw1Pin = 5;   // SW2: GPIO 5 (Toggle Relay 2 Pump)
   bool   enOled     = true;  int sdaPin = 21;  int sclPin = 22;
 } config;
 
@@ -70,6 +72,7 @@ String cleanMac       = "";
 
 void setRelayOutput(int pin, bool state, bool activeLow) {
   digitalWrite(pin, state ? (activeLow ? LOW : HIGH) : (activeLow ? HIGH : LOW));
+  digitalWrite(STATUS_LED_PIN, (fanState || pumpState) ? HIGH : LOW);
 }
 
 float readUltrasonicCm(int trig, int echo) {
@@ -135,12 +138,12 @@ void loadConfig() {
     }
     JsonObject a = doc["actuators"];
     if (!a.isNull()) {
-      config.enFan = a["fan"]["enabled"] | true;     config.fanPin = a["fan"]["pin"] | 18;
+      config.enFan = a["fan"]["enabled"] | true;     config.fanPin = a["fan"]["pin"] | 19;
       config.fanActiveLow = String(a["fan"]["active"] | "HIGH") == "LOW";
       config.enPump = a["pump"]["enabled"] | true;   config.pumpPin = a["pump"]["pin"] | 23;
       config.pumpActiveLow = String(a["pump"]["active"] | "HIGH") == "LOW";
       config.enSw0 = a["sw0"]["enabled"] | true;     config.sw0Pin = a["sw0"]["pin"] | 0;
-      config.enSw1 = a["sw1"]["enabled"] | true;     config.sw1Pin = a["sw1"]["pin"] | 19;
+      config.enSw1 = a["sw1"]["enabled"] | true;     config.sw1Pin = a["sw1"]["pin"] | 5;
       config.enOled = a["oled"]["enabled"] | true;   config.sdaPin = a["oled"]["sda"] | 21; config.sclPin = a["oled"]["scl"] | 22;
     }
   }
@@ -152,6 +155,7 @@ void broadcastState(const char* src = "EVENT", bool includeSensors = false) {
   doc["nodeName"] = config.nodeName;
   doc["nodeId"]   = "ESP32-" + cleanMac;
   doc["source"]   = src;
+  pinMode(STATUS_LED_PIN, OUTPUT); digitalWrite(STATUS_LED_PIN, LOW);
   if (config.enFan)  doc["fan"]  = fanState ? 1 : 0;
   if (config.enPump) doc["pump"] = pumpState ? 1 : 0;
 
@@ -314,7 +318,7 @@ void loop() {
       currSw1 = r1;
       if (currSw1 == LOW) {
         pumpState = !pumpState; setRelayOutput(config.pumpPin, pumpState, config.pumpActiveLow);
-        updateOled(pumpState ? "SW_MIST: ON" : "SW_MIST: OFF"); broadcastState("SW_MIST", false);
+        updateOled(pumpState ? "SW_PUMP: ON" : "SW_PUMP: OFF"); broadcastState("SW_PUMP", false);
       }
     }
     lastSw1 = r1;

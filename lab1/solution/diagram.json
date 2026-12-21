@@ -16,7 +16,7 @@
     },
     {
       "type": "wokwi-relay-module",
-      "id": "mist_relay",
+      "id": "pump_relay",
       "top": 156.6,
       "left": 157.2,
       "rotate": 270,
@@ -49,10 +49,10 @@
     [ "esp:VP", "pot:SIG", "orange", [ "h-23.81", "v-96", "h178.2" ] ],
     [ "esp:GND.2", "fan_relay:GND", "black", [ "h14.44", "v220.8" ] ],
     [ "esp:5V", "fan_relay:VCC", "red", [ "v57.6", "h-100.61" ] ],
-    [ "esp:5", "fan_relay:IN", "blue", [ "h24.04", "v163.2", "h-201.4" ] ],
-    [ "esp:GND.2", "mist_relay:GND", "black", [ "h14.44", "v220.8" ] ],
-    [ "esp:5V", "mist_relay:VCC", "red", [ "v67.2", "h202.99" ] ],
-    [ "esp:23", "mist_relay:IN", "purple", [ "h33.64", "v240", "h92.6" ] ],
+    [ "esp:19", "fan_relay:IN", "blue", [ "h24.04", "v163.2", "h-201.4" ] ],
+    [ "esp:GND.2", "pump_relay:GND", "black", [ "h14.44", "v220.8" ] ],
+    [ "esp:5V", "pump_relay:VCC", "red", [ "v67.2", "h202.99" ] ],
+    [ "esp:23", "pump_relay:IN", "purple", [ "h33.64", "v240", "h92.6" ] ],
     [ "esp:18", "alert_led:A", "red", [ "h120.04", "v-96" ] ],
     [ "alert_led:C", "r1:1", "black", [ "v0" ] ],
     [ "r1:2", "esp:GND.2", "black", [ "v8.4", "h-86.4", "v-96" ] ]

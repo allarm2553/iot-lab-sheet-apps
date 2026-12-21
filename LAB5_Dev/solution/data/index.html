@@ -171,15 +171,15 @@
         <div class="card-title"><span><i class="fa-solid fa-sliders" style="color:#34d399;"></i> แผงควบคุมโหลด (Two-Way Full System)</span></div>
         <div class="ctrl-card">
           <div class="ctrl-info">
-            <strong><i class="fa-solid fa-fan" style="color:#38bdf8;"></i> พัดลม (FAN — GPIO 18 / GPIO 19)</strong>
-            <small>สวิตช์บนบอร์ด: SW0 (GPIO 0) Toggle + Instant Pub</small>
+            <strong><i class="fa-solid fa-fan" style="color:#38bdf8;"></i> พัดลม (RELAY 1: FAN — GPIO 19 / GPIO 19)</strong>
+            <small>สวิตช์บนบอร์ด: SW1 (GPIO 0) Toggle + Instant Pub</small>
           </div>
           <button type="button" id="btnFan" class="btn btn-off" style="min-width:110px;" onclick="toggleDevice('fan')">FAN: OFF</button>
         </div>
         <div class="ctrl-card">
           <div class="ctrl-info">
-            <strong><i class="fa-solid fa-faucet-drip" style="color:#a78bfa;"></i> ปั๊มน้ำ (PUMP RELAY — GPIO 23)</strong>
-            <small>สวิตช์บนบอร์ด: SW1 (GPIO 5) Toggle + Instant Pub</small>
+            <strong><i class="fa-solid fa-faucet-drip" style="color:#a78bfa;"></i> ปั๊มน้ำ (RELAY 2: PUMP — GPIO 23)</strong>
+            <small>สวิตช์บนบอร์ด: SW2 (GPIO 5) Toggle + Instant Pub</small>
           </div>
           <button type="button" id="btnPump" class="btn btn-off" style="min-width:110px;" onclick="toggleDevice('pump')">PUMP: OFF</button>
         </div>

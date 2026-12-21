@@ -278,7 +278,7 @@ All worksheets must present equipment requirements in a clean, responsive table:
 | **Push Button** | SW / Input | `GPIO 0` (ปุ่ม SW1) | `GPIO 0 / D3` (ปุ่ม FLASH) | ขาอินพุตแบบ Active LOW (`INPUT_PULLUP`) |
 | **Onboard LED** | Built-in LED | `GPIO 18` | `GPIO 2 / D4` | ไฟแสดงผล Built-in บนบอร์ด |
 | **Relay 1 (พัดลม)** | IN | `GPIO 5` (พอร์ต 5) | `GPIO 13 / D7` | ขับพัดลมระบายความร้อน (Active HIGH) |
-| **Relay 2 (ปั๊ม/พ่นหมอก)** | IN | `GPIO 23` (พอร์ต 23) | `GPIO 16 / D0` | ขับปั๊มน้ำหรือหัวพ่นหมอก (Active HIGH) |
+| **Relay 2 (ปั๊มน้ำ)** | IN | `GPIO 23` (พอร์ต 23) | `GPIO 16 / D0` | ขับปั๊มน้ำ (Pump Relay) (Active HIGH) |
 | **จอ OLED SSD1306** | SDA / SCL | `GPIO 21` / `GPIO 22` | `GPIO 4 (D2)` / `GPIO 5 (D1)` | I2C Address `0x3C` (ติดตั้ง Onboard) |
 
 ---
@@ -567,8 +567,8 @@ Allows direct browser-to-ESP32 USB connection via modern Chromium standard (`nav
 6. **Flexible Multi-Pattern Telemetry Parser:**
    - Tolerates partial and mixed formats:
      - Basic Skeleton: `Temp: 28.5 C | Analog: 45.0%`
-     - Grand Challenge: `[STATUS] Temp: 31.2 C | Hum: 55.0% | ADC: 45.0% (Raw: 1843) | Fan: ON | Mist: OFF`
-     - Thai & Short tags: `อุณหภูมิ: 30`, `T: 29.5`, `Hum: 60`, `ADC: 2048`, `Fan: 1`, `Mist: 0`
+     - Grand Challenge: `[STATUS] Temp: 31.2 C | Hum: 55.0% | ADC: 45.0% (Raw: 1843) | Fan: ON | Pump: OFF`
+     - Thai & Short tags: `อุณหภูมิ: 30`, `T: 29.5`, `Hum: 60`, `ADC: 2048`, `Fan: 1`, `Pump: 0`
      - Fail-Safe trigger: Automatically identifies `nan` or `[FAIL-SAFE]` lines to engage UI safe-mode chips.
 
 
@@ -744,7 +744,7 @@ async function pasteToChallenge() {
 | **GPIO 33** | **DHT11 / DHT22 Data** | ✅ เซ็นเซอร์วัดอุณหภูมิและความชื้น |
 | **GPIO 36 (VP)** | **Potentiometer / KNOB-S (ADC Input Only)** | ✅ อ่านค่า Analog 12-bit (`0–4095`) |
 | **GPIO 5** | **Relay 1 (พัดลม)** | ✅ เอาต์พุตขับรีเลย์ตัวที่ 1 |
-| **GPIO 23** | **Relay 2 (ปั๊มน้ำ/หัวพ่นหมอก)** | ✅ เอาต์พุตขับรีเลย์ตัวที่ 2 |
+| **GPIO 23** | **Relay 2 (ปั๊มน้ำ/ปั๊มน้ำ)** | ✅ เอาต์พุตขับรีเลย์ตัวที่ 2 |
 | **GPIO 21 / 22** | **I2C SDA (21) / SCL (22)** | ✅ จอแสดงผล OLED SSD1306 (`0x3C`) |
 
 ### 18.2 บอร์ด NodeMCU 1.0 / AX-WiFi (ESP8266)
@@ -755,7 +755,7 @@ async function pasteToChallenge() {
 | **GPIO 2 (`D4`)** | **DHT11 / DHT22 Data** (และ Onboard LED) | ✅ ใช้ต่อขาสัญญาณ DATA ของเซ็นเซอร์ DHT11/DHT22 (`#define DHTPIN 2`) |
 | **ADC0 (`A0`)** | **Potentiometer / VR** | ✅ อ่านค่า Analog 10-bit (`0–1023`) |
 | **GPIO 13 (`D7`)** | **Relay 1 (พัดลม)** | ✅ เอาต์พุตขับรีเลย์ตัวที่ 1 |
-| **GPIO 16 (`D0`)** | **Relay 2 (ปั๊มน้ำ/หัวพ่นหมอก)** | ✅ เอาต์พุตขับรีเลย์ตัวที่ 2 |
+| **GPIO 16 (`D0`)** | **Relay 2 (ปั๊มน้ำ/ปั๊มน้ำ)** | ✅ เอาต์พุตขับรีเลย์ตัวที่ 2 |
 | **GPIO 4 (`D2`) / GPIO 5 (`D1`)** | **I2C SDA (`D2`) / SCL (`D1`)** | ✅ จอแสดงผล OLED SSD1306 (`0x3C`) |
 
 > [!CAUTION]

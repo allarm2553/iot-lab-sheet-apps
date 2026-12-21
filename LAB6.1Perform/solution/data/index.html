@@ -364,10 +364,10 @@
               </div>
             </div>
 
-            <!-- Relay 2: Pump / Mist -->
+            <!-- Relay 2: Pump Relay -->
             <div class="hw-item" id="box_pump">
               <div class="hw-top">
-                <span class="hw-name"><i class="fa-solid fa-faucet-drip" style="color:#a78bfa;"></i> Relay 2: ปั๊มน้ำ / พ่นหมอก (Pump/Mist)</span>
+                <span class="hw-name"><i class="fa-solid fa-faucet-drip" style="color:#a78bfa;"></i> Relay 2: ปั๊มน้ำ / ปั๊มน้ำ (Pump)</span>
                 <label class="switch"><input type="checkbox" id="en_pump" checked onchange="syncConfigPreview()"><span class="slider"></span></label>
               </div>
               <div class="hw-fields">
@@ -387,10 +387,10 @@
               </div>
             </div>
 
-            <!-- SW_MIST -->
+            <!-- SW_PUMP -->
             <div class="hw-item" id="box_sw1">
               <div class="hw-top">
-                <span class="hw-name"><i class="fa-solid fa-circle-dot" style="color:#60a5fa;"></i> ปุ่มกด SW_MIST (สลับปั๊ม/พ่นหมอก)</span>
+                <span class="hw-name"><i class="fa-solid fa-circle-dot" style="color:#60a5fa;"></i> ปุ่มกด SW_PUMP (สลับปั๊มน้ำ)</span>
                 <label class="switch"><input type="checkbox" id="en_sw1" checked onchange="syncConfigPreview()"><span class="slider"></span></label>
               </div>
               <div class="hw-fields">
@@ -593,11 +593,11 @@
       if (cfg.actuators.pump.enabled) {
         acts.push(`<div class="ctrl-card">
           <div>
-            <strong><i class="fa-solid fa-faucet-drip" style="color:#a78bfa;"></i> Relay 2: ปั๊ม/พ่นหมอก</strong>
+            <strong><i class="fa-solid fa-faucet-drip" style="color:#a78bfa;"></i> Relay 2: ปั๊มน้ำ</strong>
             <div style="margin-top:0.2rem;display:flex;gap:0.35rem;flex-wrap:wrap;">
               <span class="badge-pin">GPIO ${cfg.actuators.pump.pin}</span>
               <span class="badge-active">Active ${cfg.actuators.pump.active}</span>
-              ${cfg.actuators.sw1.enabled ? `<span class="badge-pin">SW_MIST: GPIO ${cfg.actuators.sw1.pin}</span>` : ''}
+              ${cfg.actuators.sw1.enabled ? `<span class="badge-pin">SW_PUMP: GPIO ${cfg.actuators.sw1.pin}</span>` : ''}
             </div>
           </div>
           <button type="button" class="btn ${state.pump ? 'btn-pump-on' : 'btn-off'}" style="min-width:105px;" onclick="toggleDevice('pump')">${state.pump ? 'PUMP: ON' : 'PUMP: OFF'}</button>
@@ -702,7 +702,7 @@
     async function triggerApConfigReset() {
       if (!confirm('ต้องการลบ /config.json และให้ ESP32 กลับเข้าโหมด AP (192.168.4.1) หรือไม่?')) return;
       try { await fetch('/api/reset-config', { method: 'POST' }); alert('✅ รีเซ็ตเรียบร้อย! เชื่อมต่อ Wi-Fi: ESP32-IoT-Setup (192.168.4.1)'); }
-      catch (e) { alert('💡 หากใช้งานบนบอร์ดจริง สามารถกดปุ่ม SW_FAN (GPIO 0) ค้าง 3 วินาทีเพื่อเข้าสู่โหมด AP Config ได้ทันที'); }
+      catch (e) { alert('💡 หากใช้งานบนบอร์ดจริง สามารถกดปุ่ม SW1 (GPIO 0) ค้าง 3 วินาทีเพื่อเข้าสู่โหมด AP Config ได้ทันที'); }
     }
 
     window.addEventListener('DOMContentLoaded', () => {

@@ -134,7 +134,7 @@
     </section>
 
     <section class="card">
-      <p>คู่มือการทดลองสร้าง <strong>Embedded HTTP Web Server (Port 80)</strong> บนบอร์ดไมโครคอนโทรลเลอร์ ESP32 และ ESP8266 เพื่อให้บริการไฟล์หน้าเว็บ (HTML, CSS, JavaScript) จากระบบแฟ้มข้อมูล <strong>LittleFS Flash Memory</strong> พร้อมทั้งพัฒนา <strong>REST API Endpoint (<code>/api/data</code> และ <code>/api/control</code>)</strong> เพื่ออ่านค่าเซ็นเซอร์ DHT11, สัญญาณอนาล็อก และควบคุมรีเลย์แบบ 2 ทิศทาง (ระบบอัตโนมัติ 2 เงื่อนไข: อุณหภูมิควบคุมพัดลม และอนาล็อกควบคุมปั๊มหมอก)</p>
+      <p>คู่มือการทดลองสร้าง <strong>Embedded HTTP Web Server (Port 80)</strong> บนบอร์ดไมโครคอนโทรลเลอร์ ESP32 และ ESP8266 เพื่อให้บริการไฟล์หน้าเว็บ (HTML, CSS, JavaScript) จากระบบแฟ้มข้อมูล <strong>LittleFS Flash Memory</strong> พร้อมทั้งพัฒนา <strong>REST API Endpoint (<code>/api/data</code> และ <code>/api/control</code>)</strong> เพื่ออ่านค่าเซ็นเซอร์ DHT11, สัญญาณอนาล็อก และควบคุมรีเลย์แบบ 2 ทิศทาง (ระบบอัตโนมัติ 2 เงื่อนไข: อุณหภูมิควบคุมพัดลม และอนาล็อกควบคุมปั๊มน้ำ)</p>
 <hr class="divider">
 <h2>🎯 วัตถุประสงค์การเรียนรู้ (Objectives)</h2>
 <ol>
@@ -142,15 +142,15 @@
 <li>เข้าใจโครงสร้างพาร์ติชัน Flash Memory และการใช้งานระบบไฟล์ <strong>LittleFS</strong> ร่วมกับบอร์ดไมโครคอนโทรลเลอร์</li>
 <li>สามารถพัฒนา <strong>REST API Endpoint (<code>/api/data</code> และ <code>/api/control</code>)</strong> เพื่อแลกเปลี่ยนข้อมูลค่าอุณหภูมิ/ความชื้นจาก DHT11 และค่าอนาล็อกในรูปแบบ JSON</li>
 <li>รู้วิธีการใช้ฟังก์ชัน <code>server.streamFile()</code> เพื่อสตรีมไฟล์ขนาดใหญ่ไปยังเว็บเบราว์เซอร์โดยตรงโดยไม่สิ้นเปลืองหน่วยความจำ RAM (ป้องกัน Heap Overflow)</li>
-<li>สามารถพัฒนาตรรกะควบคุมอัตโนมัติ (Automation Thresholds): อุณหภูมิควบคุม Relay 1 (พัดลม) และค่าอนาล็อกควบคุม Relay 2 (ปั๊มหมอก) ควบคู่กับ Web Single Page Application (SPA) บน LittleFS</li>
+<li>สามารถพัฒนาตรรกะควบคุมอัตโนมัติ (Automation Thresholds): อุณหภูมิควบคุม Relay 1 (พัดลม) และค่าอนาล็อกควบคุม Relay 2 (ปั๊มน้ำ) ควบคู่กับ Web Single Page Application (SPA) บน LittleFS</li>
 </ol>
 <hr class="divider">
 <h2>🔌 การเชื่อมต่อวงจรฮาร์ดแวร์ (Hardware Circuit - ต่อยอดจาก Lab 1)</h2>
-<div class="tbl-wrap"><table><thead><tr><th>อุปกรณ์ / โมดูล</th><th>ขา ESP32</th><th>ขา ESP8266</th><th>โหมดการทำงาน</th><th>หน้าที่การทำงาน</th></tr></thead><tbody><tr><td><strong>DHT11 Sensor</strong> (Temp &amp; Humidity)</td><td><code>GPIO 33</code></td><td><code>GPIO 2</code> (<code>D4</code>)</td><td><code>DIGITAL INPUT</code></td><td>วัดค่าอุณหภูมิ (°C) และความชื้นสัมพัทธ์ (%RH)</td></tr><tr><td><strong>Analog Sensor</strong> (Potentiometer / VR)</td><td><code>GPIO 36</code> (VP / A0)</td><td><code>A0</code></td><td><code>ANALOG INPUT</code></td><td>อ่านสัญญาณแรงดันอนาล็อก (0–4095)</td></tr><tr><td><strong>Relay 1 Module</strong> (พัดลมระบายความร้อน)</td><td><code>GPIO 5</code></td><td><code>D7</code> (<code>GPIO 13</code>)</td><td><code>OUTPUT (Active-LOW)</code></td><td>ควบคุมพัดลมตามเงื่อนไขอุณหภูมิ DHT11 / สั่งผ่าน Web</td></tr><tr><td><strong>Relay 2 Module</strong> (ปั๊มพ่นหมอก / รดน้ำ)</td><td><code>GPIO 23</code></td><td><code>D0</code> (<code>GPIO 16</code>)</td><td><code>OUTPUT (Active-LOW)</code></td><td>ควบคุมปั๊มหมอกตามเงื่อนไขสัญญาณอนาล็อก / สั่งผ่าน Web</td></tr><tr><td><strong>Status LED</strong> (Onboard LED)</td><td><code>GPIO 18</code></td><td><code>D4</code> (<code>GPIO 2</code>)</td><td><code>OUTPUT</code></td><td>แสดงสถานะการเชื่อมต่อ Wi-Fi และการเรียก API</td></tr></tbody></table></div>
+<div class="tbl-wrap"><table><thead><tr><th>อุปกรณ์ / โมดูล</th><th>ขา ESP32</th><th>ขา ESP8266</th><th>โหมดการทำงาน</th><th>หน้าที่การทำงาน</th></tr></thead><tbody><tr><td><strong>DHT11 Sensor</strong> (Temp &amp; Humidity)</td><td><code>GPIO 33</code></td><td><code>GPIO 2</code> (<code>D4</code>)</td><td><code>DIGITAL INPUT</code></td><td>วัดค่าอุณหภูมิ (°C) และความชื้นสัมพัทธ์ (%RH)</td></tr><tr><td><strong>Analog Sensor</strong> (Potentiometer / VR)</td><td><code>GPIO 36</code> (VP / A0)</td><td><code>A0</code></td><td><code>ANALOG INPUT</code></td><td>อ่านสัญญาณแรงดันอนาล็อก (0–4095)</td></tr><tr><td><strong>Relay 1 Module</strong> (พัดลมระบายความร้อน)</td><td><code>GPIO 19</code></td><td><code>D7</code> (<code>GPIO 13</code>)</td><td><code>OUTPUT (Active-LOW)</code></td><td>ควบคุมพัดลมตามเงื่อนไขอุณหภูมิ DHT11 / สั่งผ่าน Web</td></tr><tr><td><strong>Relay 2 Module</strong> (ปั๊มน้ำ / รดน้ำ)</td><td><code>GPIO 23</code></td><td><code>D0</code> (<code>GPIO 16</code>)</td><td><code>OUTPUT (Active-LOW)</code></td><td>ควบคุมปั๊มน้ำตามเงื่อนไขสัญญาณอนาล็อก / สั่งผ่าน Web</td></tr><tr><td><strong>Status LED</strong> (Onboard LED)</td><td><code>GPIO 18</code></td><td><code>D4</code> (<code>GPIO 2</code>)</td><td><code>OUTPUT</code></td><td>แสดงสถานะการเชื่อมต่อ Wi-Fi และการเรียก API</td></tr></tbody></table></div>
 <hr class="divider">
 <h2>📁 โครงสร้างไฟล์ในระบบ LittleFS (<code>data/</code>)</h2>
 <p>ไฟล์หน้าเว็บทั้งหมดจะถูกจัดเก็บไว้ในโฟลเดอร์ <code>data/</code> ภายในโปรเจกต์:</p>
-<div class="code-box"><div class="code-head"><span>text</span><button type="button" class="btn-copy" onclick="copyText('cb_qn5ire')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_qn5ire">lab3.1/
+<div class="code-box"><div class="code-head"><span>text</span><button type="button" class="btn-copy" onclick="copyText('cb_xk5get')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_xk5get">lab3.1/
  ├── platformio.ini         (การตั้งค่าโปรเจกต์ PlatformIO พร้อม board_build.filesystem = littlefs และ lib_deps = DHT)
  ├── index.html             (เว็บแอปพลิเคชันใบงานออนไลน์พร้อมระบบ Auto-Grader)
  ├── Code.gs                (สคริปต์ Google Apps Script ตรวจคะแนนและบันทึก Google Sheets)
@@ -169,7 +169,7 @@
 <li>ตรวจสอบว่าใน <code>platformio.ini</code> มีการกำหนด <code>board_build.filesystem = littlefs</code></li>
 <li>เปิดหน้าต่าง Terminal ใน VS Code แล้วรันคำสั่ง:</li>
 </ol>
-<div class="code-box"><div class="code-head"><span>bash</span><button type="button" class="btn-copy" onclick="copyText('cb_38t294')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_38t294">   # อัปโหลดระบบไฟล์ LittleFS ไปยังบอร์ด ESP32
+<div class="code-box"><div class="code-head"><span>bash</span><button type="button" class="btn-copy" onclick="copyText('cb_7ggmnc')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_7ggmnc">   # อัปโหลดระบบไฟล์ LittleFS ไปยังบอร์ด ESP32
    pio run -e ipst_wifi -t uploadfs
 
    # จากนั้น Build และ Flash เฟิร์มแวร์หลัก
@@ -194,9 +194,9 @@
 <div class="qa-box"><strong>แนวคำตอบ:</strong> การแยกไฟล์ Static (HTML, CSS, JS) เก็บใน LittleFS ออกจาก Dynamic Data (REST API) มีข้อดีมหาศาลทางวิศวกรรมซอฟต์แวร์ (Decoupled Architecture):<br>1. <strong>การบำรุงรักษาและพัฒนา (Maintainability):</strong> สามารถแก้ไขหน้าตา UI, CSS และสคริปต์ JS ได้โดยตรงผ่าน VS Code โดยไม่ต้องคอมไพล์เฟิร์มแวร์ C++ ใหม่ทุกครั้ง<br>2. <strong>ประหยัด RAM และ Flash Code Size:</strong> ไม่ต้องเสีย Flash Code Space ไปกับการเก็บ String HTML ยาวๆ ในโค้ดโปรแกรม<br>3. <strong>รองรับ Client ได้หลากหลาย (Reusability):</strong> REST API Endpoint เดียวกันสามารถนำไปใช้เชื่อมต่อกับ Mobile App, Node-RED หรือระบบภายนอกอื่นๆ ได้ทันทีโดยไม่ต้องเปลี่ยนโค้ดฝั่ง Server</div>
 <hr class="divider">
 <h2>🏆 โค้ดเฉลยโจทย์ท้าทาย (Challenge Solution Code)</h2>
-<div class="code-box"><div class="code-head"><span>cpp</span><button type="button" class="btn-copy" onclick="copyText('cb_15s9e3')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_15s9e3">/**
+<div class="code-box"><div class="code-head"><span>cpp</span><button type="button" class="btn-copy" onclick="copyText('cb_fpp3iz')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_fpp3iz">/**
  * Lab 3.1 Challenge Solution: Smart Environment IoT Web Dashboard &amp; REST API
- * Hardware: DHT11 (GPIO 33), Analog (GPIO 36), Relay 1 Fan (GPIO 5), Relay 2 Mist (GPIO 23)
+ * Hardware: DHT11 (GPIO 33), Analog (GPIO 36), Relay 1 Fan (GPIO 19), Relay 2 Pump (GPIO 23)
  */
 #include &lt;Arduino.h&gt;
 #if defined(ESP8266)
@@ -217,8 +217,8 @@ const char* password = "iot123456";
 #define DHTPIN        33   // ขาเซ็นเซอร์ DHT11
 #define DHTTYPE       DHT11
 #define ANALOG_PIN    36   // สัญญาณอนาล็อก (Potentiometer / VR)
-#define RELAY1_PIN     5   // Relay 1 (พัดลมระบายความร้อน - Active-LOW)
-#define RELAY2_PIN    23   // Relay 2 (ปั๊มพ่นหมอก/รดน้ำ - Active-LOW)
+#define RELAY1_PIN    19   // Relay 1 (พัดลมระบายความร้อน - Active-LOW)
+#define RELAY2_PIN    23   // Relay 2 (ปั๊มน้ำ/รดน้ำ - Active-LOW)
 
 DHT dht(DHTPIN, DHTTYPE);
 
@@ -256,7 +256,7 @@ void handleApiControl() {
     if (relay == "1" || relay == "fan") {
       relay1State = state;
       digitalWrite(RELAY1_PIN, relay1State ? LOW : HIGH); // Active-LOW
-    } else if (relay == "2" || relay == "mist") {
+    } else if (relay == "2" || relay == "pump") {
       relay2State = state;
       digitalWrite(RELAY2_PIN, relay2State ? LOW : HIGH);
     }
@@ -330,17 +330,17 @@ void loop() {
     }
   }
 
-  // 2. เงื่อนไขสัญญาณอนาล็อกควบคุม Relay 2 (ปั๊มหมอก/รดน้ำ)
+  // 2. เงื่อนไขสัญญาณอนาล็อกควบคุม Relay 2 (ปั๊มน้ำ/รดน้ำ)
   int rawAnalog = analogRead(ANALOG_PIN);
   if (rawAnalog &gt; 2500) {
     if (!relay2State) {
       relay2State = true;
-      digitalWrite(RELAY2_PIN, LOW); // เปิดปั๊มหมอก (Active-LOW)
+      digitalWrite(RELAY2_PIN, LOW); // เปิดปั๊มน้ำ (Active-LOW)
     }
   } else if (rawAnalog &lt;= 2000) {
     if (relay2State) {
       relay2State = false;
-      digitalWrite(RELAY2_PIN, HIGH); // ปิดปั๊มหมอก
+      digitalWrite(RELAY2_PIN, HIGH); // ปิดปั๊มน้ำ
     }
   }
 
@@ -371,16 +371,16 @@ void loop() {
  *   4. สตรีมไฟล์ Static (.html, .css, .js) ด้วย server.streamFile()
  *   5. REST API Endpoint:
  *      - GET /api/data    : ส่งค่าเซ็นเซอร์ (temp, hum, analog) และสถานะรีเลย์ (JSON)
- *      - GET /api/control : ควบคุม Relay 1 พัดลม (GPIO 5) และ Relay 2 ปั๊มหมอก (GPIO 23)
+ *      - GET /api/control : ควบคุม Relay 1 พัดลม (GPIO 5) และ Relay 2 ปั๊มน้ำ (GPIO 23)
  *   6. Dual Automation Thresholds:
  *      - อุณหภูมิ DHT11 &gt;= 35.0 °C -&gt; เปิด Relay 1 พัดลม (GPIO 5) อัตโนมัติ (ปิดเมื่อ &lt; 32.0 °C)
- *      - สัญญาณอนาล็อก &gt; 2500 -&gt; เปิด Relay 2 ปั๊มหมอก (GPIO 23) อัตโนมัติ (ปิดเมื่อ &lt;= 2000)
+ *      - สัญญาณอนาล็อก &gt; 2500 -&gt; เปิด Relay 2 ปั๊มน้ำ (GPIO 23) อัตโนมัติ (ปิดเมื่อ &lt;= 2000)
  * 
  *  วงจรฮาร์ดแวร์ (ใช้วงจรเดิมจาก Lab 1):
  *   - DHT11 Sensor                : GPIO 33 (Data)
  *   - Analog Sensor (VR / LDR)    : GPIO 36 (VP / ADC1)
  *   - Relay 1 (พัดลมระบายความร้อน) : GPIO 5 (Active-LOW)
- *   - Relay 2 (ปั๊มพ่นหมอก / รดน้ำ) : GPIO 23 (Active-LOW)
+ *   - Relay 2 (ปั๊มน้ำ / รดน้ำ) : GPIO 23 (Active-LOW)
  *   - Status LED                  : GPIO 18
  * =====================================================================
  */
@@ -408,8 +408,8 @@ const char* password = "iot123456";
 #define DHTPIN         33   // ขาข้อมูล DHT11 จากวงจร Lab 1
 #define DHTTYPE        DHT11
 #define ANALOG_PIN     36   // Analog Input (ADC1_CH0 / VP)
-#define RELAY1_PIN      5   // Relay 1 พัดลม (Active-LOW)
-#define RELAY2_PIN     23   // Relay 2 ปั๊มพ่นหมอก (Active-LOW)
+#define RELAY1_PIN      19   // Relay 1 พัดลม (Active-LOW)
+#define RELAY2_PIN     23   // Relay 2 ปั๊มน้ำ (Active-LOW)
 #define STATUS_LED_PIN  18  // Onboard LED (ESP32 IPST-WiFi: GPIO 18)
 
 DHT dht(DHTPIN, DHTTYPE);
@@ -466,10 +466,10 @@ void handleApiControl() {
       relay1State = state;
       digitalWrite(RELAY1_PIN, relay1State ? LOW : HIGH); // Active-LOW
       Serial.printf("[CONTROL] Relay 1 (Fan) -&gt; %s\n", relay1State ? "ON" : "OFF");
-    } else if (relay == "2" || relay == "mist") {
+    } else if (relay == "2" || relay == "pump") {
       relay2State = state;
       digitalWrite(RELAY2_PIN, relay2State ? LOW : HIGH);
-      Serial.printf("[CONTROL] Relay 2 (Mist) -&gt; %s\n", relay2State ? "ON" : "OFF");
+      Serial.printf("[CONTROL] Relay 2 (Pump) -&gt; %s\n", relay2State ? "ON" : "OFF");
     }
     
     server.send(200, "application/json", "{\"success\":true}");
@@ -592,20 +592,20 @@ void loop() {
     }
   }
 
-  // 2. เงื่อนไขสัญญาณอนาล็อกควบคุม Relay 2 (ปั๊มหมอก/รดน้ำ)
+  // 2. เงื่อนไขสัญญาณอนาล็อกควบคุม Relay 2 (ปั๊มน้ำ/รดน้ำ)
   int rawAnalog = analogRead(ANALOG_PIN);
   if (rawAnalog &gt; 2500) {
     if (!relay2State) {
       relay2State = true;
-      digitalWrite(RELAY2_PIN, LOW); // เปิดปั๊มหมอก
-      Serial.println("[ANALOG ALERT] สัญญาณอนาล็อก &gt; 2500 -&gt; เปิดปั๊มหมอกอัตโนมัติ!");
+      digitalWrite(RELAY2_PIN, LOW); // เปิดปั๊มน้ำ
+      Serial.println("[ANALOG ALERT] สัญญาณอนาล็อก &gt; 2500 -&gt; เปิดปั๊มน้ำอัตโนมัติ!");
     }
     autoAlert2 = true;
   } else if (rawAnalog &lt;= 2000) {
     if (relay2State) {
       relay2State = false;
-      digitalWrite(RELAY2_PIN, HIGH); // ปิดปั๊มหมอก
-      Serial.println("[INFO] สัญญาณอนาล็อก &lt;= 2000 -&gt; ปิดปั๊มหมอก");
+      digitalWrite(RELAY2_PIN, HIGH); // ปิดปั๊มน้ำ
+      Serial.println("[INFO] สัญญาณอนาล็อก &lt;= 2000 -&gt; ปิดปั๊มน้ำ");
     }
     autoAlert2 = false;
   }

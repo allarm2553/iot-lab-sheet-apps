@@ -134,7 +134,7 @@
     </section>
 
     <section class="card">
-      <p>คู่มือการทดลองควบคุมไมโครคอนโทรลเลอร์ ESP32 / ESP8266 ในการอ่านค่าเซ็นเซอร์อุณหภูมิและความชื้น (DHT11), ตัวต้านทานปรับค่าได้ (Potentiometer / ADC) และการสั่งงานรีเลย์ควบคุมพัดลมและหัวพ่นหมอก พร้อมระบบความปลอดภัยและการจัดการข้อผิดพลาด (Fault-Tolerant &amp; Fail-Safe Integration)</p>
+      <p>คู่มือการทดลองควบคุมไมโครคอนโทรลเลอร์ ESP32 / ESP8266 ในการอ่านค่าเซ็นเซอร์อุณหภูมิและความชื้น (DHT11), ตัวต้านทานปรับค่าได้ (Potentiometer / ADC) และการสั่งงานรีเลย์ควบคุมพัดลมและปั๊มน้ำ พร้อมระบบความปลอดภัยและการจัดการข้อผิดพลาด (Fault-Tolerant &amp; Fail-Safe Integration)</p>
 <hr class="divider">
 <h2>🎯 วัตถุประสงค์ (Objectives)</h2>
 <ol>
@@ -146,7 +146,7 @@
 </ol>
 <hr class="divider">
 <h2>🔌 การต่อวงจรและพินฮาร์ดแวร์ (Hardware Pinouts &amp; Wiring)</h2>
-<div class="tbl-wrap"><table><thead><tr><th>อุปกรณ์</th><th>ขาอุปกรณ์</th><th>บอร์ด ESP32 (IPST-WiFi)</th><th>บอร์ด ESP8266 (AX-WiFi)</th><th>รายละเอียด / หมายเหตุ</th></tr></thead><tbody><tr><td><strong>เซ็นเซอร์ DHT11</strong></td><td>VCC</td><td><code>3.3V</code></td><td><code>3.3V</code></td><td>ไฟเลี้ยง 3.3V</td></tr><tr><td></td><td>GND</td><td><code>GND</code></td><td><code>GND</code></td><td>กราวด์ร่วม</td></tr><tr><td></td><td>DATA</td><td><code>GPIO 33</code></td><td><code>GPIO 2 / D4</code></td><td>สัญญาณข้อมูลวัดอุณหภูมิและความชื้น (Single-Bus)</td></tr><tr><td><strong>ตัวต้านทานปรับค่าได้ (KNOB / VR)</strong></td><td>Signal / Out</td><td><code>GPIO 36</code> (KNOB-S บนบอร์ด)</td><td><code>A0</code> (ปรับจัมเปอร์ไปที่ VR)</td><td>แรงดันแอนะล็อก ADC (0 – 3.3V)</td></tr><tr><td><strong>Relay 1 (พัดลม)</strong></td><td>VCC</td><td><code>5V</code></td><td><code>5V</code></td><td>ไฟเลี้ยงคอยล์รีเลย์ 5V</td></tr><tr><td></td><td>GND</td><td><code>GND</code></td><td><code>GND</code></td><td>กราวด์ร่วม</td></tr><tr><td></td><td>IN</td><td><code>GPIO 5</code> / พอร์ต 5</td><td><code>D7</code> (<code>GPIO 13</code>)</td><td>ควบคุมเปิด-ปิดพัดลม (Active HIGH / LOW ตามโมดูล)</td></tr><tr><td><strong>Relay 2 (ปั๊มน้ำ / เครื่องพ่นหมอก)</strong></td><td>VCC</td><td><code>5V</code></td><td><code>5V</code></td><td>ไฟเลี้ยงคอยล์รีเลย์ 5V</td></tr><tr><td></td><td>GND</td><td><code>GND</code></td><td><code>GND</code></td><td>กราวด์ร่วม</td></tr><tr><td></td><td>IN</td><td><code>GPIO 23</code> / พอร์ต 23</td><td><code>D0</code> (<code>GPIO 16</code>)</td><td>ควบคุมเปิด-ปิดพ่นหมอก</td></tr></tbody></table></div>
+<div class="tbl-wrap"><table><thead><tr><th>อุปกรณ์</th><th>ขาอุปกรณ์</th><th>บอร์ด ESP32 (IPST-WiFi)</th><th>บอร์ด ESP8266 (AX-WiFi)</th><th>รายละเอียด / หมายเหตุ</th></tr></thead><tbody><tr><td><strong>เซ็นเซอร์ DHT11</strong></td><td>VCC</td><td><code>3.3V</code></td><td><code>3.3V</code></td><td>ไฟเลี้ยง 3.3V</td></tr><tr><td></td><td>GND</td><td><code>GND</code></td><td><code>GND</code></td><td>กราวด์ร่วม</td></tr><tr><td></td><td>DATA</td><td><code>GPIO 33</code></td><td><code>GPIO 2 / D4</code></td><td>สัญญาณข้อมูลวัดอุณหภูมิและความชื้น (Single-Bus)</td></tr><tr><td><strong>ตัวต้านทานปรับค่าได้ (KNOB / VR)</strong></td><td>Signal / Out</td><td><code>GPIO 36</code> (KNOB-S บนบอร์ด)</td><td><code>A0</code> (ปรับจัมเปอร์ไปที่ VR)</td><td>แรงดันแอนะล็อก ADC (0 – 3.3V)</td></tr><tr><td><strong>Relay 1 (พัดลม)</strong></td><td>VCC</td><td><code>5V</code></td><td><code>5V</code></td><td>ไฟเลี้ยงคอยล์รีเลย์ 5V</td></tr><tr><td></td><td>GND</td><td><code>GND</code></td><td><code>GND</code></td><td>กราวด์ร่วม</td></tr><tr><td></td><td>IN</td><td><code>GPIO 5</code> / พอร์ต 5</td><td><code>D7</code> (<code>GPIO 13</code>)</td><td>ควบคุมเปิด-ปิดพัดลม (Active HIGH / LOW ตามโมดูล)</td></tr><tr><td><strong>Relay 2 (ปั๊มน้ำ (Pump Relay))</strong></td><td>VCC</td><td><code>5V</code></td><td><code>5V</code></td><td>ไฟเลี้ยงคอยล์รีเลย์ 5V</td></tr><tr><td></td><td>GND</td><td><code>GND</code></td><td><code>GND</code></td><td>กราวด์ร่วม</td></tr><tr><td></td><td>IN</td><td><code>GPIO 23</code> / พอร์ต 23</td><td><code>D0</code> (<code>GPIO 16</code>)</td><td>ควบคุมเปิด-ปิดปั๊มน้ำ</td></tr></tbody></table></div>
 <hr class="divider">
 <h2>🛠️ ตารางการตรวจวินิจฉัยและแก้ปัญหาข้อผิดพลาด (Troubleshooting Guide)</h2>
 <div class="tbl-wrap"><table><thead><tr><th>ปัญหาที่พบบ่อย</th><th>อาการ (Symptoms)</th><th>สาเหตุที่แท้จริง (Root Cause)</th><th>แนวทางแก้ไข (Solution)</th></tr></thead><tbody><tr><td><strong>DHT11 อ่านค่าเป็น NaN</strong></td><td>Serial พิมพ์ <code>nan</code> หรือ <code>Failed to read</code></td><td>• อ่านค่าเร็วกว่า 2 วินาที<br>• สาย DATA หลุด/หลวม<br>• ไฟเลี้ยงไม่พอ</td><td>• ใช้ <code>millis()</code> กำหนดรอบอ่าน $2000\text{ms}+$\<br>• ตรวจสอบสายต่อขา GPIO 33<br>• ดักจับด้วย <code>isnan()</code> และตัดโหลดเข้า Safe State</td></tr><tr><td><strong>เปอร์เซ็นต์ ADC ได้ 0.0% เสมอ</strong></td><td>บิดตัวต้านทานแล้วค่าไม่เปลี่ยน</td><td>เกิด <strong>Integer Division</strong> ในสูตรคำนวณ เช่น <code>(raw / 4095) * 100</code></td><td>เปลี่ยนตัวหารเป็น <code>4095.0</code> หรือใช้ <code>((float)raw / 4095.0) * 100.0</code></td></tr><tr><td><strong>รีเลย์ทำงานกลับด้าน (Inverted)</strong></td><td>เปิดเครื่องแล้วพัดลมหมุนทันที</td><td>โมดูลรีเลย์เป็นแบบ <strong>Active-LOW</strong></td><td>กำหนด <code>#define RELAY_ON LOW</code> และ <code>#define RELAY_OFF HIGH</code></td></tr><tr><td><strong>รีเลย์ตัด-ต่อถี่ (Relay Chatter)</strong></td><td>ได้ยินเสียงรีเลย์กระตุกถี่ๆ เมื่ออุณหภูมิใกล้ 30°C</td><td>ไม่มีช่วง Deadband (ใช้เงื่อนไข <code>&gt;</code> จุดเดียว)</td><td>เพิ่มตรรกะ <strong>Hysteresis</strong> (เปิดเมื่อ $\ge 30.0^\circ\text{C}$, ปิดเมื่อ $\le 29.5^\circ\text{C}$)</td></tr></tbody></table></div>
@@ -156,16 +156,16 @@
 <ul>
 <li><strong>ช่องที่ 1 &amp; 2:</strong> กำหนดโหมดพินรีเลย์เป็นเอาต์พุต:</li>
 </ul>
-<div class="code-box"><div class="code-head"><span>cpp</span><button type="button" class="btn-copy" onclick="copyText('cb_ec9842')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_ec9842">  pinMode(FAN_RELAY_PIN, OUTPUT);
-  pinMode(MIST_RELAY_PIN, OUTPUT);</pre></div>
+<div class="code-box"><div class="code-head"><span>cpp</span><button type="button" class="btn-copy" onclick="copyText('cb_312wwn')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_312wwn">  pinMode(FAN_RELAY_PIN, OUTPUT);
+  pinMode(PUMP_RELAY_PIN, OUTPUT);</pre></div>
 <ul>
 <li><strong>ช่องที่ 3:</strong> ตัวหารสำหรับสเกล ADC (Floating-point):</li>
 </ul>
-<div class="code-box"><div class="code-head"><span>cpp</span><button type="button" class="btn-copy" onclick="copyText('cb_rp4wum')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_rp4wum">  analogPercent = (rawAnalog / 4095.0) * 100.0; // สำหรับ ESP32 (หรือ 1023.0 สำหรับ ESP8266)</pre></div>
+<div class="code-box"><div class="code-head"><span>cpp</span><button type="button" class="btn-copy" onclick="copyText('cb_b4cqmu')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_b4cqmu">  analogPercent = (rawAnalog / 4095.0) * 100.0; // สำหรับ ESP32 (หรือ 1023.0 สำหรับ ESP8266)</pre></div>
 <ul>
 <li><strong>ช่องที่ 4 &amp; 5:</strong> สถานะสั่งเปิด/ปิดพัดลม:</li>
 </ul>
-<div class="code-box"><div class="code-head"><span>cpp</span><button type="button" class="btn-copy" onclick="copyText('cb_srlcn3')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_srlcn3">  digitalWrite(FAN_RELAY_PIN, HIGH);
+<div class="code-box"><div class="code-head"><span>cpp</span><button type="button" class="btn-copy" onclick="copyText('cb_a315bk')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_a315bk">  digitalWrite(FAN_RELAY_PIN, HIGH);
   digitalWrite(FAN_RELAY_PIN, LOW);</pre></div>
 <hr class="divider">
 <h3>2. เฉลยแบบทดสอบแบบเลือกตอบ 5 ข้อ (Multiple Choice Quiz Answers)</h3>
@@ -183,7 +183,7 @@
 <p>เขียนโค้ดภาษา C++ ควบคุมระบบปรับสภาพแวดล้อมอัตโนมัติที่มีคุณสมบัติต่อไปนี้ครบถ้วน:</p>
 <ol>
 <li><strong>พัดลม:</strong> เปิดเมื่อ $Temp \ge 30.0^\circ\text{C}$ และปิดเมื่อ $Temp \le 29.5^\circ\text{C}$ (Hysteresis)</li>
-<li><strong>ปั๊มพ่นหมอก:</strong> เปิดเมื่อ $Hum \le 50.0\%$ และปิดเมื่อ $Hum \ge 60.0\%$ (Hysteresis)</li>
+<li><strong>ปั๊มน้ำ:</strong> เปิดเมื่อ $Hum \le 50.0\%$ และปิดเมื่อ $Hum \ge 60.0\%$ (Hysteresis)</li>
 <li><strong>ระบบความปลอดภัย (Fail-Safe Action):</strong> ตรวจสอบ <code>isnan()</code> หากอ่านเซ็นเซอร์ล้มเหลวต่อเนื่องเกิน 3 ครั้ง ให้ตัดการทำงานของพัดลมและปั๊มทันที พร้อมติดไฟ Onboard LED เพื่อเตือนความผิดปกติ</li>
 </ol>
 
@@ -208,7 +208,7 @@
  *  - Reading Analog Voltage via ADC with floating-point calculation
  *  - Relay Macro abstraction (RELAY_ON / RELAY_OFF)
  *  - Hysteresis control for Fan (Turn ON &gt;= 30.0 C, Turn OFF &lt;= 29.5 C)
- *  - Humidity control for Mist Pump (Turn ON &lt;= 50%, Turn OFF &gt;= 60%)
+ *  - Humidity control for Pump Relay (Turn ON &lt;= 50%, Turn OFF &gt;= 60%)
  *  - Fail-Safe Action: Safe-state shutdown on sensor disconnection/error
  */
 
@@ -240,15 +240,15 @@
 #define DHTPIN          2            // GPIO 2 / D4 สำหรับ ESP8266 (NodeMCU / AX-WiFi)
 #define ANALOG_PIN      A0           // A0 (ตัวต้านทานปรับค่าได้ VR สำหรับ AX-WiFi)
 #define FAN_RELAY_PIN   13           // D7 / GPIO 13 สำหรับ AX-WiFi
-#define MIST_RELAY_PIN  16           // D0 / GPIO 16 สำหรับ AX-WiFi
+#define PUMP_RELAY_PIN  16           // D0 / GPIO 16 สำหรับ AX-WiFi
 #define ALERT_LED_PIN   2            // Onboard LED (GPIO 2 / D4)
 #define ADC_RESOLUTION  1023.0f
 #elif defined(ESP32)
 #define BOARD_NAME      "ESP32 (IPST-WiFi / DevKit)"
 #define DHTPIN          33           // พอร์ต 33 สำหรับ IPST-WiFi
 #define ANALOG_PIN      36           // GPIO 36 / KNOB-S สำหรับ IPST-WiFi
-#define FAN_RELAY_PIN   5            // พอร์ต 5 สำหรับ IPST-WiFi
-#define MIST_RELAY_PIN  23           // พอร์ต 23 สำหรับ IPST-WiFi
+#define FAN_RELAY_PIN   19            // GPIO 19 สำหรับ IPST-WiFi
+#define PUMP_RELAY_PIN  23           // พอร์ต 23 สำหรับ IPST-WiFi
 #define ALERT_LED_PIN   18           // Onboard LED (GPIO 18)
 #define ADC_RESOLUTION  4095.0f
 #endif
@@ -266,7 +266,7 @@ int rawAnalog = 0;
 float analogPercent = 0.0f;
 
 bool fanState = false;
-bool mistState = false;
+bool pumpState = false;
 int sensorErrorCounter = 0;
 const int MAX_SENSOR_ERRORS = 3;
 
@@ -275,9 +275,9 @@ const unsigned long SAMPLE_INTERVAL = 2000; // อ่านค่าทุก 2 
 
 void setSafeState(const char* reason) {
   fanState = false;
-  mistState = false;
+  pumpState = false;
   digitalWrite(FAN_RELAY_PIN, RELAY_OFF);
-  digitalWrite(MIST_RELAY_PIN, RELAY_OFF);
+  digitalWrite(PUMP_RELAY_PIN, RELAY_OFF);
   digitalWrite(ALERT_LED_PIN, HIGH); // แจ้งเตือนผ่าน LED
   Serial.printf("[FAIL-SAFE ACTIVATED] %s -&gt; โหลดทั้งหมดถูกสั่งปิดเพื่อความปลอดภัย!\n", reason);
 }
@@ -287,12 +287,12 @@ void setup() {
   
   // 1. ตั้งค่าโหมดของขารีเลย์และไฟเตือน
   pinMode(FAN_RELAY_PIN, OUTPUT);
-  pinMode(MIST_RELAY_PIN, OUTPUT);
+  pinMode(PUMP_RELAY_PIN, OUTPUT);
   pinMode(ALERT_LED_PIN, OUTPUT);
   
   // กำหนดสถานะเริ่มต้นที่ปลอดภัย (Safe Initial State)
   digitalWrite(FAN_RELAY_PIN, RELAY_OFF);
-  digitalWrite(MIST_RELAY_PIN, RELAY_OFF);
+  digitalWrite(PUMP_RELAY_PIN, RELAY_OFF);
   digitalWrite(ALERT_LED_PIN, LOW);
   
   // 2. ตั้งค่าขา Analog ADC (ช่วงแรงดัน 0-3.3V)
@@ -352,22 +352,22 @@ void loop() {
       Serial.println("&gt;&gt; [CONTROL] อุณหภูมิลดสู่เกณฑ์ปลอดภัย (&lt;= 29.5 C) -&gt; ปิดพัดลม");
     }
 
-    // 5. ระบบควบคุมปั๊มพ่นหมอกตามความชื้น (Humidity Hysteresis)
+    // 5. ระบบควบคุมปั๊มน้ำตามความชื้น (Humidity Hysteresis)
     // เปิดเมื่อ Humidity &lt;= 50.0%, ปิดเมื่อ Humidity &gt;= 60.0%
-    if (humidity &lt;= 50.0f &amp;&amp; !mistState) {
-      mistState = true;
-      digitalWrite(MIST_RELAY_PIN, RELAY_ON);
-      Serial.println("&gt;&gt; [CONTROL] ความชื้นต่ำ (&lt;= 50.0%) -&gt; เปิดปั๊มพ่นหมอก");
-    } else if (humidity &gt;= 60.0f &amp;&amp; mistState) {
-      mistState = false;
-      digitalWrite(MIST_RELAY_PIN, RELAY_OFF);
-      Serial.println("&gt;&gt; [CONTROL] ความชื้นเหมาะสม (&gt;= 60.0%) -&gt; ปิดปั๊มพ่นหมอก");
+    if (humidity &lt;= 50.0f &amp;&amp; !pumpState) {
+      pumpState = true;
+      digitalWrite(PUMP_RELAY_PIN, RELAY_ON);
+      Serial.println("&gt;&gt; [CONTROL] ความชื้นต่ำ (&lt;= 50.0%) -&gt; เปิดปั๊มน้ำ");
+    } else if (humidity &gt;= 60.0f &amp;&amp; pumpState) {
+      pumpState = false;
+      digitalWrite(PUMP_RELAY_PIN, RELAY_OFF);
+      Serial.println("&gt;&gt; [CONTROL] ความชื้นเหมาะสม (&gt;= 60.0%) -&gt; ปิดปั๊มน้ำ");
     }
 
     // พิมพ์รายงานสถานะ
-    Serial.printf("[STATUS] %s: Temp=%.1f C | Hum=%.1f%% | ADC=%.1f%% (Raw: %d) | Fan=%s | Mist=%s\n",
+    Serial.printf("[STATUS] %s: Temp=%.1f C | Hum=%.1f%% | ADC=%.1f%% (Raw: %d) | Fan=%s | Pump=%s\n",
                   SENSOR_NAME, temperature, humidity, analogPercent, rawAnalog,
-                  fanState ? "ON" : "OFF", mistState ? "ON" : "OFF");
+                  fanState ? "ON" : "OFF", pumpState ? "ON" : "OFF");
   }
 }
 </pre>

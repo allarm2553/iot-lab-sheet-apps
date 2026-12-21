@@ -12,16 +12,16 @@
  *   5. สตรีมไฟล์ Static (.html, .css, .js) ด้วย server.streamFile()
  *   6. REST API Endpoint:
  *      - GET /api/data    : ส่งค่า MAC, เซ็นเซอร์ (temp, hum, analog) และสถานะรีเลย์ (JSON)
- *      - GET /api/control : ควบคุม Relay 1 พัดลม (GPIO 5) และ Relay 2 ปั๊มหมอก (GPIO 23)
+ *      - GET /api/control : ควบคุม Relay 1 พัดลม (GPIO 5) และ Relay 2 ปั๊มน้ำ (GPIO 23)
  *   7. Dual Automation Thresholds:
  *      - อุณหภูมิ DHT11 >= 35.0 °C -> เปิด Relay 1 พัดลม (GPIO 5) อัตโนมัติ (ปิดเมื่อ < 32.0 °C)
- *      - สัญญาณอนาล็อก > 2500 -> เปิด Relay 2 ปั๊มหมอก (GPIO 23) อัตโนมัติ (ปิดเมื่อ <= 2000)
+ *      - สัญญาณอนาล็อก > 2500 -> เปิด Relay 2 ปั๊มน้ำ (GPIO 23) อัตโนมัติ (ปิดเมื่อ <= 2000)
  * 
  *  วงจรฮาร์ดแวร์ (ใช้วงจรเดิมจาก Lab 1):
  *   - DHT11 Sensor                : GPIO 33 (Data)
  *   - Analog Sensor (VR / LDR)    : GPIO 36 (VP / ADC1)
  *   - Relay 1 (พัดลมระบายความร้อน) : GPIO 5 (Active-LOW)
- *   - Relay 2 (ปั๊มพ่นหมอก / รดน้ำ) : GPIO 23 (Active-LOW)
+ *   - Relay 2 (ปั๊มน้ำ / รดน้ำ) : GPIO 23 (Active-LOW)
  *   - Status LED                  : GPIO 18
  * =====================================================================
  */
@@ -49,8 +49,8 @@ const char* password = "iot123456";
 #define DHTPIN         33   // ขาข้อมูล DHT11 จากวงจร Lab 1
 #define DHTTYPE        DHT11
 #define ANALOG_PIN     36   // Analog Input (ADC1_CH0 / VP)
-#define RELAY1_PIN      5   // Relay 1 พัดลม (Active-LOW)
-#define RELAY2_PIN     23   // Relay 2 ปั๊มพ่นหมอก (Active-LOW)
+#define RELAY1_PIN      19   // Relay 1 พัดลม (Active-LOW)
+#define RELAY2_PIN     23   // Relay 2 ปั๊มน้ำ (Active-LOW)
 #define STATUS_LED_PIN  18  // Onboard LED (ESP32 IPST-WiFi: GPIO 18)
 
 DHT dht(DHTPIN, DHTTYPE);
@@ -107,10 +107,10 @@ void handleApiControl() {
       relay1State = state;
       digitalWrite(RELAY1_PIN, relay1State ? LOW : HIGH); // Active-LOW
       Serial.printf("[CONTROL] Relay 1 (Fan) -> %s\n", relay1State ? "ON" : "OFF");
-    } else if (relay == "2" || relay == "mist") {
+    } else if (relay == "2" || relay == "pump") {
       relay2State = state;
       digitalWrite(RELAY2_PIN, relay2State ? LOW : HIGH);
-      Serial.printf("[CONTROL] Relay 2 (Mist) -> %s\n", relay2State ? "ON" : "OFF");
+      Serial.printf("[CONTROL] Relay 2 (Pump) -> %s\n", relay2State ? "ON" : "OFF");
     }
     
     server.send(200, "application/json", "{\"success\":true}");
@@ -233,20 +233,20 @@ void loop() {
     }
   }
 
-  // 2. เงื่อนไขสัญญาณอนาล็อกควบคุม Relay 2 (ปั๊มหมอก/รดน้ำ)
+  // 2. เงื่อนไขสัญญาณอนาล็อกควบคุม Relay 2 (ปั๊มน้ำ/รดน้ำ)
   int rawAnalog = analogRead(ANALOG_PIN);
   if (rawAnalog > 2500) {
     if (!relay2State) {
       relay2State = true;
-      digitalWrite(RELAY2_PIN, LOW); // เปิดปั๊มหมอก
-      Serial.println("[ANALOG ALERT] สัญญาณอนาล็อก > 2500 -> เปิดปั๊มหมอกอัตโนมัติ!");
+      digitalWrite(RELAY2_PIN, LOW); // เปิดปั๊มน้ำ
+      Serial.println("[ANALOG ALERT] สัญญาณอนาล็อก > 2500 -> เปิดปั๊มน้ำอัตโนมัติ!");
     }
     autoAlert2 = true;
   } else if (rawAnalog <= 2000) {
     if (relay2State) {
       relay2State = false;
-      digitalWrite(RELAY2_PIN, HIGH); // ปิดปั๊มหมอก
-      Serial.println("[INFO] สัญญาณอนาล็อก <= 2000 -> ปิดปั๊มหมอก");
+      digitalWrite(RELAY2_PIN, HIGH); // ปิดปั๊มน้ำ
+      Serial.println("[INFO] สัญญาณอนาล็อก <= 2000 -> ปิดปั๊มน้ำ");
     }
     autoAlert2 = false;
   }

@@ -99,7 +99,7 @@ function submitLabData(formObject) {
       if (/LittleFS/i.test(code)) challengeScore += 0.5;
       if (/server\.on|handleDashboard|handleControl/i.test(code)) challengeScore += 0.5;
       if (/JsonDocument|serializeJson|deserializeJson/i.test(code)) challengeScore += 0.5;
-      if (/autoMode|tempThreshold|humThreshold|fanState|mistState/i.test(code)) challengeScore += 0.5;
+      if (/autoMode|tempThreshold|humThreshold|fanState|pumpState|mistState/i.test(code)) challengeScore += 0.5;
       if (/isnan|RSSI|getFreeHeap|uptime/i.test(code)) challengeScore += 0.5;
     }
 

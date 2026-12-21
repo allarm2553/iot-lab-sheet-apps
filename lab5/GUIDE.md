@@ -36,7 +36,7 @@ flowchart LR
       "temp": 28.5,
       "hum": 65.0,
       "fan": 1,
-      "mist": 0,
+      "pump": 0,
       "soil": 45.2,
       "press": 3,
       "mode": true
@@ -58,7 +58,7 @@ flowchart LR
 | **DHT11 Sensor** | GPIO 33 | GPIO 2 (D4) | เซ็นเซอร์วัดอุณหภูมิและความชื้น |
 | **Analog VR (Knob)** | GPIO 36 (Sensor VP) | ADC0 (A0) | ตัวต้านทานปรับค่าได้จำลองเซ็นเซอร์ดิน |
 | **Relay 1 (พัดลม)** | GPIO 18 | GPIO 14 (D5) | รีเลย์ควบคุมโหลด 1 |
-| **Relay 2 (พ่นหมอก)** | GPIO 19 | GPIO 12 (D6) | รีเลย์ควบคุมโหลด 2 |
+| **Relay 2 (ปั๊มน้ำ)** | GPIO 19 | GPIO 12 (D6) | รีเลย์ควบคุมโหลด 2 |
 | **OLED Display (I2C)** | SDA: GPIO 21 / SCL: GPIO 22 | SDA: GPIO 4 / SCL: GPIO 5 | จอแสดงผล I2C Address 0x3C |
 
 ---
@@ -146,12 +146,12 @@ void reconnectMqtt() {
 ### พินฮาร์ดแวร์เพิ่มเติม (ESP32 Full System)
 | อุปกรณ์ | ขา GPIO | การทำงาน |
 | :--- | :--- | :--- |
-| **SW0 (Toggle Fan)** | `GPIO 0` (`INPUT_PULLUP`) | กดสลับสถานะ Fan (`GPIO 18`) และ Publish ขึ้น `esp-node/state` ทันที |
-| **SW1 (Toggle Pump)** | `GPIO 5` (`INPUT_PULLUP`) | กดสลับสถานะ Pump Relay (`GPIO 23`) และ Publish ขึ้น `esp-node/state` ทันที |
-| **Fan Output** | `GPIO 18` | ควบคุมผ่าน `SW0` หรือคำสั่ง `{"action":"toggle_fan","value":true/false}` |
-| **Pump Relay** | `GPIO 23` | ควบคุมผ่าน `SW1` หรือคำสั่ง `{"action":"toggle_pump","value":true/false}` |
+| **SW1 (Toggle Fan)** | `GPIO 0` (`INPUT_PULLUP`) | กดสลับสถานะ Fan (`GPIO 18`) และ Publish ขึ้น `esp-node/state` ทันที |
+| **SW2 (Toggle Pump)** | `GPIO 5` (`INPUT_PULLUP`) | กดสลับสถานะ Pump Relay (`GPIO 23`) และ Publish ขึ้น `esp-node/state` ทันที |
+| **Fan Output** | `GPIO 18` | ควบคุมผ่าน `SW1` หรือคำสั่ง `{"action":"toggle_fan","value":true/false}` |
+| **Pump Relay** | `GPIO 23` | ควบคุมผ่าน `SW2` หรือคำสั่ง `{"action":"toggle_pump","value":true/false}` |
 
 ### โครงสร้าง JSON เต็มระบบ
-- **Publish (`esp-node/state`):** `{"temp":28.5,"humidity":65.0,"soil":50.0,"fan":1,"pump":0,"press":2,"source":"SW1"}`
+- **Publish (`esp-node/state`):** `{"temp":28.5,"humidity":65.0,"soil":50.0,"fan":1,"pump":0,"press":2,"source":"SW2"}`
 - **Subscribe (`esp-node/control/cmd`):** `{"action":"toggle_fan","value":true}` และ `{"action":"toggle_pump","value":true}`
 - **Cloud MQTT Dashboard:** เปิดใช้งานได้ที่ `lab5/mqtt_dashboard.html` (เชื่อมต่อ `wss://broker.emqx.io:8084/mqtt`)

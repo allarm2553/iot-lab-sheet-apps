@@ -134,7 +134,7 @@
 
   <div id="alertBox2" class="alert-banner alert-warning">
     <i class="fa-solid fa-droplet"></i>
-    <span>แจ้งเตือน: สัญญาณอนาล็อกเกิน 2500 -> ระบบเปิดปั๊มพ่นหมอก (Relay 2) อัตโนมัติ</span>
+    <span>แจ้งเตือน: สัญญาณอนาล็อกเกิน 2500 -> ระบบเปิดปั๊มน้ำ (Relay 2) อัตโนมัติ</span>
   </div>
 
   <div class="grid">
@@ -165,7 +165,7 @@
         <i class="fa-solid fa-wave-square" style="color: #a855f7;"></i>
       </div>
       <div class="card-val" id="analogVal" style="color: #c084fc;">---- <span style="font-size:1.3rem;">/ 4095</span></div>
-      <div class="card-sub">เกณฑ์ควบคุม: &gt; 2500 สั่งเปิดปั๊มหมอก</div>
+      <div class="card-sub">เกณฑ์ควบคุม: &gt; 2500 สั่งเปิดปั๊มน้ำ</div>
     </div>
 
     <!-- System Status -->
@@ -195,12 +195,12 @@
     <!-- Relay 2 Control -->
     <div class="card">
       <div class="card-title">
-        <span>Relay 2: ปั๊มพ่นหมอก/รดน้ำ (GPIO 23)</span>
+        <span>Relay 2: ปั๊มน้ำ/รดน้ำ (GPIO 23)</span>
         <i class="fa-solid fa-droplet" style="color: #60a5fa;"></i>
       </div>
       <div style="font-size: 1.15rem; font-weight: 600;" id="relay2StatusText">สถานะ: ปิด (OFF)</div>
       <button class="btn-toggle btn-off" id="relay2Btn" onclick="toggleRelay('2')">
-        <i class="fa-solid fa-power-off"></i> <span>เปิดปั๊มหมอก (Relay 2)</span>
+        <i class="fa-solid fa-power-off"></i> <span>เปิดปั๊มน้ำ (Relay 2)</span>
       </button>
     </div>
   </div>
@@ -243,11 +243,11 @@
       const r2Text = document.getElementById('relay2StatusText');
       if (currentRelay2State) {
         r2Btn.className = 'btn-toggle btn-on';
-        r2Btn.innerHTML = '<i class="fa-solid fa-power-off"></i> <span>ปิดปั๊มหมอก (ON)</span>';
+        r2Btn.innerHTML = '<i class="fa-solid fa-power-off"></i> <span>ปิดปั๊มน้ำ (ON)</span>';
         r2Text.textContent = 'สถานะ: เปิดทำงาน (ON)';
       } else {
         r2Btn.className = 'btn-toggle btn-off';
-        r2Btn.innerHTML = '<i class="fa-solid fa-power-off"></i> <span>เปิดปั๊มหมอก</span>';
+        r2Btn.innerHTML = '<i class="fa-solid fa-power-off"></i> <span>เปิดปั๊มน้ำ</span>';
         r2Text.textContent = 'สถานะ: ปิด (OFF)';
       }
 

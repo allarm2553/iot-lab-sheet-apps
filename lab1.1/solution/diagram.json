@@ -19,7 +19,7 @@
 
     [ "esp:GND.2", "relay1:GND", "black", [ "v0" ] ],
     [ "esp:5V", "relay1:VCC", "red", [ "v0" ] ],
-    [ "esp:5", "relay1:IN", "blue", [ "v0" ] ],
+    [ "esp:19", "relay1:IN", "blue", [ "v0" ] ],
 
     [ "esp:GND.2", "relay2:GND", "black", [ "v0" ] ],
     [ "esp:5V", "relay2:VCC", "red", [ "v0" ] ],

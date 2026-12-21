@@ -1,6 +1,6 @@
 # 🌐 คู่มือการปฏิบัติการ ใบงานที่ 4.2: การสร้างระบบ Web Server พร้อม Interactive Dashboard บน ESP32 / ESP8266
 
-คู่มือการทดลองพัฒนาระบบ **Embedded Web Server + Real-Time IoT Dashboard** แบบครบวงจรบนไมโครคอนโทรลเลอร์ ESP32 / ESP8266 โดยจัดเก็บไฟล์หน้าเว็บ (`index.html`, `styles.css`) ลงในหน่วยความจำ Flash ด้วยระบบไฟล์ **LittleFS** พร้อมให้บริการ RESTful JSON API (`/api/dashboard` และ `/api/control`) สำหรับแสดงผลมาตรวัด SVG Gauge, กราฟแนวโน้ม HTML5 Canvas แบบออฟไลน์, ควบคุมโหมด `AUTO/MANUAL`, สั่งงานรีเลย์คู่ (พัดลม/พ่นหมอก) และติดตามสุขภาพระบบ (`RSSI`, `Free Heap`, `Uptime`)
+คู่มือการทดลองพัฒนาระบบ **Embedded Web Server + Real-Time IoT Dashboard** แบบครบวงจรบนไมโครคอนโทรลเลอร์ ESP32 / ESP8266 โดยจัดเก็บไฟล์หน้าเว็บ (`index.html`, `styles.css`) ลงในหน่วยความจำ Flash ด้วยระบบไฟล์ **LittleFS** พร้อมให้บริการ RESTful JSON API (`/api/dashboard` และ `/api/control`) สำหรับแสดงผลมาตรวัด SVG Gauge, กราฟแนวโน้ม HTML5 Canvas แบบออฟไลน์, ควบคุมโหมด `AUTO/MANUAL`, สั่งงานรีเลย์คู่ (พัดลม/ปั๊มน้ำ) และติดตามสุขภาพระบบ (`RSSI`, `Free Heap`, `Uptime`)
 
 ---
 
@@ -20,7 +20,7 @@
 | **DHT11 Sensor** | DATA | `GPIO 33` | `GPIO 2 (D4)` | วัดอุณหภูมิและความชื้นสัมพัทธ์ (3.3V) |
 | **Potentiometer (VR)** | Signal | `GPIO 36 (VP / KNOB-S)` | `A0 (ADC0)` | 12-bit (`0–4095`) / 10-bit (`0–1023`) |
 | **Relay 1 (พัดลม)** | IN | `GPIO 5` | `GPIO 13 (D7)` | ควบคุมพัดลมระบายอากาศ (Active HIGH) |
-| **Relay 2 (พ่นหมอก)** | IN | `GPIO 23` | `GPIO 16 (D0)` | ควบคุมปั๊มพ่นหมอก (Active HIGH) |
+| **Relay 2 (ปั๊มน้ำ)** | IN | `GPIO 23` | `GPIO 16 (D0)` | ควบคุมปั๊มน้ำ (Active HIGH) |
 | **Push Button** | SW / Input | `GPIO 0 (SW1)` | `GPIO 0 (D3 / FLASH)` | กดสลับโหมด `AUTO / MANUAL` (`INPUT_PULLUP`) |
 | **Onboard LED** | Status LED | `GPIO 18` | `GPIO 2 (D4)` | แสดงสถานะเมื่อรีเลย์ทำงาน |
 | **OLED SSD1306** | SDA / SCL | `GPIO 21 / GPIO 22` | `GPIO 4 (D2) / GPIO 5 (D1)` | I2C Address `0x3C` แสดง IP และสถานะระบบ |

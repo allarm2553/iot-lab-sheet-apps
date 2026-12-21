@@ -61,11 +61,11 @@
     <div style="background: var(--bg-card); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; box-shadow: var(--shadow-sm);">
       <div>
         <div style="font-size: 0.95rem; font-weight: 600; color: var(--accent-cyan); display: flex; align-items: center; gap: 8px;">
-          <span>🎛️ โหมดควบคุมระบบรวม (Fan & Mist Mode)</span>
+          <span>🎛️ โหมดควบคุมระบบรวม (Fan & Pump Mode)</span>
           <span id="badgeMasterMode" class="topic-badge" style="background: rgba(16, 185, 129, 0.2); color: #6ee7b7;">Auto Mode</span>
         </div>
         <p style="font-size: 0.78rem; color: var(--text-muted); margin-top: 2px;">
-          พัดลม & หัวพ่นหมอก ควบคุมอัตโนมัติตามเซ็นเซอร์ T / H
+          พัดลม & ปั๊มน้ำ ควบคุมอัตโนมัติตามเซ็นเซอร์ T / H
         </p>
       </div>
 
@@ -137,18 +137,18 @@
         </div>
       </div>
 
-      <!-- Mist Threshold Slider Card -->
+      <!-- Pump Threshold Slider Card -->
       <div class="card">
         <div class="card-title">
-          <span>เกณฑ์ความชื้นพ่นหมอก (Mist Setpoint)</span>
+          <span>เกณฑ์ความชื้นปั๊มน้ำ (Pump Setpoint)</span>
           <span>💦</span>
         </div>
         <div class="card-value">
-          <span id="valMistThreshold">60.0</span>
+          <span id="valPumpThreshold">60.0</span>
           <span class="card-unit">%</span>
         </div>
         <div style="margin-top: 12px;">
-          <input type="range" id="sliderMistThreshold" min="20" max="90" step="1.0" value="60.0" style="width: 100%; accent-color: var(--accent-blue);" oninput="onMistThresholdChange(this.value)">
+          <input type="range" id="sliderPumpThreshold" min="20" max="90" step="1.0" value="60.0" style="width: 100%; accent-color: var(--accent-blue);" oninput="onPumpThresholdChange(this.value)">
         </div>
       </div>
 
@@ -175,26 +175,26 @@
         </div>
       </div>
 
-      <!-- Mist Relay Control Card -->
+      <!-- Pump Relay Control Card -->
       <div class="card">
         <div class="card-title">
-          <span>หัวพ่นหมอก (Mist Relay)</span>
+          <span>ปั๊มน้ำ (Pump Relay)</span>
           <span>🌫️</span>
         </div>
         <div class="switch-wrapper">
-          <span id="txtMistStatus" style="font-size: 1.1rem; font-weight: 600;">ปิด (OFF)</span>
+          <span id="txtPumpStatus" style="font-size: 1.1rem; font-weight: 600;">ปิด (OFF)</span>
           <label class="toggle-switch">
-            <input type="checkbox" id="switchMist" onchange="sendMistCommand(this.checked)">
+            <input type="checkbox" id="switchPump" onchange="sendPumpCommand(this.checked)">
             <span class="slider-round"></span>
           </label>
         </div>
         <div style="margin-top: 10px; font-size: 0.8rem; color: var(--text-muted); display: flex; justify-content: space-between;">
-          <span>โหมดพ่นหมอก:</span>
-          <span id="txtMistModeStatus" style="color: var(--accent-cyan);">อัตโนมัติ (Auto)</span>
+          <span>โหมดปั๊มน้ำ:</span>
+          <span id="txtPumpModeStatus" style="color: var(--accent-cyan);">อัตโนมัติ (Auto)</span>
         </div>
         <div style="margin-top: 5px; font-size: 0.8rem; color: var(--text-muted); display: flex; justify-content: space-between;">
-          <span>สวิตช์กด SW_MIST:</span>
-          <span id="txtMistBtnCount">0 ครั้ง</span>
+          <span>สวิตช์กด SW_PUMP:</span>
+          <span id="txtPumpBtnCount">0 ครั้ง</span>
         </div>
       </div>
     </div>
@@ -499,22 +499,22 @@
         document.getElementById('valThreshold').innerText = parseFloat(data.tempThreshold).toFixed(1);
         document.getElementById('sliderThreshold').value = parseFloat(data.tempThreshold);
       }
-      if (data.mistThreshold !== undefined) {
-        document.getElementById('valMistThreshold').innerText = parseFloat(data.mistThreshold).toFixed(1);
-        document.getElementById('sliderMistThreshold').value = parseFloat(data.mistThreshold);
+      if (data.pumpThreshold !== undefined) {
+        document.getElementById('valPumpThreshold').innerText = parseFloat(data.pumpThreshold).toFixed(1);
+        document.getElementById('sliderPumpThreshold').value = parseFloat(data.pumpThreshold);
       }
       if (data.fanState !== undefined) {
         document.getElementById('switchFan').checked = data.fanState;
         document.getElementById('txtFanStatus').innerText = data.fanState ? 'เปิด (ON)' : 'ปิด (OFF)';
       }
-      if (data.mistState !== undefined) {
-        document.getElementById('switchMist').checked = data.mistState;
-        document.getElementById('txtMistStatus').innerText = data.mistState ? 'เปิด (ON)' : 'ปิด (OFF)';
+      if (data.pumpState !== undefined) {
+        document.getElementById('switchPump').checked = data.pumpState;
+        document.getElementById('txtPumpStatus').innerText = data.pumpState ? 'เปิด (ON)' : 'ปิด (OFF)';
       }
       if (data.autoMode !== undefined) {
         const isAuto = data.autoMode;
         document.getElementById('txtModeStatus').innerText = isAuto ? 'อัตโนมัติ (Auto)' : 'กำหนดเอง (Manual)';
-        document.getElementById('txtMistModeStatus').innerText = isAuto ? 'อัตโนมัติ (Auto)' : 'กำหนดเอง (Manual)';
+        document.getElementById('txtPumpModeStatus').innerText = isAuto ? 'อัตโนมัติ (Auto)' : 'กำหนดเอง (Manual)';
 
         const badge = document.getElementById('badgeMasterMode');
         const btnAuto = document.getElementById('btnSysAuto');
@@ -537,11 +537,11 @@
       if (data.fanBtnCount !== undefined) {
         document.getElementById('txtFanBtnCount').innerText = data.fanBtnCount + ' ครั้ง';
       }
-      if (data.mistBtnCount !== undefined) {
-        document.getElementById('txtMistBtnCount').innerText = data.mistBtnCount + ' ครั้ง';
+      if (data.pumpBtnCount !== undefined) {
+        document.getElementById('txtPumpBtnCount').innerText = data.pumpBtnCount + ' ครั้ง';
       }
 
-      log(`Telemetry updated (T:${data.temperature}°C, H:${data.humidity}%, Fan:${data.fanState ? 'ON' : 'OFF'}, Mist:${data.mistState ? 'ON' : 'OFF'}, Mode:${data.autoMode ? 'AUTO' : 'MANUAL'})`, source);
+      log(`Telemetry updated (T:${data.temperature}°C, H:${data.humidity}%, Fan:${data.fanState ? 'ON' : 'OFF'}, Pump:${data.pumpState ? 'ON' : 'OFF'}, Mode:${data.autoMode ? 'AUTO' : 'MANUAL'})`, source);
     }
 
     // 6. Outgoing Command Dispatch
@@ -573,8 +573,8 @@
       sendCommand({ command: 'set_fan', state: state });
     }
 
-    function sendMistCommand(state) {
-      sendCommand({ command: 'set_mist', state: state });
+    function sendPumpCommand(state) {
+      sendCommand({ command: 'set_pump', state: state });
     }
 
     let thresholdTimer = null;
@@ -586,12 +586,12 @@
       }, 300);
     }
 
-    let mistThresholdTimer = null;
-    function onMistThresholdChange(val) {
-      document.getElementById('valMistThreshold').innerText = parseFloat(val).toFixed(1);
-      clearTimeout(mistThresholdTimer);
-      mistThresholdTimer = setTimeout(() => {
-        sendCommand({ command: 'set_mist_threshold', threshold: parseFloat(val) });
+    let pumpThresholdTimer = null;
+    function onPumpThresholdChange(val) {
+      document.getElementById('valPumpThreshold').innerText = parseFloat(val).toFixed(1);
+      clearTimeout(pumpThresholdTimer);
+      pumpThresholdTimer = setTimeout(() => {
+        sendCommand({ command: 'set_pump_threshold', threshold: parseFloat(val) });
       }, 300);
     }
 

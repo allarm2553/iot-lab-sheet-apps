@@ -1970,11 +1970,11 @@
                 <td><code>D7 / GPIO 13</code></td>
               </tr>
               <tr>
-                <td rowspan="3" style="vertical-align: middle; font-weight: 600;">Relay 2 (ปั๊มน้ำ / เครื่องพ่นหมอก)</td>
+                <td rowspan="3" style="vertical-align: middle; font-weight: 600;">Relay 2 (ปั๊มน้ำ (Pump Relay))</td>
                 <td>VCC</td>
                 <td>5V</td>
                 <td>5V</td>
-                <td rowspan="3" style="vertical-align: middle;">ขับปั๊มน้ำหรือหัวพ่นหมอก (Active HIGH)</td>
+                <td rowspan="3" style="vertical-align: middle;">ขับปั๊มน้ำ (Pump Relay) (Active HIGH)</td>
               </tr>
               <tr>
                 <td>GND</td>
@@ -2099,7 +2099,7 @@
               <circle cx="175" cy="235" r="3.5" fill="#1e293b"/>
 
               <!-- === RIGHT SIDE (Actuators & Relays to ESP32 - 100% Non-Crossing) === -->
-              <!-- Mist Relay IN (Purple) -> GPIO 23 (Level 1: Top Direct) -->
+              <!-- Pump Relay IN (Purple) -> GPIO 23 (Level 1: Top Direct) -->
               <path d="M 505 117 C 550 117, 595 65, 640 65" fill="none" stroke="#9333ea" stroke-width="3.5" stroke-linecap="round"/>
               
               <!-- Fan Relay IN (Blue) -> GPIO 5 (Level 4: Middle Smooth Curve) -->
@@ -2108,13 +2108,13 @@
               <!-- Alert LED Anode (Pink/Red) -> GPIO 18 (Level 7: Bottom Direct) -->
               <path d="M 505 242 C 550 242, 590 310, 640 310" fill="none" stroke="#e11d48" stroke-width="3.5" stroke-linecap="round"/>
 
-              <!-- 5V Power (Red) -> Fan Relay VCC (Level 5) & Jumper to Mist Relay (Level 2) -->
+              <!-- 5V Power (Red) -> Fan Relay VCC (Level 5) & Jumper to Pump Relay (Level 2) -->
               <path d="M 505 352 C 565 352, 605 210, 640 210" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linecap="round"/>
               <!-- 5V Jumper between Relays along pin edge (No Signal Crossing) -->
               <path d="M 640 210 C 625 210, 625 90, 640 90" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linecap="round"/>
               <circle cx="640" cy="210" r="3.5" fill="#dc2626"/>
 
-              <!-- GND (Black) -> Fan Relay GND (Level 6) & Jumper to Mist Relay (Level 3) -->
+              <!-- GND (Black) -> Fan Relay GND (Level 6) & Jumper to Pump Relay (Level 3) -->
               <path d="M 505 327 C 555 327, 595 235, 640 235" fill="none" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round"/>
               <!-- GND Jumper between Relays along pin edge -->
               <path d="M 640 235 C 620 235, 620 115, 640 115" fill="none" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round"/>
@@ -2194,9 +2194,9 @@
                   <rect x="168" y="294" width="8" height="6" rx="1"/><!-- GND -->
                   <rect x="168" y="319" width="8" height="6" rx="1"/><!-- 5V VIN -->
                 </g>
-                <text x="164" y="90" fill="#c084fc" font-size="9" font-weight="bold" text-anchor="end">GPIO 23 (Mist)</text>
+                <text x="164" y="90" fill="#c084fc" font-size="9" font-weight="bold" text-anchor="end">GPIO 23 (Pump)</text>
                 <text x="164" y="215" fill="#fda4af" font-size="9" font-weight="bold" text-anchor="end">GPIO 18 (LED)</text>
-                <text x="164" y="240" fill="#93c5fd" font-size="9" font-weight="bold" text-anchor="end">GPIO 5 (Fan)</text>
+                <text x="164" y="240" fill="#93c5fd" font-size="9" font-weight="bold" text-anchor="end">GPIO 19 (Fan)</text>
                 <text x="164" y="300" fill="#cbd5e1" font-size="9" font-weight="bold" text-anchor="end">GND</text>
                 <text x="164" y="325" fill="#f87171" font-size="9" font-weight="bold" text-anchor="end">5V (VIN)</text>
               </g>
@@ -2246,7 +2246,7 @@
               </g>
 
               <!-- ==================================================== -->
-              <!-- 5. RELAY 2: MIST PUMP (Top Right Component)          -->
+              <!-- 5. RELAY 2: PUMP RELAY (Top Right Component)          -->
               <!-- ==================================================== -->
               <g transform="translate(640, 25)" filter="url(#shadow)">
                 <rect x="0" y="0" width="165" height="100" rx="6" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
@@ -2254,7 +2254,7 @@
                 <rect x="45" y="12" width="75" height="76" rx="4" fill="url(#relayBlue)" stroke="#1d4ed8" stroke-width="1"/>
                 <text x="82" y="38" fill="#ffffff" font-size="10" font-weight="bold" text-anchor="middle">SONGLE</text>
                 <text x="82" y="52" fill="#93c5fd" font-size="8" text-anchor="middle">SRD-05VDC</text>
-                <text x="82" y="66" fill="#ffffff" font-size="9" font-weight="bold" text-anchor="middle">RELAY 2 (MIST)</text>
+                <text x="82" y="66" fill="#ffffff" font-size="9" font-weight="bold" text-anchor="middle">RELAY 2 (PUMP)</text>
                 <!-- Green Screw Terminals (Output) -->
                 <rect x="125" y="15" width="32" height="70" rx="3" fill="url(#terminalGreen)"/>
                 <circle cx="141" cy="28" r="4" fill="#0f172a"/>
@@ -2335,7 +2335,7 @@
             </div>
             <div class="guide-item">
               <span class="guide-badge"><i class="fa-solid fa-lightbulb"></i> สังเกตรีเลย์ &amp; LED</span>
-              <span>สังเกตไฟ LED (GPIO 18) และหน้าสัมผัส Relay 1 (พัดลม) / Relay 2 (พ่นหมอก) ตัดต่อตามเงื่อนไข</span>
+              <span>สังเกตไฟ LED (GPIO 18) และหน้าสัมผัส Relay 1 (พัดลม) / Relay 2 (ปั๊มน้ำ) ตัดต่อตามเงื่อนไข</span>
             </div>
           </div>
         </div>
@@ -2388,12 +2388,12 @@
               <div class="telemetry-chip">
                 <span class="chip-label"><i class="fa-solid fa-fan" style="color: #60a5fa;"></i> รีเลย์ 1 (พัดลม)</span>
                 <span class="chip-value" id="chipFan">OFF</span>
-                <span class="chip-badge off" id="badgeFan">GPIO 5</span>
+                <span class="chip-badge off" id="badgeFan">GPIO 19</span>
               </div>
               <div class="telemetry-chip">
-                <span class="chip-label"><i class="fa-solid fa-cloud-rain" style="color: #a855f7;"></i> รีเลย์ 2 (พ่นหมอก)</span>
-                <span class="chip-value" id="chipMist">OFF</span>
-                <span class="chip-badge off" id="badgeMist">GPIO 23</span>
+                <span class="chip-label"><i class="fa-solid fa-cloud-rain" style="color: #a855f7;"></i> รีเลย์ 2 (ปั๊มน้ำ)</span>
+                <span class="chip-value" id="chipPump">OFF</span>
+                <span class="chip-badge off" id="badgePump">GPIO 23</span>
               </div>
             </div>
 
@@ -2508,8 +2508,8 @@
 #define DHTPIN 33 // (หรือ GPIO 2 / D4 สำหรับบอร์ด ESP8266 NodeMCU / AX-WiFi)
 #define DHTTYPE DHT11
 #define ANALOG_PIN 36 // (GPIO 36/KNOB-S สำหรับ IPST-WiFi, หรือ A0 สำหรับบอร์ด AX-WiFi)
-#define FAN_RELAY_PIN 5 // (หรือ D7/GPIO 13 สำหรับบอร์ด AX-WiFi)
-#define MIST_RELAY_PIN 23 // (หรือ D0/GPIO 16 สำหรับบอร์ด AX-WiFi)
+#define FAN_RELAY_PIN 19 // (หรือ D7/GPIO 13 สำหรับบอร์ด AX-WiFi)
+#define PUMP_RELAY_PIN 23 // (หรือ D0/GPIO 16 สำหรับบอร์ด AX-WiFi)
 
 DHT dht(DHTPIN, DHTTYPE);
 
@@ -2523,7 +2523,7 @@ void setup() {
   
   // 1. ตั้งค่าโหมดของขารีเลย์ให้เป็นเอาต์พุต
   pinMode(FAN_RELAY_PIN, <input type="text" id="codeBlank1" form="labForm" required class="code-blank" placeholder="INPUT / OUTPUT" style="width: 155px;">);
-  pinMode(MIST_RELAY_PIN, <input type="text" id="codeBlank2" form="labForm" required class="code-blank" placeholder="INPUT / OUTPUT" style="width: 155px;">);
+  pinMode(PUMP_RELAY_PIN, <input type="text" id="codeBlank2" form="labForm" required class="code-blank" placeholder="INPUT / OUTPUT" style="width: 155px;">);
   
   // 2. ตั้งค่าลดทอนสัญญาณของ ADC เป็น 11dB (ช่วงแรงดัน 0-3.3V)
   #if defined(ESP32)
@@ -2556,8 +2556,8 @@ void loop() {
           <p><strong>โจทย์:</strong> พัฒนาระบบควบคุมสภาพแวดล้อมอัจฉริยะแบบทนทานต่อข้อผิดพลาด (Fault-Tolerant &amp; Fail-Safe Smart Climate Controller):</p>
           <ul style="margin-left: 1.5rem; margin-top: 0.5rem; font-size: 0.9rem; line-height: 1.6;">
             <li><strong>1. ระบบควบคุมพัดลมแบบ Hysteresis:</strong> สั่งเปิดพัดลมเมื่ออุณหภูมิ &ge; 30.0 &deg;C และปิดเมื่ออุณหภูมิ &le; 29.5 &deg;C เพื่อป้องกันรีเลย์กระตุก (Relay Chatter)</li>
-            <li><strong>2. ระบบควบคุมความชื้น:</strong> สั่งเปิดปั๊มพ่นหมอกเมื่อความชื้น &le; 50% และปิดเมื่อความชื้น &ge; 60%</li>
-            <li><strong>3. ระบบ Fail-Safe Protection (ความปลอดภัย):</strong> ใช้คำสั่ง <code>isnan()</code> ตรวจสอบค่า หากอ่านเซ็นเซอร์ผิดพลาดต่อเนื่อง ให้สั่งตัดการทำงานของพัดลมและปั๊มหมอกทันที (Safe State) พร้อมแจ้งเตือนผ่าน Serial Monitor</li>
+            <li><strong>2. ระบบควบคุมความชื้น:</strong> สั่งเปิดปั๊มน้ำเมื่อความชื้น &le; 50% และปิดเมื่อความชื้น &ge; 60%</li>
+            <li><strong>3. ระบบ Fail-Safe Protection (ความปลอดภัย):</strong> ใช้คำสั่ง <code>isnan()</code> ตรวจสอบค่า หากอ่านเซ็นเซอร์ผิดพลาดต่อเนื่อง ให้สั่งตัดการทำงานของพัดลมและปั๊มน้ำทันที (Safe State) พร้อมแจ้งเตือนผ่าน Serial Monitor</li>
           </ul>
         </div>
       </div>
@@ -3124,7 +3124,7 @@ void loop() {
               if (isnan(temperature) || isnan(humidity)) {<br>
               &nbsp;&nbsp;Serial.println("[ERROR] ไม่สามารถอ่านค่า DHT11 ได้! ตัดการทำงานของโหลดเพื่อความปลอดภัย");<br>
               &nbsp;&nbsp;digitalWrite(FAN_RELAY_PIN, LOW);&nbsp;&nbsp;// เข้าสู่ Fail-Safe State<br>
-              &nbsp;&nbsp;digitalWrite(MIST_RELAY_PIN, LOW);<br>
+              &nbsp;&nbsp;digitalWrite(PUMP_RELAY_PIN, LOW);<br>
               &nbsp;&nbsp;return;&nbsp;&nbsp;// ข้ามลูปการประมวลผลรอบนี้<br>
               }
             </div>
@@ -3578,8 +3578,8 @@ void loop() {
 #define DHTPIN 33 // (หรือ GPIO 2 / D4 สำหรับบอร์ด ESP8266 NodeMCU / AX-WiFi)
 #define DHTTYPE DHT11
 #define ANALOG_PIN 36 // (GPIO 36/KNOB-S สำหรับ IPST-WiFi, หรือ A0 สำหรับบอร์ด AX-WiFi)
-#define FAN_RELAY_PIN 5 // (หรือ D7/GPIO 13 สำหรับบอร์ด AX-WiFi)
-#define MIST_RELAY_PIN 23 // (หรือ D0/GPIO 16 สำหรับบอร์ด AX-WiFi)
+#define FAN_RELAY_PIN 19 // (หรือ D7/GPIO 13 สำหรับบอร์ด AX-WiFi)
+#define PUMP_RELAY_PIN 23 // (หรือ D0/GPIO 16 สำหรับบอร์ด AX-WiFi)
 
 DHT dht(DHTPIN, DHTTYPE);
 
@@ -3591,7 +3591,7 @@ void setup() {
   Serial.begin(115200);
   dht.begin();
   pinMode(FAN_RELAY_PIN, ${b1});
-  pinMode(MIST_RELAY_PIN, ${b2});
+  pinMode(PUMP_RELAY_PIN, ${b2});
   #if defined(ESP32)
   analogSetPinAttenuation(ANALOG_PIN, ADC_11db);
   #endif
@@ -4109,7 +4109,7 @@ void loop() {
     function evaluateLab1Blanks() {
       const blankRules = [
         { id: 'codeBlank1', pattern: /^\s*OUTPUT\s*$/i, label: 'ช่อง 1 (FAN_RELAY pinMode)' },
-        { id: 'codeBlank2', pattern: /^\s*OUTPUT\s*$/i, label: 'ช่อง 2 (MIST_RELAY pinMode)' },
+        { id: 'codeBlank2', pattern: /^\s*OUTPUT\s*$/i, label: 'ช่อง 2 (PUMP_RELAY pinMode)' },
         { id: 'codeBlank3', pattern: /^\s*(4095(\.0*)?|1023(\.0*)?)(f)?\s*$/i, label: 'ช่อง 3 (ADC Max Scale)' },
         { id: 'codeBlank4', pattern: /^\s*(HIGH|1)\s*$/i, label: 'ช่อง 4 (Fan ON)' },
         { id: 'codeBlank5', pattern: /^\s*(LOW|0)\s*$/i, label: 'ช่อง 5 (Fan OFF)' }
@@ -4894,7 +4894,7 @@ void loop() {
       adcPercent: 45.0,
       adcRaw: 1843,
       fan: false,
-      mist: false,
+      pump: false,
       failSafe: false
     };
 
@@ -4908,7 +4908,7 @@ void loop() {
           temp: 28.5 + Math.sin(i * 0.1) * 0.4,
           hum: 55.0 + Math.cos(i * 0.1) * 0.8,
           fan: false,
-          mist: false
+          pump: false
         });
       }
 
@@ -4974,7 +4974,7 @@ void loop() {
     function evalSimHysteresis() {
       if (liveTele.failSafe) {
         liveTele.fan = false;
-        liveTele.mist = false;
+        liveTele.pump = false;
         updateTelemetryChips();
         return;
       }
@@ -4986,11 +4986,11 @@ void loop() {
         liveTele.fan = false;
       }
 
-      // Mist Humidity (<= 50.0 -> ON, >= 60.0 -> OFF)
+      // Pump Humidity (<= 50.0 -> ON, >= 60.0 -> OFF)
       if (liveTele.hum <= 50.0) {
-        liveTele.mist = true;
+        liveTele.pump = true;
       } else if (liveTele.hum >= 60.0) {
-        liveTele.mist = false;
+        liveTele.pump = false;
       }
 
       updateTelemetryChips();
@@ -5049,8 +5049,8 @@ void loop() {
       const chipRaw = document.getElementById('chipRawAdc');
       const chipFan = document.getElementById('chipFan');
       const badgeFan = document.getElementById('badgeFan');
-      const chipMist = document.getElementById('chipMist');
-      const badgeMist = document.getElementById('badgeMist');
+      const chipPump = document.getElementById('chipPump');
+      const badgePump = document.getElementById('badgePump');
 
       if (chipT) chipT.textContent = liveTele.failSafe ? 'ERR (isnan)' : (liveTele.temp.toFixed(1) + ' °C');
       if (chipH) chipH.textContent = liveTele.failSafe ? 'ERR (isnan)' : (liveTele.hum.toFixed(1) + ' %');
@@ -5066,13 +5066,13 @@ void loop() {
         badgeFan.textContent = liveTele.fan ? 'ทำงาน (หมุน)' : 'หยุดทำงาน';
       }
 
-      if (chipMist) {
-        chipMist.textContent = liveTele.mist ? 'ON' : 'OFF';
-        chipMist.style.color = liveTele.mist ? '#a855f7' : '#94a3b8';
+      if (chipPump) {
+        chipPump.textContent = liveTele.pump ? 'ON' : 'OFF';
+        chipPump.style.color = liveTele.pump ? '#a855f7' : '#94a3b8';
       }
-      if (badgeMist) {
-        badgeMist.className = 'chip-badge ' + (liveTele.mist ? 'on' : 'off');
-        badgeMist.textContent = liveTele.mist ? 'ทำงาน (พ่นหมอก)' : 'หยุดทำงาน';
+      if (badgePump) {
+        badgePump.className = 'chip-badge ' + (liveTele.pump ? 'on' : 'off');
+        badgePump.textContent = liveTele.pump ? 'ทำงาน (ปั๊มน้ำ)' : 'หยุดทำงาน';
       }
     }
 
@@ -5091,7 +5091,7 @@ void loop() {
           temp: curT,
           hum: curH,
           fan: liveTele.fan,
-          mist: liveTele.mist
+          pump: liveTele.pump
         });
         if (plotterHistory.length > MAX_PLOTTER_POINTS) {
           plotterHistory.shift();
@@ -5153,7 +5153,7 @@ void loop() {
         ctx.fillStyle = '#4ade80';
         ctx.fillText('29.5°C (Fan OFF)', 110, yTempLow + 11);
 
-        // 50% Mist ON Threshold (Purple Dashed)
+        // 50% Pump ON Threshold (Purple Dashed)
         const yHumLow = humToY(50.0);
         ctx.strokeStyle = 'rgba(168, 85, 247, 0.5)';
         ctx.beginPath();
@@ -5161,9 +5161,9 @@ void loop() {
         ctx.lineTo(w, yHumLow);
         ctx.stroke();
         ctx.fillStyle = '#c084fc';
-        ctx.fillText('50% (Mist ON)', w - 100, yHumLow - 4);
+        ctx.fillText('50% (Pump ON)', w - 100, yHumLow - 4);
 
-        // 60% Mist OFF Threshold (Blue Dashed)
+        // 60% Pump OFF Threshold (Blue Dashed)
         const yHumHigh = humToY(60.0);
         ctx.strokeStyle = 'rgba(59, 130, 246, 0.5)';
         ctx.beginPath();
@@ -5171,7 +5171,7 @@ void loop() {
         ctx.lineTo(w, yHumHigh);
         ctx.stroke();
         ctx.fillStyle = '#93c5fd';
-        ctx.fillText('60% (Mist OFF)', w - 100, yHumHigh + 11);
+        ctx.fillText('60% (Pump OFF)', w - 100, yHumHigh + 11);
 
         ctx.setLineDash([]); // Reset line dash
 
@@ -5224,8 +5224,8 @@ void loop() {
               ctx.fillStyle = '#22c55e';
               ctx.fillRect(x, digY - 8, stepX + 1, 6);
             }
-            // Mist Indicator Dot
-            if (pt.mist) {
+            // Pump Indicator Dot
+            if (pt.pump) {
               ctx.fillStyle = '#a855f7';
               ctx.fillRect(x, digY + 2, stepX + 1, 6);
             }
@@ -5234,7 +5234,7 @@ void loop() {
           ctx.fillStyle = '#22c55e';
           ctx.fillText('■ Fan', 60, digY + 4);
           ctx.fillStyle = '#a855f7';
-          ctx.fillText('■ Mist', 105, digY + 4);
+          ctx.fillText('■ Pump', 105, digY + 4);
           ctx.fillStyle = '#38bdf8';
           ctx.fillText('— Temp (°C)', 160, digY + 4);
           ctx.fillStyle = '#c084fc';
@@ -5536,11 +5536,11 @@ void loop() {
         hasUpdate = true;
       }
 
-      // 5. Mist Relay (Supports "Mist: ON/OFF", "Mist: HIGH/LOW", "Pump: ON")
-      const mistMatch = line.match(/(?:mist|pump|relay2|พ่นหมอก|ปั๊ม)\s*[:=]\s*(on|off|high|low|1|0)/i);
-      if (mistMatch) {
-        const s = mistMatch[1].toUpperCase();
-        liveTele.mist = (s === 'ON' || s === 'HIGH' || s === '1');
+      // 5. Pump Relay (Supports "Pump: ON/OFF", "Pump: HIGH/LOW", "Pump: ON")
+      const pumpMatch = line.match(/(?:mist|pump|relay2|ปั๊มน้ำ|ปั๊ม)\s*[:=]\s*(on|off|high|low|1|0)/i);
+      if (pumpMatch) {
+        const s = pumpMatch[1].toUpperCase();
+        liveTele.pump = (s === 'ON' || s === 'HIGH' || s === '1');
         hasUpdate = true;
       }
 
@@ -5548,7 +5548,7 @@ void loop() {
       if (line.includes('[FAIL-SAFE]') || line.includes('อ่านค่าเซ็นเซอร์ DHT ล้มเหลว') || line.toLowerCase().includes('nan')) {
         liveTele.failSafe = true;
         liveTele.fan = false;
-        liveTele.mist = false;
+        liveTele.pump = false;
         hasUpdate = true;
       } else if (hasUpdate && !isNaN(liveTele.temp) && !isNaN(liveTele.hum)) {
         liveTele.failSafe = false;
@@ -5563,7 +5563,7 @@ void loop() {
             temp: liveTele.temp,
             hum: liveTele.hum,
             fan: liveTele.fan,
-            mist: liveTele.mist
+            pump: liveTele.pump
           });
           if (plotterHistory.length > MAX_PLOTTER_POINTS) {
             plotterHistory.shift();

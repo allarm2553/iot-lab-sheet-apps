@@ -46,9 +46,9 @@
 | | `dhtPin` | ขา GPIO ต่อ Data เซ็นเซอร์ DHT | `GPIO 33` (IPST-WiFi) |
 | | `analogPin` | ขา GPIO รับค่าแอนะล็อก MQ Gas / VR | `GPIO 36` (VP) |
 | | `fanRelayPin` | ขา GPIO ขับรีเลย์พัดลม | `GPIO 5` |
-| | `mistRelayPin`| ขา GPIO ขับรีเลย์พ่นหมอก | `GPIO 23` |
+| | `pumpRelayPin`| ขา GPIO ขับรีเลย์ปั๊มน้ำ | `GPIO 23` |
 | | `fanButtonPin`| ขา GPIO สวิตช์ปุ่มกดพัดลม (SW_FAN ใช้ร่วมกับ Reset กดค้าง 3s) | `GPIO 0` |
-| | `mistButtonPin`| ขา GPIO สวิตช์ปุ่มกดพ่นหมอก (SW_MIST) | `GPIO 19` |
+| | `pumpButtonPin`| ขา GPIO สวิตช์ปุ่มกดปั๊มน้ำ (SW_PUMP) | `GPIO 5` |
 | | `resetButtonPin`| ขา GPIO ปุ่ม Factory Reset (กดค้าง $\ge 3$s) | `GPIO 0` (Flash) |
 | **Extension Sensors** | `soilPin` | ขา ADC วัดความชื้นในดิน | `GPIO 34` |
 | | `bmeAddress` | I2C Address โมดูล BME280 | `0x76` หรือ `0x77` |

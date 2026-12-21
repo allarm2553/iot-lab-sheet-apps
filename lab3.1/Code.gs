@@ -102,7 +102,7 @@ function gradeSubmission(data) {
     "dht|readtemperature|readhumidity|analogread|sensor_pin",
     "handleapidata|/api/data|json",
     "handleapicontrol|/api/control|digitalwrite",
-    "relay1|relay2|fan|mist|35|32|2500|threshold|tempc|rawanalog"
+    "relay1|relay2|fan|pump|mist|35|32|2500|threshold|tempc|rawanalog"
   ];
   
   var q1Keywords = [

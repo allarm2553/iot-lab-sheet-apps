@@ -1,0 +1,298 @@
+{
+  "version": 1,
+  "author": "Antigravity IoT Lab",
+  "editor": "wokwi",
+  "parts": [
+    {
+      "type": "board-esp32-devkit-c-v4",
+      "id": "esp",
+      "top": 0,
+      "left": 0,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-dht22",
+      "id": "dht",
+      "top": -135,
+      "left": -90,
+      "attrs": {
+        "temperature": "28.5",
+        "humidity": "65"
+      }
+    },
+    {
+      "type": "wokwi-potentiometer",
+      "id": "pot",
+      "top": -135,
+      "left": 70,
+      "attrs": {
+        "value": "50"
+      }
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "sw1",
+      "top": 0,
+      "left": -170,
+      "attrs": {
+        "color": "green",
+        "label": "SW1 (GPIO 0: Relay 1)"
+      }
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "sw2",
+      "top": 80,
+      "left": -170,
+      "attrs": {
+        "color": "blue",
+        "label": "SW2 (GPIO 5: Relay 2)"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "statusLed",
+      "top": -40,
+      "left": 185,
+      "attrs": {
+        "color": "cyan",
+        "label": "LED (GPIO 18)"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r1",
+      "top": 5,
+      "left": 185,
+      "attrs": {
+        "value": "220"
+      }
+    },
+    {
+      "type": "wokwi-relay-module",
+      "id": "fanRelay",
+      "top": 55,
+      "left": 165,
+      "attrs": {
+        "label": "Relay 1: Fan (GPIO 19)"
+      }
+    },
+    {
+      "type": "wokwi-relay-module",
+      "id": "pumpRelay",
+      "top": 150,
+      "left": 165,
+      "attrs": {
+        "label": "Relay 2: Pump (GPIO 23)"
+      }
+    },
+    {
+      "type": "board-ssd1306",
+      "id": "oled",
+      "top": 155,
+      "left": -65,
+      "attrs": {
+        "i2cAddress": "0x3c"
+      }
+    }
+  ],
+  "connections": [
+    [
+      "esp:TX",
+      "$serialMonitor:RX",
+      "",
+      []
+    ],
+    [
+      "esp:RX",
+      "$serialMonitor:TX",
+      "",
+      []
+    ],
+    [
+      "esp:GND.1",
+      "dht:GND",
+      "black",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "esp:3V3",
+      "dht:VCC",
+      "red",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "esp:33",
+      "dht:SDA",
+      "green",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "esp:GND.2",
+      "pot:GND",
+      "black",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "esp:3V3",
+      "pot:VCC",
+      "red",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "esp:36",
+      "pot:SIG",
+      "orange",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "esp:0",
+      "sw1:1.l",
+      "green",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "esp:GND.1",
+      "sw1:2.l",
+      "black",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "esp:5",
+      "sw2:1.l",
+      "blue",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "esp:GND.1",
+      "sw2:2.l",
+      "black",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "esp:18",
+      "statusLed:A",
+      "cyan",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "statusLed:C",
+      "r1:1",
+      "black",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "r1:2",
+      "esp:GND.3",
+      "black",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "esp:GND.3",
+      "fanRelay:GND",
+      "black",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "esp:5V",
+      "fanRelay:VCC",
+      "red",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "esp:19",
+      "fanRelay:IN",
+      "blue",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "esp:GND.3",
+      "pumpRelay:GND",
+      "black",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "esp:5V",
+      "pumpRelay:VCC",
+      "red",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "esp:23",
+      "pumpRelay:IN",
+      "purple",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "esp:GND.4",
+      "oled:GND",
+      "black",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "esp:3V3",
+      "oled:VCC",
+      "red",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "esp:22",
+      "oled:SCL",
+      "yellow",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "esp:21",
+      "oled:SDA",
+      "blue",
+      [
+        "v0"
+      ]
+    ]
+  ],
+  "dependencies": {}
+}

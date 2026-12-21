@@ -259,7 +259,7 @@
       <section class="config-section">
         <h2>⚡ 4. การกำหนดค่ารีเลย์และโหลดเอาต์พุต (Relays & Actuators Configuration)</h2>
         <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 16px;">
-          💡 กำหนดชื่อและขาพินสำหรับควบคุมรีเลย์เปิด/ปิดอุปกรณ์ไฟฟ้า เช่น พัดลมระบายอากาศ, หัวพ่นหมอก หรือหลอดไฟ
+          💡 กำหนดชื่อและขาพินสำหรับควบคุมรีเลย์เปิด/ปิดอุปกรณ์ไฟฟ้า เช่น พัดลมระบายอากาศ, ปั๊มน้ำ หรือหลอดไฟ
         </p>
 
         <div class="form-grid">
@@ -281,7 +281,7 @@
             </div>
             <div class="form-group">
               <label for="fanRelayPin">ขารีเลย์พัดลม (FAN_RELAY_PIN):</label>
-              <input type="number" id="fanRelayPin" name="fanRelayPin" class="form-control" value="5" required>
+              <input type="number" id="fanRelayPin" name="fanRelayPin" class="form-control" value="19" required>
             </div>
             <div class="form-group" style="margin-top: 10px; border-top: 1px dashed var(--border-color); padding-top: 10px;">
               <label for="fanSensor">🎯 เซ็นเซอร์ควบคุมอัตโนมัติ (Sensor Source):</label>
@@ -317,29 +317,29 @@
             </div>
           </div>
 
-          <!-- 2. Mist Relay Card -->
-          <div class="pin-config-card" id="cardMist">
+          <!-- 2. Pump Relay Card -->
+          <div class="pin-config-card" id="cardPump">
             <div class="pin-header">
-              <span class="pin-title">🌫️ รีเลย์ 2 (Relay 2 / Mist)</span>
+              <span class="pin-title">🌫️ รีเลย์ 2 (Relay 2 / Pump)</span>
               <label class="toggle-label">
-                <span id="lblEnableMist">เปิด</span>
+                <span id="lblEnablePump">เปิด</span>
                 <label class="toggle-switch toggle-sm">
-                  <input type="checkbox" id="enableMist" name="enableMist" checked onchange="toggleModuleCard('enableMist', 'cardMist', 'lblEnableMist')">
+                  <input type="checkbox" id="enablePump" name="enablePump" checked onchange="toggleModuleCard('enablePump', 'cardPump', 'lblEnablePump')">
                   <span class="slider-round"></span>
                 </label>
               </label>
             </div>
             <div class="form-group">
-              <label for="mistName">ชื่อรีเลย์ 2 (Relay Name):</label>
-              <input type="text" id="mistName" name="mistName" class="form-control" value="หัวพ่นหมอก (Mist)" required>
+              <label for="pumpName">ชื่อรีเลย์ 2 (Relay Name):</label>
+              <input type="text" id="pumpName" name="pumpName" class="form-control" value="ปั๊มน้ำ (Pump)" required>
             </div>
             <div class="form-group">
-              <label for="mistRelayPin">ขารีเลย์พ่นหมอก (MIST_RELAY_PIN):</label>
-              <input type="number" id="mistRelayPin" name="mistRelayPin" class="form-control" value="23" required>
+              <label for="pumpRelayPin">ขารีเลย์ปั๊มน้ำ (PUMP_RELAY_PIN):</label>
+              <input type="number" id="pumpRelayPin" name="pumpRelayPin" class="form-control" value="23" required>
             </div>
             <div class="form-group" style="margin-top: 10px; border-top: 1px dashed var(--border-color); padding-top: 10px;">
-              <label for="mistSensor">🎯 เซ็นเซอร์ควบคุมอัตโนมัติ (Sensor Source):</label>
-              <select id="mistSensor" name="mistSensor" class="form-control">
+              <label for="pumpSensor">🎯 เซ็นเซอร์ควบคุมอัตโนมัติ (Sensor Source):</label>
+              <select id="pumpSensor" name="pumpSensor" class="form-control">
                 <option value="soil">🌿 ความชื้นในดิน (%)</option>
                 <option value="hum">💧 ความชื้นอากาศ DHT (%)</option>
                 <option value="temp">🌡️ อุณหภูมิ DHT (°C)</option>
@@ -354,20 +354,20 @@
             </div>
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
               <div class="form-group">
-                <label for="mistOperator">เงื่อนไขการทำงาน:</label>
-                <select id="mistOperator" name="mistOperator" class="form-control">
+                <label for="pumpOperator">เงื่อนไขการทำงาน:</label>
+                <select id="pumpOperator" name="pumpOperator" class="form-control">
                   <option value="<">ต่ำกว่าเกณฑ์ทำงาน ( &lt; )</option>
                   <option value=">">สูงกว่าเกณฑ์ทำงาน ( &gt; )</option>
                 </select>
               </div>
               <div class="form-group">
-                <label for="mistThreshold">ค่าเกณฑ์ (Threshold):</label>
-                <input type="number" step="0.5" id="mistThreshold" name="mistThreshold" class="form-control" value="40.0" required>
+                <label for="pumpThreshold">ค่าเกณฑ์ (Threshold):</label>
+                <input type="number" step="0.5" id="pumpThreshold" name="pumpThreshold" class="form-control" value="40.0" required>
               </div>
             </div>
             <div class="form-group">
-              <label for="mistHysteresis">ค่าหน่วงกันสวิตช์เด้ง (Hysteresis):</label>
-              <input type="number" step="0.1" id="mistHysteresis" name="mistHysteresis" class="form-control" value="2.0" required>
+              <label for="pumpHysteresis">ค่าหน่วงกันสวิตช์เด้ง (Hysteresis):</label>
+              <input type="number" step="0.1" id="pumpHysteresis" name="pumpHysteresis" class="form-control" value="2.0" required>
             </div>
           </div>
         </div>
@@ -403,25 +403,25 @@
             </div>
           </div>
 
-          <!-- 2. Mist Switch Button Card -->
-          <div class="pin-config-card" id="cardMistBtn">
+          <!-- 2. Pump Switch Button Card -->
+          <div class="pin-config-card" id="cardPumpBtn">
             <div class="pin-header">
               <span class="pin-title">🔘 สวิตช์ปุ่มกด 2 (Switch 2)</span>
               <label class="toggle-label">
-                <span id="lblEnableMistBtn">เปิด</span>
+                <span id="lblEnablePumpBtn">เปิด</span>
                 <label class="toggle-switch toggle-sm">
-                  <input type="checkbox" id="enableMistBtn" name="enableMistBtn" checked onchange="toggleModuleCard('enableMistBtn', 'cardMistBtn', 'lblEnableMistBtn')">
+                  <input type="checkbox" id="enablePumpBtn" name="enablePumpBtn" checked onchange="toggleModuleCard('enablePumpBtn', 'cardPumpBtn', 'lblEnablePumpBtn')">
                   <span class="slider-round"></span>
                 </label>
               </label>
             </div>
             <div class="form-group">
-              <label for="mistBtnName">ชื่อสวิตช์ปุ่มกด 2 (Button Name):</label>
-              <input type="text" id="mistBtnName" name="mistBtnName" class="form-control" value="สวิตช์พ่นหมอก (SW_MIST)" required>
+              <label for="pumpBtnName">ชื่อสวิตช์ปุ่มกด 2 (Button Name):</label>
+              <input type="text" id="pumpBtnName" name="pumpBtnName" class="form-control" value="สวิตช์ปั๊มน้ำ (SW_PUMP)" required>
             </div>
             <div class="form-group">
-              <label for="mistButtonPin">ขาสวิตช์กด (SW_MIST_PIN):</label>
-              <input type="number" id="mistButtonPin" name="mistButtonPin" class="form-control" value="19" required>
+              <label for="pumpButtonPin">ขาสวิตช์กด (SW_PUMP_PIN):</label>
+              <input type="number" id="pumpButtonPin" name="pumpButtonPin" class="form-control" value="5" required>
             </div>
           </div>
 
@@ -490,17 +490,17 @@
           document.getElementById('adcMin').value = currentConfig.adcMin !== undefined ? currentConfig.adcMin : 3500;
           document.getElementById('adcMax').value = currentConfig.adcMax !== undefined ? currentConfig.adcMax : 1200;
           document.getElementById('gasThreshold').value = currentConfig.gasThreshold !== undefined ? currentConfig.gasThreshold : 40;
-          document.getElementById('fanRelayPin').value = currentConfig.fanRelayPin || 5;
-          document.getElementById('mistRelayPin').value = currentConfig.mistRelayPin || 23;
+          document.getElementById('fanRelayPin').value = currentConfig.fanRelayPin || 19;
+          document.getElementById('pumpRelayPin').value = currentConfig.pumpRelayPin || 23;
           document.getElementById('fanButtonPin').value = currentConfig.fanButtonPin !== undefined ? currentConfig.fanButtonPin : 0;
-          document.getElementById('mistButtonPin').value = currentConfig.mistButtonPin !== undefined ? currentConfig.mistButtonPin : 19;
+          document.getElementById('pumpButtonPin').value = currentConfig.pumpButtonPin !== undefined ? currentConfig.pumpButtonPin : 5;
           document.getElementById('resetButtonPin').value = currentConfig.resetButtonPin !== undefined ? currentConfig.resetButtonPin : 0;
 
           // Custom Names
           if (document.getElementById('fanName')) document.getElementById('fanName').value = currentConfig.fanName || 'พัดลมระบายอากาศ (Fan)';
-          if (document.getElementById('mistName')) document.getElementById('mistName').value = currentConfig.mistName || 'หัวพ่นหมอก (Mist)';
+          if (document.getElementById('pumpName')) document.getElementById('pumpName').value = currentConfig.pumpName || 'ปั๊มน้ำ (Pump)';
           if (document.getElementById('fanBtnName')) document.getElementById('fanBtnName').value = currentConfig.fanBtnName || 'สวิตช์พัดลม (SW_FAN)';
-          if (document.getElementById('mistBtnName')) document.getElementById('mistBtnName').value = currentConfig.mistBtnName || 'สวิตช์พ่นหมอก (SW_MIST)';
+          if (document.getElementById('pumpBtnName')) document.getElementById('pumpBtnName').value = currentConfig.pumpBtnName || 'สวิตช์ปั๊มน้ำ (SW_PUMP)';
           if (document.getElementById('resetBtnName')) document.getElementById('resetBtnName').value = currentConfig.resetBtnName || 'สวิตช์ Reset ค่าโรงงาน';
 
           // Relay Automation Rules
@@ -509,10 +509,10 @@
           if (document.getElementById('fanThreshold')) document.getElementById('fanThreshold').value = currentConfig.fanThreshold !== undefined ? currentConfig.fanThreshold : 30;
           if (document.getElementById('fanHysteresis')) document.getElementById('fanHysteresis').value = currentConfig.fanHysteresis !== undefined ? currentConfig.fanHysteresis : 0.5;
 
-          if (document.getElementById('mistSensor')) document.getElementById('mistSensor').value = currentConfig.mistSensor || 'soil';
-          if (document.getElementById('mistOperator')) document.getElementById('mistOperator').value = currentConfig.mistOperator || '<';
-          if (document.getElementById('mistThreshold')) document.getElementById('mistThreshold').value = currentConfig.mistThreshold !== undefined ? currentConfig.mistThreshold : 40;
-          if (document.getElementById('mistHysteresis')) document.getElementById('mistHysteresis').value = currentConfig.mistHysteresis !== undefined ? currentConfig.mistHysteresis : 2.0;
+          if (document.getElementById('pumpSensor')) document.getElementById('pumpSensor').value = currentConfig.pumpSensor || 'soil';
+          if (document.getElementById('pumpOperator')) document.getElementById('pumpOperator').value = currentConfig.pumpOperator || '<';
+          if (document.getElementById('pumpThreshold')) document.getElementById('pumpThreshold').value = currentConfig.pumpThreshold !== undefined ? currentConfig.pumpThreshold : 40;
+          if (document.getElementById('pumpHysteresis')) document.getElementById('pumpHysteresis').value = currentConfig.pumpHysteresis !== undefined ? currentConfig.pumpHysteresis : 2.0;
 
           // Modular Sensor Elements
           if (document.getElementById('bmeAddress')) document.getElementById('bmeAddress').value = currentConfig.bmeAddress ? ('0x' + currentConfig.bmeAddress.toString(16)) : '0x76';
@@ -525,9 +525,9 @@
           setCheckbox('enableDht', 'cardDht', 'lblEnableDht', currentConfig.enableDht !== undefined ? currentConfig.enableDht : true);
           setCheckbox('enableGas', 'cardGas', 'lblEnableGas', currentConfig.enableGas !== undefined ? currentConfig.enableGas : true);
           setCheckbox('enableFan', 'cardFan', 'lblEnableFan', currentConfig.enableFan !== undefined ? currentConfig.enableFan : true);
-          setCheckbox('enableMist', 'cardMist', 'lblEnableMist', currentConfig.enableMist !== undefined ? currentConfig.enableMist : true);
+          setCheckbox('enablePump', 'cardPump', 'lblEnablePump', currentConfig.enablePump !== undefined ? currentConfig.enablePump : true);
           setCheckbox('enableFanBtn', 'cardFanBtn', 'lblEnableFanBtn', currentConfig.enableFanBtn !== undefined ? currentConfig.enableFanBtn : true);
-          setCheckbox('enableMistBtn', 'cardMistBtn', 'lblEnableMistBtn', currentConfig.enableMistBtn !== undefined ? currentConfig.enableMistBtn : true);
+          setCheckbox('enablePumpBtn', 'cardPumpBtn', 'lblEnablePumpBtn', currentConfig.enablePumpBtn !== undefined ? currentConfig.enablePumpBtn : true);
           setCheckbox('enableResetBtn', 'cardResetBtn', 'lblEnableResetBtn', currentConfig.enableResetBtn !== undefined ? currentConfig.enableResetBtn : true);
 
           setCheckbox('enableBme', 'cardBme', 'lblEnableBme', currentConfig.enableBme !== undefined ? currentConfig.enableBme : false);
@@ -621,15 +621,15 @@
         adcMax: parseInt(document.getElementById('adcMax').value || 4095),
         gasThreshold: parseFloat(document.getElementById('gasThreshold').value || 40),
         fanRelayPin: parseInt(document.getElementById('fanRelayPin').value),
-        mistRelayPin: parseInt(document.getElementById('mistRelayPin').value),
+        pumpRelayPin: parseInt(document.getElementById('pumpRelayPin').value),
         fanButtonPin: parseInt(document.getElementById('fanButtonPin').value),
-        mistButtonPin: parseInt(document.getElementById('mistButtonPin').value),
+        pumpButtonPin: parseInt(document.getElementById('pumpButtonPin').value),
         resetButtonPin: parseInt(document.getElementById('resetButtonPin').value),
 
         fanName: document.getElementById('fanName') ? document.getElementById('fanName').value.trim() : 'พัดลมระบายอากาศ (Fan)',
-        mistName: document.getElementById('mistName') ? document.getElementById('mistName').value.trim() : 'หัวพ่นหมอก (Mist)',
+        pumpName: document.getElementById('pumpName') ? document.getElementById('pumpName').value.trim() : 'ปั๊มน้ำ (Pump)',
         fanBtnName: document.getElementById('fanBtnName') ? document.getElementById('fanBtnName').value.trim() : 'สวิตช์พัดลม (SW_FAN)',
-        mistBtnName: document.getElementById('mistBtnName') ? document.getElementById('mistBtnName').value.trim() : 'สวิตช์พ่นหมอก (SW_MIST)',
+        pumpBtnName: document.getElementById('pumpBtnName') ? document.getElementById('pumpBtnName').value.trim() : 'สวิตช์ปั๊มน้ำ (SW_PUMP)',
         resetBtnName: document.getElementById('resetBtnName') ? document.getElementById('resetBtnName').value.trim() : 'สวิตช์ Reset ค่าโรงงาน',
 
         fanSensor: document.getElementById('fanSensor') ? document.getElementById('fanSensor').value : 'temp',
@@ -637,10 +637,10 @@
         fanThreshold: document.getElementById('fanThreshold') ? parseFloat(document.getElementById('fanThreshold').value) : 30.0,
         fanHysteresis: document.getElementById('fanHysteresis') ? parseFloat(document.getElementById('fanHysteresis').value) : 0.5,
 
-        mistSensor: document.getElementById('mistSensor') ? document.getElementById('mistSensor').value : 'soil',
-        mistOperator: document.getElementById('mistOperator') ? document.getElementById('mistOperator').value : '<',
-        mistThreshold: document.getElementById('mistThreshold') ? parseFloat(document.getElementById('mistThreshold').value) : 40.0,
-        mistHysteresis: document.getElementById('mistHysteresis') ? parseFloat(document.getElementById('mistHysteresis').value) : 2.0,
+        pumpSensor: document.getElementById('pumpSensor') ? document.getElementById('pumpSensor').value : 'soil',
+        pumpOperator: document.getElementById('pumpOperator') ? document.getElementById('pumpOperator').value : '<',
+        pumpThreshold: document.getElementById('pumpThreshold') ? parseFloat(document.getElementById('pumpThreshold').value) : 40.0,
+        pumpHysteresis: document.getElementById('pumpHysteresis') ? parseFloat(document.getElementById('pumpHysteresis').value) : 2.0,
 
         bmeAddress: parseInt(document.getElementById('bmeAddress').value),
         ds18b20Pin: parseInt(document.getElementById('ds18b20Pin').value),
@@ -651,9 +651,9 @@
         enableDht: document.getElementById('enableDht').checked,
         enableGas: document.getElementById('enableGas').checked,
         enableFan: document.getElementById('enableFan').checked,
-        enableMist: document.getElementById('enableMist').checked,
+        enablePump: document.getElementById('enablePump').checked,
         enableFanBtn: document.getElementById('enableFanBtn').checked,
-        enableMistBtn: document.getElementById('enableMistBtn').checked,
+        enablePumpBtn: document.getElementById('enablePumpBtn').checked,
         enableResetBtn: document.getElementById('enableResetBtn').checked,
 
         enableBme: document.getElementById('enableBme').checked,

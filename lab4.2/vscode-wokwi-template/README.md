@@ -10,7 +10,7 @@
 - **DHT22:** `GPIO 33`
 - **Potentiometer (VR):** `GPIO 36 (VP)`
 - **Relay 1 (พัดลม):** `GPIO 5`
-- **Relay 2 (พ่นหมอก):** `GPIO 23`
+- **Relay 2 (ปั๊มน้ำ):** `GPIO 23`
 - **Push Button (SW1):** `GPIO 0` (กดสลับโหมด AUTO / MANUAL)
 - **Onboard Status LED:** `GPIO 18`
 - **OLED SSD1306 (I2C 0x3C):** `SDA = GPIO 21`, `SCL = GPIO 22`

@@ -1,6 +1,6 @@
 # 🌐 ใบงานที่ 3.1: การพัฒนา IoT Web Dashboard ด้วย LittleFS และ REST API
 
-คู่มือการทดลองสร้าง **Embedded HTTP Web Server (Port 80)** บนบอร์ดไมโครคอนโทรลเลอร์ ESP32 และ ESP8266 เพื่อให้บริการไฟล์หน้าเว็บ (HTML, CSS, JavaScript) จากระบบแฟ้มข้อมูล **LittleFS Flash Memory** พร้อมทั้งพัฒนา **REST API Endpoint (`/api/data` และ `/api/control`)** เพื่ออ่านค่าเซ็นเซอร์ DHT11, สัญญาณอนาล็อก และควบคุมรีเลย์แบบ 2 ทิศทาง (ระบบอัตโนมัติ 2 เงื่อนไข: อุณหภูมิควบคุมพัดลม และอนาล็อกควบคุมปั๊มหมอก)
+คู่มือการทดลองสร้าง **Embedded HTTP Web Server (Port 80)** บนบอร์ดไมโครคอนโทรลเลอร์ ESP32 และ ESP8266 เพื่อให้บริการไฟล์หน้าเว็บ (HTML, CSS, JavaScript) จากระบบแฟ้มข้อมูล **LittleFS Flash Memory** พร้อมทั้งพัฒนา **REST API Endpoint (`/api/data` และ `/api/control`)** เพื่ออ่านค่าเซ็นเซอร์ DHT11, สัญญาณอนาล็อก และควบคุมรีเลย์แบบ 2 ทิศทาง (ระบบอัตโนมัติ 2 เงื่อนไข: อุณหภูมิควบคุมพัดลม และอนาล็อกควบคุมปั๊มน้ำ)
 
 ---
 
@@ -10,7 +10,7 @@
 2. เข้าใจโครงสร้างพาร์ติชัน Flash Memory และการใช้งานระบบไฟล์ **LittleFS** ร่วมกับบอร์ดไมโครคอนโทรลเลอร์
 3. สามารถพัฒนา **REST API Endpoint (`/api/data` และ `/api/control`)** เพื่อแลกเปลี่ยนข้อมูลค่าอุณหภูมิ/ความชื้นจาก DHT11 และค่าอนาล็อกในรูปแบบ JSON
 4. รู้วิธีการใช้ฟังก์ชัน `server.streamFile()` เพื่อสตรีมไฟล์ขนาดใหญ่ไปยังเว็บเบราว์เซอร์โดยตรงโดยไม่สิ้นเปลืองหน่วยความจำ RAM (ป้องกัน Heap Overflow)
-5. สามารถพัฒนาตรรกะควบคุมอัตโนมัติ (Automation Thresholds): อุณหภูมิควบคุม Relay 1 (พัดลม) และค่าอนาล็อกควบคุม Relay 2 (ปั๊มหมอก) ควบคู่กับ Web Single Page Application (SPA) บน LittleFS
+5. สามารถพัฒนาตรรกะควบคุมอัตโนมัติ (Automation Thresholds): อุณหภูมิควบคุม Relay 1 (พัดลม) และค่าอนาล็อกควบคุม Relay 2 (ปั๊มน้ำ) ควบคู่กับ Web Single Page Application (SPA) บน LittleFS
 
 ---
 
@@ -20,8 +20,8 @@
 | :--- | :---: | :---: | :---: | :--- |
 | **DHT11 Sensor** (Temp & Humidity) | `GPIO 33` | `GPIO 2` (`D4`) | `DIGITAL INPUT` | วัดค่าอุณหภูมิ (°C) และความชื้นสัมพัทธ์ (%RH) |
 | **Analog Sensor** (Potentiometer / VR) | `GPIO 36` (VP / A0) | `A0` | `ANALOG INPUT` | อ่านสัญญาณแรงดันอนาล็อก (0–4095) |
-| **Relay 1 Module** (พัดลมระบายความร้อน) | `GPIO 5` | `D7` (`GPIO 13`) | `OUTPUT (Active-LOW)` | ควบคุมพัดลมตามเงื่อนไขอุณหภูมิ DHT11 / สั่งผ่าน Web |
-| **Relay 2 Module** (ปั๊มพ่นหมอก / รดน้ำ) | `GPIO 23` | `D0` (`GPIO 16`) | `OUTPUT (Active-LOW)` | ควบคุมปั๊มหมอกตามเงื่อนไขสัญญาณอนาล็อก / สั่งผ่าน Web |
+| **Relay 1 Module** (พัดลมระบายความร้อน) | `GPIO 19` | `D7` (`GPIO 13`) | `OUTPUT (Active-LOW)` | ควบคุมพัดลมตามเงื่อนไขอุณหภูมิ DHT11 / สั่งผ่าน Web |
+| **Relay 2 Module** (ปั๊มน้ำ / รดน้ำ) | `GPIO 23` | `D0` (`GPIO 16`) | `OUTPUT (Active-LOW)` | ควบคุมปั๊มน้ำตามเงื่อนไขสัญญาณอนาล็อก / สั่งผ่าน Web |
 | **Status LED** (Onboard LED) | `GPIO 18` | `D4` (`GPIO 2`) | `OUTPUT` | แสดงสถานะการเชื่อมต่อ Wi-Fi และการเรียก API |
 
 ---
@@ -111,7 +111,7 @@ lab3.1/
 ```cpp
 /**
  * Lab 3.1 Challenge Solution: Smart Environment IoT Web Dashboard & REST API
- * Hardware: DHT11 (GPIO 33), Analog (GPIO 36), Relay 1 Fan (GPIO 5), Relay 2 Mist (GPIO 23)
+ * Hardware: DHT11 (GPIO 33), Analog (GPIO 36), Relay 1 Fan (GPIO 19), Relay 2 Pump (GPIO 23)
  */
 #include <Arduino.h>
 #if defined(ESP8266)
@@ -132,8 +132,8 @@ const char* password = "iot123456";
 #define DHTPIN        33   // ขาเซ็นเซอร์ DHT11
 #define DHTTYPE       DHT11
 #define ANALOG_PIN    36   // สัญญาณอนาล็อก (Potentiometer / VR)
-#define RELAY1_PIN     5   // Relay 1 (พัดลมระบายความร้อน - Active-LOW)
-#define RELAY2_PIN    23   // Relay 2 (ปั๊มพ่นหมอก/รดน้ำ - Active-LOW)
+#define RELAY1_PIN    19   // Relay 1 (พัดลมระบายความร้อน - Active-LOW)
+#define RELAY2_PIN    23   // Relay 2 (ปั๊มน้ำ/รดน้ำ - Active-LOW)
 
 DHT dht(DHTPIN, DHTTYPE);
 
@@ -171,7 +171,7 @@ void handleApiControl() {
     if (relay == "1" || relay == "fan") {
       relay1State = state;
       digitalWrite(RELAY1_PIN, relay1State ? LOW : HIGH); // Active-LOW
-    } else if (relay == "2" || relay == "mist") {
+    } else if (relay == "2" || relay == "pump") {
       relay2State = state;
       digitalWrite(RELAY2_PIN, relay2State ? LOW : HIGH);
     }
@@ -245,17 +245,17 @@ void loop() {
     }
   }
 
-  // 2. เงื่อนไขสัญญาณอนาล็อกควบคุม Relay 2 (ปั๊มหมอก/รดน้ำ)
+  // 2. เงื่อนไขสัญญาณอนาล็อกควบคุม Relay 2 (ปั๊มน้ำ/รดน้ำ)
   int rawAnalog = analogRead(ANALOG_PIN);
   if (rawAnalog > 2500) {
     if (!relay2State) {
       relay2State = true;
-      digitalWrite(RELAY2_PIN, LOW); // เปิดปั๊มหมอก (Active-LOW)
+      digitalWrite(RELAY2_PIN, LOW); // เปิดปั๊มน้ำ (Active-LOW)
     }
   } else if (rawAnalog <= 2000) {
     if (relay2State) {
       relay2State = false;
-      digitalWrite(RELAY2_PIN, HIGH); // ปิดปั๊มหมอก
+      digitalWrite(RELAY2_PIN, HIGH); // ปิดปั๊มน้ำ
     }
   }
 

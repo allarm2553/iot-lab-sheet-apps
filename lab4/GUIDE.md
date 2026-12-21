@@ -9,7 +9,7 @@
 1. เข้าใจความแตกต่างระหว่าง **HTTP Polling (Request-Response)** และ **WebSockets (Event-Driven Full-Duplex)**
 2. สามารถสร้าง **WebSocketsServer (Port 81)** บน ESP32 / ESP8266 เพื่อรับส่งข้อมูลกับเว็บบราวเซอร์ได้แบบเรียลไทม์
 3. สามารถเข้ารหัสและถอดรหัสข้อความ JSON ผ่านไลบรารี `ArduinoJson v7`
-4. สามารถควบคุมเปิด-ปิดรีเลย์พัดลมและปั๊มหมอก และปรับค่าเกณฑ์อุณหภูมิ (Temperature Threshold) จากสไลเดอร์บนหน้าเว็บ พร้อมกระจายข้อมูลเซ็นเซอร์ (`broadcastTXT`) ไปยังทุกบราวเซอร์ที่เปิดอยู่พร้อมกัน
+4. สามารถควบคุมเปิด-ปิดรีเลย์พัดลมและปั๊มน้ำ และปรับค่าเกณฑ์อุณหภูมิ (Temperature Threshold) จากสไลเดอร์บนหน้าเว็บ พร้อมกระจายข้อมูลเซ็นเซอร์ (`broadcastTXT`) ไปยังทุกบราวเซอร์ที่เปิดอยู่พร้อมกัน
 
 ---
 
@@ -20,7 +20,7 @@
 | **DHT11 Sensor** | วัดอุณหภูมิและความชื้น | <span class="badge-pin">GPIO 33</span> | <span class="badge-pin">GPIO 2 (D4)</span> | Data Line (Pull-up 10k) |
 | **Potentiometer (VR)** | อินพุตแอนะล็อกปรับเกณฑ์ | <span class="badge-pin">GPIO 36 (KNOB)</span> | <span class="badge-pin">A0 (ADC0)</span> | 0-4095 (12-bit) / 0-1023 (10-bit) |
 | **Fan Relay** | รีเลย์ขับพัดลมระบายความร้อน | <span class="badge-pin">GPIO 5</span> | <span class="badge-pin">GPIO 13 (D7)</span> | ควบคุมพัดลมอัตโนมัติ (Active HIGH) |
-| **Mist Relay** | รีเลย์ปั๊มพ่นหมอก | <span class="badge-pin">GPIO 23</span> | <span class="badge-pin">GPIO 16 (D0)</span> | ควบคุมความชื้น (Active HIGH) |
+| **Pump Relay** | รีเลย์ปั๊มน้ำ | <span class="badge-pin">GPIO 23</span> | <span class="badge-pin">GPIO 16 (D0)</span> | ควบคุมความชื้น (Active HIGH) |
 | **Push Button** | ปุ่มกดสวิตช์ Manual Input | <span class="badge-pin">GPIO 0 (SW1)</span> | <span class="badge-pin">GPIO 0 (D3)</span> | Active LOW (Internal Pull-up) |
 | **OLED Display** | จอแสดงผล I2C (0x3C) | <span class="badge-pin">SDA: 21 / SCL: 22</span> | <span class="badge-pin">SDA: 4 / SCL: 5</span> | SSD1306 128x64 พิกเซล |
 

@@ -32,21 +32,21 @@ flowchart LR
     "humidity": 65.0,
     "soil": 42.8,
     "fan": false,
-    "mist": false,
+    "pump": false,
     "threshold": 30.0,
     "hum_threshold": 50.0,
     "press": 3,
     "mode": true,
-    "mist_mode": true
+    "pump_mode": true
   }
   ```
 * **รับคำสั่งควบคุมจากแดชบอร์ด (Subscribe):** หัวข้อ `esp-node/control/cmd`
   * เปิด-ปิดพัดลม: `{"action": "toggle_fan", "value": true}`
-  * เปิด-ปิดปั๊มหมอก: `{"action": "toggle_mist", "value": true}`
+  * เปิด-ปิดปั๊มน้ำ: `{"action": "toggle_pump", "value": true}`
   * สลับโหมดพัดลมอัตโนมัติ: `{"action": "toggle_mode", "value": true}`
-  * สลับโหมดปั๊มพ่นหมอกอัตโนมัติ: `{"action": "toggle_mist_mode", "value": true}`
+  * สลับโหมดปั๊มน้ำอัตโนมัติ: `{"action": "toggle_pump_mode", "value": true}`
   * ปรับเกณฑ์อุณหภูมิพัดลม: `{"threshold": 31.5}` หรือ `{"action": "set_threshold", "value": 31.5}`
-  * ปรับเกณฑ์ความชื้นปั๊มหมอก: `{"hum_threshold": 55.0}` หรือ `{"action": "set_hum_threshold", "value": 55.0}`
+  * ปรับเกณฑ์ความชื้นปั๊มน้ำ: `{"hum_threshold": 55.0}` หรือ `{"action": "set_hum_threshold", "value": 55.0}`
 
 ---
 
@@ -57,7 +57,7 @@ flowchart LR
 | **DHT11 Sensor** | GPIO 33 | GPIO 2 (D4) | วัดอุณหภูมิและความชื้น |
 | **Analog KNOB / VR** | GPIO 36 (KNOB-S) | A0 (VR) | แอนะล็อกแปลงเป็น 0 - 100% |
 | **Fan Relay** | GPIO 5 | GPIO 13 (D7) | ควบคุมพัดลมจำลอง |
-| **Mist Relay** | GPIO 23 | GPIO 16 (D0) | ควบคุมปั๊มพ่นหมอกจำลอง |
+| **Pump Relay** | GPIO 23 | GPIO 16 (D0) | ควบคุมปั๊มน้ำจำลอง |
 | **ปุ่มกดสวิตช์** | GPIO 0 (SW1) | GPIO 0 (FLASH) | สลับสถานะพัดลมและนับจำนวนกด |
 | **จอ OLED SSD1306** | I2C (SDA: 21, SCL: 22) | I2C (SDA: 4, SCL: 5) | แสดง IP, MQTT Status, และเซ็นเซอร์ |
 

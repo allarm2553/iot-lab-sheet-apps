@@ -1195,15 +1195,15 @@
                 </tr>
                 <tr>
                   <td><strong>Relay 1 Module</strong> (พัดลมระบายความร้อน)</td>
-                  <td><span class="badge-pin">GPIO 5</span> (ESP8266: D7/13)</td>
+                  <td><span class="badge-pin">GPIO 19</span> (ESP8266: D7/13)</td>
                   <td><code>OUTPUT (Active-LOW)</code></td>
                   <td>ควบคุมพัดลมตามเงื่อนไขอุณหภูมิ DHT11 / สั่งผ่าน Web</td>
                 </tr>
                 <tr>
-                  <td><strong>Relay 2 Module</strong> (ปั๊มพ่นหมอก / รดน้ำ)</td>
+                  <td><strong>Relay 2 Module</strong> (ปั๊มน้ำ / รดน้ำ)</td>
                   <td><span class="badge-pin">GPIO 23</span> (ESP8266: D0/16)</td>
                   <td><code>OUTPUT (Active-LOW)</code></td>
-                  <td>ควบคุมปั๊มหมอกตามเงื่อนไขสัญญาณอนาล็อก / สั่งผ่าน Web</td>
+                  <td>ควบคุมปั๊มน้ำตามเงื่อนไขสัญญาณอนาล็อก / สั่งผ่าน Web</td>
                 </tr>
                 <tr>
                   <td><strong>Status LED</strong> (Onboard LED)</td>
@@ -1281,7 +1281,7 @@
               <circle cx="175" cy="235" r="3.5" fill="#1e293b"/>
 
               <!-- === RIGHT SIDE (Actuators & Relays to ESP32 - 100% Non-Crossing) === -->
-              <!-- Mist Relay IN (Purple) -> GPIO 23 (Level 1: Top Direct) -->
+              <!-- Pump Relay IN (Purple) -> GPIO 23 (Level 1: Top Direct) -->
               <path d="M 505 117 C 550 117, 595 65, 640 65" fill="none" stroke="#9333ea" stroke-width="3.5" stroke-linecap="round"/>
               
               <!-- Fan Relay IN (Blue) -> GPIO 5 (Level 4: Middle Smooth Curve) -->
@@ -1290,13 +1290,13 @@
               <!-- Alert LED Anode (Pink/Red) -> GPIO 18 (Level 7: Bottom Direct) -->
               <path d="M 505 242 C 550 242, 590 310, 640 310" fill="none" stroke="#e11d48" stroke-width="3.5" stroke-linecap="round"/>
 
-              <!-- 5V Power (Red) -> Fan Relay VCC (Level 5) & Jumper to Mist Relay (Level 2) -->
+              <!-- 5V Power (Red) -> Fan Relay VCC (Level 5) & Jumper to Pump Relay (Level 2) -->
               <path d="M 505 352 C 565 352, 605 210, 640 210" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linecap="round"/>
               <!-- 5V Jumper between Relays along pin edge (No Signal Crossing) -->
               <path d="M 640 210 C 625 210, 625 90, 640 90" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linecap="round"/>
               <circle cx="640" cy="210" r="3.5" fill="#dc2626"/>
 
-              <!-- GND (Black) -> Fan Relay GND (Level 6) & Jumper to Mist Relay (Level 3) -->
+              <!-- GND (Black) -> Fan Relay GND (Level 6) & Jumper to Pump Relay (Level 3) -->
               <path d="M 505 327 C 555 327, 595 235, 640 235" fill="none" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round"/>
               <!-- GND Jumper between Relays along pin edge -->
               <path d="M 640 235 C 620 235, 620 115, 640 115" fill="none" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round"/>
@@ -1376,9 +1376,9 @@
                   <rect x="168" y="294" width="8" height="6" rx="1"/><!-- GND -->
                   <rect x="168" y="319" width="8" height="6" rx="1"/><!-- 5V VIN -->
                 </g>
-                <text x="164" y="90" fill="#c084fc" font-size="9" font-weight="bold" text-anchor="end">GPIO 23 (Mist)</text>
+                <text x="164" y="90" fill="#c084fc" font-size="9" font-weight="bold" text-anchor="end">GPIO 23 (Pump)</text>
                 <text x="164" y="215" fill="#fda4af" font-size="9" font-weight="bold" text-anchor="end">GPIO 18 (LED)</text>
-                <text x="164" y="240" fill="#93c5fd" font-size="9" font-weight="bold" text-anchor="end">GPIO 5 (Fan)</text>
+                <text x="164" y="240" fill="#93c5fd" font-size="9" font-weight="bold" text-anchor="end">GPIO 19 (Fan)</text>
                 <text x="164" y="300" fill="#cbd5e1" font-size="9" font-weight="bold" text-anchor="end">GND</text>
                 <text x="164" y="325" fill="#f87171" font-size="9" font-weight="bold" text-anchor="end">5V (VIN)</text>
               </g>
@@ -1428,7 +1428,7 @@
               </g>
 
               <!-- ==================================================== -->
-              <!-- 5. RELAY 2: MIST PUMP (Top Right Component)          -->
+              <!-- 5. RELAY 2: PUMP RELAY (Top Right Component)          -->
               <!-- ==================================================== -->
               <g transform="translate(640, 25)" filter="url(#shadow)">
                 <rect x="0" y="0" width="165" height="100" rx="6" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
@@ -1436,7 +1436,7 @@
                 <rect x="45" y="12" width="75" height="76" rx="4" fill="url(#relayBlue)" stroke="#1d4ed8" stroke-width="1"/>
                 <text x="82" y="38" fill="#ffffff" font-size="10" font-weight="bold" text-anchor="middle">SONGLE</text>
                 <text x="82" y="52" fill="#93c5fd" font-size="8" text-anchor="middle">SRD-05VDC</text>
-                <text x="82" y="66" fill="#ffffff" font-size="9" font-weight="bold" text-anchor="middle">RELAY 2 (MIST)</text>
+                <text x="82" y="66" fill="#ffffff" font-size="9" font-weight="bold" text-anchor="middle">RELAY 2 (PUMP)</text>
                 <!-- Green Screw Terminals (Output) -->
                 <rect x="125" y="15" width="32" height="70" rx="3" fill="url(#terminalGreen)"/>
                 <circle cx="141" cy="28" r="4" fill="#0f172a"/>
@@ -1536,7 +1536,7 @@
                 <tr>
                   <td><span class="badge-pin">/api/control</span></td>
                   <td><code>application/json</code> (Control API)</td>
-                  <td>รับคำสั่งเปิด-ปิด Relay 1 (พัดลม) และ Relay 2 (ปั๊มหมอก) ผ่าน Web Client</td>
+                  <td>รับคำสั่งเปิด-ปิด Relay 1 (พัดลม) และ Relay 2 (ปั๊มน้ำ) ผ่าน Web Client</td>
                 </tr>
                 <tr>
                   <td><span class="badge-pin">อื่นๆ (URI ที่ไม่มีไฟล์)</span></td>
@@ -1557,6 +1557,9 @@
             <div class="code-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
               <span>lab3_1_iot_webserver.ino</span>
               <div style="display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap;">
+                <a href="./data/index.html" target="_blank" rel="noopener noreferrer" class="copy-btn" style="text-decoration: none; display: inline-flex; align-items: center; gap: 0.35rem; background: rgba(16, 185, 129, 0.18); border: 1px solid rgba(16, 185, 129, 0.45); color: #6ee7b7;" title="เปิดดูตัวอย่างหน้าเว็บ Dashboard (data/index.html) ในแท็บใหม่">
+                  <i class="fa-solid fa-globe"></i> แสดงหน้า Web HTML
+                </a>
                 <a href="./data/index.html" download="index.html" onclick="downloadLittleFsHtml(event)" class="copy-btn" style="text-decoration: none; display: inline-flex; align-items: center; gap: 0.35rem; background: rgba(59, 130, 246, 0.18); border: 1px solid rgba(59, 130, 246, 0.4); color: #93c5fd;" title="ดาวน์โหลดไฟล์ index.html สำหรับใส่ในโฟลเดอร์ data/ เพื่ออัปโหลดลง LittleFS Flash Memory">
                   <i class="fa-solid fa-file-arrow-down"></i> โหลด index.html (FS)
                 </a>
@@ -1582,8 +1585,8 @@ const char* password = "iot123456";
 #define DHTPIN        33   // ขาข้อมูล DHT11 จากวงจร Lab 1
 #define DHTTYPE       DHT11
 #define ANALOG_PIN    36   // สัญญาณอนาล็อก (Potentiometer / LDR)
-#define RELAY1_PIN     5   // Relay 1 พัดลมระบายความร้อน (Active-LOW)
-#define RELAY2_PIN    23   // Relay 2 ปั๊มพ่นหมอก (Active-LOW)
+#define RELAY1_PIN    19   // Relay 1 พัดลมระบายความร้อน (Active-LOW)
+#define RELAY2_PIN    23   // Relay 2 ปั๊มน้ำ (Active-LOW)
 
 DHT dht(DHTPIN, DHTTYPE);
 
@@ -1673,7 +1676,7 @@ void loop() {
           </p>
           <ul style="color: #cbd5e1; font-size: 0.88rem; padding-left: 1.25rem; line-height: 1.6;">
             <li><strong>1. เงื่อนไขอุณหภูมิควบคุม Relay 1 (พัดลม):</strong> เขียนตรรกะตรวจสอบค่าอุณหภูมิจาก DHT11 (`tempC`) หากอุณหภูมิ <strong>&ge; 35.0 °C</strong> ให้สั่งเปิด Relay 1 (GPIO 5, Active-LOW) อัตโนมัติเพื่อระบายความร้อน และเมื่ออุณหภูมิลดลงต่ำกว่า <strong>32.0 °C</strong> ให้สั่งปิด</li>
-            <li><strong>2. เงื่อนไขสัญญาณอนาล็อกควบคุม Relay 2 (ปั๊มหมอก/รดน้ำ):</strong> ตรวจสอบค่าสัญญาณอนาล็อกจาก GPIO 36 (`rawAnalog`) หากค่า <strong>&gt; 2500</strong> ให้สั่งเปิด Relay 2 (GPIO 23, Active-LOW) อัตโนมัติ และเมื่อค่า <strong>&le; 2000</strong> ให้สั่งปิด</li>
+            <li><strong>2. เงื่อนไขสัญญาณอนาล็อกควบคุม Relay 2 (ปั๊มน้ำ/รดน้ำ):</strong> ตรวจสอบค่าสัญญาณอนาล็อกจาก GPIO 36 (`rawAnalog`) หากค่า <strong>&gt; 2500</strong> ให้สั่งเปิด Relay 2 (GPIO 23, Active-LOW) อัตโนมัติ และเมื่อค่า <strong>&le; 2000</strong> ให้สั่งปิด</li>
             <li><strong>3. REST API ควบคุม Manual Override (`/api/control`):</strong> พัฒนา Route รองรับคำสั่งเปิด/ปิด Relay 1 และ Relay 2 ผ่านเว็บ (เช่น <code>/api/control?relay=1&amp;state=1</code> หรือ <code>relay=2</code>)</li>
             <li><strong>4. Web Polling ใน LittleFS (`data/app.js`):</strong> ดึง <code>fetch('/api/data')</code> ทุก 1 วินาที เพื่ออัปเดตค่า Temperature (°C), Humidity (%), Analog Value, และสถานะ Relay 1 &amp; Relay 2 สดแบบเรียลไทม์</li>
           </ul>
@@ -2269,8 +2272,8 @@ const char* password = "iot123456";
 #define DHTPIN        33   // ขาข้อมูล DHT11 จากวงจร Lab 1
 #define DHTTYPE       DHT11
 #define ANALOG_PIN    36   // สัญญาณอนาล็อก (Potentiometer / LDR)
-#define RELAY1_PIN     5   // Relay 1 พัดลมระบายความร้อน (Active-LOW)
-#define RELAY2_PIN    23   // Relay 2 ปั๊มพ่นหมอก (Active-LOW)
+#define RELAY1_PIN    19   // Relay 1 พัดลมระบายความร้อน (Active-LOW)
+#define RELAY2_PIN    23   // Relay 2 ปั๊มน้ำ (Active-LOW)
 
 DHT dht(DHTPIN, DHTTYPE);
 
@@ -2354,7 +2357,7 @@ void loop() {
     function pasteChallengeTemplate() {
     const template = `/**
  * Lab 3.1 Challenge Solution: Smart Environment IoT Web Dashboard & REST API
- * Hardware: DHT11 (GPIO 33), Analog (GPIO 36), Relay 1 Fan (GPIO 5), Relay 2 Mist (GPIO 23)
+ * Hardware: DHT11 (GPIO 33), Analog (GPIO 36), Relay 1 Fan (GPIO 19), Relay 2 Pump (GPIO 23)
  */
 #include <Arduino.h>
 #if defined(ESP8266)
@@ -2375,8 +2378,8 @@ const char* password = "iot123456";
 #define DHTPIN        33   // ขาเซ็นเซอร์ DHT11
 #define DHTTYPE       DHT11
 #define ANALOG_PIN    36   // สัญญาณอนาล็อก (Potentiometer / VR)
-#define RELAY1_PIN     5   // Relay 1 (พัดลมระบายความร้อน - Active-LOW)
-#define RELAY2_PIN    23   // Relay 2 (ปั๊มพ่นหมอก/รดน้ำ - Active-LOW)
+#define RELAY1_PIN    19   // Relay 1 (พัดลมระบายความร้อน - Active-LOW)
+#define RELAY2_PIN    23   // Relay 2 (ปั๊มน้ำ/รดน้ำ - Active-LOW)
 
 DHT dht(DHTPIN, DHTTYPE);
 
@@ -2414,7 +2417,7 @@ void handleApiControl() {
     if (relay == "1" || relay == "fan") {
       relay1State = state;
       digitalWrite(RELAY1_PIN, relay1State ? LOW : HIGH); // Active-LOW
-    } else if (relay == "2" || relay == "mist") {
+    } else if (relay == "2" || relay == "pump") {
       relay2State = state;
       digitalWrite(RELAY2_PIN, relay2State ? LOW : HIGH);
     }
@@ -2488,17 +2491,17 @@ void loop() {
     }
   }
 
-  // 2. เงื่อนไขสัญญาณอนาล็อกควบคุม Relay 2 (ปั๊มหมอก/รดน้ำ)
+  // 2. เงื่อนไขสัญญาณอนาล็อกควบคุม Relay 2 (ปั๊มน้ำ/รดน้ำ)
   int rawAnalog = analogRead(ANALOG_PIN);
   if (rawAnalog > 2500) {
     if (!relay2State) {
       relay2State = true;
-      digitalWrite(RELAY2_PIN, LOW); // เปิดปั๊มหมอก (Active-LOW)
+      digitalWrite(RELAY2_PIN, LOW); // เปิดปั๊มน้ำ (Active-LOW)
     }
   } else if (rawAnalog <= 2000) {
     if (relay2State) {
       relay2State = false;
-      digitalWrite(RELAY2_PIN, HIGH); // ปิดปั๊มหมอก
+      digitalWrite(RELAY2_PIN, HIGH); // ปิดปั๊มน้ำ
     }
   }
 
@@ -2628,7 +2631,7 @@ void loop() {
     }
 
     // Criterion 3: Dual Relay Control & Automation Thresholds (+0.8)
-    if (/(RELAY1|RELAY2|FAN_RELAY|MIST_RELAY|digitalWrite)/i.test(code) && /(35|32|2500|tempC|rawAnalog)/i.test(code)) {
+    if (/(RELAY1|RELAY2|FAN_RELAY|PUMP_RELAY|digitalWrite)/i.test(code) && /(35|32|2500|tempC|rawAnalog)/i.test(code)) {
       score += 0.8;
       matched.push('✓ มีตรรกะควบคุม Relay 2 ช่องตามเกณฑ์อุณหภูมิและสัญญาณอนาล็อกอัตโนมัติ');
     } else if (/(digitalWrite|api\/control)/i.test(code)) {

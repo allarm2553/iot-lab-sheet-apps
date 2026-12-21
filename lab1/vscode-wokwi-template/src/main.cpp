@@ -23,8 +23,8 @@
 
 #define DHTPIN 33
 #define ANALOG_PIN 36
-#define FAN_RELAY_PIN 5
-#define MIST_RELAY_PIN 23
+#define FAN_RELAY_PIN 19
+#define PUMP_RELAY_PIN 23
 #define ALERT_LED_PIN 18
 
 // ==========================================
@@ -55,7 +55,7 @@ float humidity = 0;
 int rawAnalog = 0;
 float analogPercent = 0;
 bool fanState = false;
-bool mistState = false;
+bool pumpState = false;
 
 unsigned long lastReadTime = 0;
 const unsigned long READ_INTERVAL = 2000;
@@ -65,12 +65,12 @@ void setup() {
   
   // กำหนดโหมดขาพิน
   pinMode(FAN_RELAY_PIN, OUTPUT);
-  pinMode(MIST_RELAY_PIN, OUTPUT);
+  pinMode(PUMP_RELAY_PIN, OUTPUT);
   pinMode(ALERT_LED_PIN, OUTPUT);
   
   // กำหนดสถานะเริ่มต้นที่ปลอดภัย (Fail-Safe State: ปิดโหลดทั้งหมด)
   setRelay(FAN_RELAY_PIN, false);
-  setRelay(MIST_RELAY_PIN, false);
+  setRelay(PUMP_RELAY_PIN, false);
   digitalWrite(ALERT_LED_PIN, LOW);
 
   pinMode(ANALOG_PIN, INPUT);
@@ -124,17 +124,17 @@ void loop() {
     
 
     // -------------------------------------------------------------
-    // TODO 4: ควบคุมปั๊มพ่นหมอกตามระดับความชื้นสัมพัทธ์
+    // TODO 4: ควบคุมปั๊มน้ำตามระดับความชื้นสัมพัทธ์
     // -------------------------------------------------------------
     // เงื่อนไข:
-    // - หาก humidity <= 50.0% และปั๊มยังปิดอยู่ -> เปิดปั๊มพ่นหมอก (mistState = true)
-    // - หาก humidity >= 60.0% และปั๊มเปิดอยู่ -> ปิดปั๊มพ่นหมอก (mistState = false)
-    // สั่งงานรีเลย์ด้วยคำสั่ง: setRelay(MIST_RELAY_PIN, mistState);
+    // - หาก humidity <= 50.0% และปั๊มยังปิดอยู่ -> เปิดปั๊มน้ำ (pumpState = true)
+    // - หาก humidity >= 60.0% และปั๊มเปิดอยู่ -> ปิดปั๊มน้ำ (pumpState = false)
+    // สั่งงานรีเลย์ด้วยคำสั่ง: setRelay(PUMP_RELAY_PIN, pumpState);
     
 
     // แสดงผลข้อมูลทาง Serial Monitor
-    Serial.printf("[STATUS] Temp: %.1f C | Hum: %.1f%% | ADC: %.1f%% (Raw: %d) | Fan: %s | Mist: %s\n",
+    Serial.printf("[STATUS] Temp: %.1f C | Hum: %.1f%% | ADC: %.1f%% (Raw: %d) | Fan: %s | Pump: %s\n",
                   temperature, humidity, analogPercent, rawAnalog,
-                  fanState ? "ON" : "OFF", mistState ? "ON" : "OFF");
+                  fanState ? "ON" : "OFF", pumpState ? "ON" : "OFF");
   }
 }

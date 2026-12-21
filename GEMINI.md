@@ -13,10 +13,11 @@
 ### 1. มาตรฐานพินฮาร์ดแวร์ (Hardware Pinout Standard)
 - **บอร์ด ESP32 (IPST-WiFi):**
   - **On-board LED / Status LED:** `GPIO 18` เท่านั้น (ห้ามระบุเป็น `GPIO 2` และห้ามนำ `GPIO 18` ไปต่อสวิตช์ปุ่มกด)
-  - **Push Button (SW1 / BOOT):** `GPIO 0` (`INPUT_PULLUP`, Active LOW)
+  - **Push Button SW1 (Toggle Relay 1 / BOOT):** `GPIO 0` (`INPUT_PULLUP`, Active LOW)
+  - **Push Button SW2 (Toggle Relay 2):** `GPIO 5` (`INPUT_PULLUP`, Active LOW)
   - **เซ็นเซอร์ DHT11 / DHT22 (DATA):** `GPIO 33`
   - **Analog Input (KNOB-S / VR):** `GPIO 36 (VP)` (12-bit: `0–4095`)
-  - **Relay 1 (พัดลม) / Relay 2 (พ่นหมอก):** `GPIO 5` / `GPIO 23`
+  - **Relay 1 (พัดลม) / Relay 2 (ปั๊มน้ำ):** `GPIO 19` / `GPIO 23`
   - **จอแสดงผล OLED SSD1306 (I2C `0x3C`):** `SDA = GPIO 21`, `SCL = GPIO 22`
 - **บอร์ด ESP8266 (NodeMCU 1.0 / AX-WiFi):**
   - **Push Button (FLASH บนบอร์ด):** `GPIO 0 / D3` (`INPUT_PULLUP`, Active LOW — ห้ามนำมาต่อเซ็นเซอร์ DHT เด็ดขาด)

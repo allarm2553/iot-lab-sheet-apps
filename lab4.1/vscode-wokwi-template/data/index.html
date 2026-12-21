@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lab 4.1: HTTP GET / POST REST API Full System Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Sarabun:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --bg: #0b1120;
+      --card: rgba(30, 41, 59, 0.84);
+      --border: rgba(148, 163, 184, 0.2);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --cyan: #38bdf8;
+      --mono: 'JetBrains Mono', monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Sarabun', sans-serif;
+      background: radial-gradient(circle at top right, #1e293b 0%, #0b1120 65%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 1.5rem 1rem 3rem;
+    }
+    .app { max-width: 1180px; margin: 0 auto; }
+    .topbar {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem;
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      padding: 1rem 1.35rem; margin-bottom: 1rem; backdrop-filter: blur(12px);
+    }
+    .brand h1 { font-family: 'Outfit', 'Sarabun', sans-serif; font-size: 1.35rem; color: var(--cyan); }
+    .brand p { font-size: 0.84rem; color: var(--muted); }
+    .pill {
+      display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.35rem 0.9rem;
+      border-radius: 999px; font-size: 0.8rem; font-weight: 700;
+      background: rgba(245, 158, 11, 0.15); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.38);
+    }
+    .pill.online { background: rgba(16, 185, 129, 0.16); color: #34d399; border-color: rgba(16, 185, 129, 0.4); }
+    .pill.offline { background: rgba(244, 63, 94, 0.16); color: #fb7185; border-color: rgba(244, 63, 94, 0.4); }
+
+    .conn-bar {
+      display: grid; grid-template-columns: 1fr auto auto; gap: 0.65rem; align-items: end;
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 0.9rem 1.15rem; margin-bottom: 1rem;
+    }
+    .field label { display: block; font-size: 0.76rem; color: var(--muted); margin-bottom: 0.25rem; }
+    .field input {
+      width: 100%; background: rgba(15, 23, 42, 0.85); border: 1px solid var(--border);
+      border-radius: 8px; padding: 0.48rem 0.7rem; color: #f8fafc; font-family: var(--mono); font-size: 0.82rem;
+    }
+    .btn {
+      border: none; border-radius: 10px; padding: 0.55rem 1rem; font-family: inherit;
+      font-weight: 700; font-size: 0.85rem; cursor: pointer; color: #fff; text-decoration: none;
+      display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;
+    }
+    .btn-primary { background: linear-gradient(135deg, #0ea5e9, #2563eb); }
+    .btn-on { background: linear-gradient(135deg, #10b981, #059669); }
+    .btn-pump-on { background: linear-gradient(135deg, #8b5cf6, #6d28d9); }
+    .btn-off { background: linear-gradient(135deg, #475569, #334155); }
+
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 1rem; }
+    .grid-2 { display: grid; grid-template-columns: 1.15fr 1fr; gap: 1rem; margin-bottom: 1rem; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      padding: 1.15rem 1.25rem; backdrop-filter: blur(10px);
+    }
+    .card-title { font-size: 0.9rem; font-weight: 700; color: #cbd5e1; margin-bottom: 0.85rem; display: flex; justify-content: space-between; align-items: center; }
+    .metric-val { font-size: 2.15rem; font-weight: 800; line-height: 1.1; }
+    .metric-sub { font-size: 0.8rem; color: var(--muted); margin-top: 0.35rem; }
+    .progress-track { width: 100%; height: 12px; background: #0f172a; border-radius: 999px; overflow: hidden; margin-top: 0.65rem; }
+    .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #38bdf8, #a78bfa); transition: width 0.3s; }
+
+    .ctrl-card {
+      display: flex; justify-content: space-between; align-items: center; gap: 0.75rem;
+      background: rgba(15, 23, 42, 0.72); border: 1px solid var(--border);
+      border-radius: 12px; padding: 0.9rem 1rem; margin-bottom: 0.75rem;
+    }
+    .ctrl-info strong { display: block; font-size: 0.95rem; color: #f8fafc; }
+    .ctrl-info small { color: var(--muted); font-size: 0.78rem; }
+    canvas#restChart { width: 100%; height: 195px; background: rgba(15, 23, 42, 0.78); border-radius: 12px; border: 1px solid var(--border); }
+    .log-box {
+      background: #020617; border: 1px solid rgba(56, 189, 248, 0.25); border-radius: 12px;
+      padding: 0.8rem; font-family: var(--mono); font-size: 0.76rem; color: #34d399;
+      height: 175px; overflow-y: auto; line-height: 1.55;
+    }
+    @media (max-width: 860px) { .conn-bar, .grid-3, .grid-2 { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <h1><i class="fa-solid fa-server"></i> Lab 4.1: HTTP GET / POST REST API Dashboard</h1>
+        <p>วงจรมาตรฐาน Lab 5 (Temp, Humid, Soil/VR + SW1/Fan GPIO 19 + SW2/Pump Relay GPIO 23) — อ่านค่าผ่าน <code>GET /api/data</code> และควบคุมผ่าน <code>POST /api/relay</code></p>
+      </div>
+      <div style="display:flex;gap:0.5rem;align-items:center;flex-wrap:wrap;">
+        <span id="httpStatus" class="pill offline"><i class="fa-solid fa-circle-dot"></i> REST: Waiting...</span>
+        <a href="../index.html" class="btn btn-off" style="font-size:0.8rem;"><i class="fa-solid fa-arrow-left"></i> กลับใบงาน 4.1</a>
+      </div>
+    </header>
+
+    <section class="conn-bar">
+      <div class="field">
+        <label>ESP32 REST API Base URL (Wokwi: <code>http://localhost:8180</code> | ESP32 LAN: <code>http://&lt;ESP_IP&gt;</code>)</label>
+        <input type="text" id="baseUrl" value="http://localhost:8180">
+      </div>
+      <button type="button" class="btn btn-primary" onclick="fetchData()"><i class="fa-solid fa-rotate"></i> GET /api/data</button>
+      <button type="button" id="btnPoll" class="btn btn-on" onclick="togglePolling()"><i class="fa-solid fa-clock"></i> Polling: ON (2s)</button>
+    </section>
+
+    <!-- Node Identity Bar -->
+    <section class="card" style="margin-bottom:1rem; padding:0.75rem 1.15rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem;">
+      <div style="display:flex; align-items:center; gap:0.65rem; flex-wrap:wrap;">
+        <span style="background:rgba(56,189,248,0.16); color:#38bdf8; border:1px solid rgba(56,189,248,0.4); padding:0.28rem 0.75rem; border-radius:999px; font-size:0.82rem; font-weight:700;">
+          <i class="fa-solid fa-microchip"></i> Node Name: <strong id="valNodeName" style="color:#fff;">รอข้อมูล...</strong>
+        </span>
+        <span style="background:rgba(167,139,250,0.16); color:#c4b5fd; border:1px solid rgba(167,139,250,0.4); padding:0.28rem 0.75rem; border-radius:999px; font-size:0.82rem; font-weight:700; font-family:var(--mono);">
+          <i class="fa-solid fa-fingerprint"></i> Node ID: <strong id="valNodeId" style="color:#fff;">-</strong>
+        </span>
+      </div>
+      <span style="font-size:0.78rem; color:var(--muted);">อัปเดตผ่าน <code>HTTP GET /api/data</code> (JSON)</span>
+    </section>
+
+    <section class="grid-3">
+      <div class="card">
+        <div class="card-title"><span><i class="fa-solid fa-temperature-half" style="color:#38bdf8;"></i> อุณหภูมิ (Temperature)</span><span style="font-size:0.75rem;color:#94a3b8;">DHT11/22 (GPIO 33)</span></div>
+        <div class="metric-val" id="valTemp" style="color:#38bdf8;">--.- °C</div>
+        <div class="metric-sub">อัปเดตล่าสุด: <span id="lastUpdate">-</span></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span><i class="fa-solid fa-droplet" style="color:#c084fc;"></i> ความชื้นสัมพัทธ์ (Humidity)</span><span style="font-size:0.75rem;color:#94a3b8;">DHT11/22 (GPIO 33)</span></div>
+        <div class="metric-val" id="valHum" style="color:#c084fc;">--.- %</div>
+        <div class="metric-sub">จำนวนกดปุ่มบนบอร์ด: <strong id="valPress" style="color:#34d399;">0</strong> ครั้ง</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span><i class="fa-solid fa-seedling" style="color:#fbbf24;"></i> ความชื้นดิน / Analog VR</span><span style="font-size:0.75rem;color:#94a3b8;">ADC (GPIO 36)</span></div>
+        <div class="metric-val" id="valSoil" style="color:#fbbf24;">0.0 %</div>
+        <div class="progress-track"><div id="soilBar" class="progress-fill"></div></div>
+      </div>
+    </section>
+
+    <section class="grid-2">
+      <div class="card">
+        <div class="card-title">
+          <span><i class="fa-solid fa-chart-line" style="color:#38bdf8;"></i> กราฟแนวโน้มเซ็นเซอร์ (HTTP Polling)</span>
+          <span style="font-size:0.74rem;color:#94a3b8;">ฟ้า: Temp | ม่วง: Humid | เหลือง: Soil/VR</span>
+        </div>
+        <canvas id="restChart" width="560" height="195"></canvas>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span><i class="fa-solid fa-sliders" style="color:#34d399;"></i> แผงควบคุมโหลด (HTTP POST /api/relay)</span></div>
+        <div class="ctrl-card">
+          <div class="ctrl-info">
+            <strong><i class="fa-solid fa-fan" style="color:#38bdf8;"></i> พัดลมระบายอากาศ (FAN)</strong>
+            <small>Output: GPIO 18 / GPIO 19 | ปุ่มบนบอร์ด: SW1 (GPIO 0)</small>
+          </div>
+          <button type="button" id="btnFan" class="btn btn-off" style="min-width:110px;" onclick="postRelay({action:'toggle_fan',value:!state.fan})">FAN: OFF</button>
+        </div>
+        <div class="ctrl-card">
+          <div class="ctrl-info">
+            <strong><i class="fa-solid fa-faucet-drip" style="color:#a78bfa;"></i> ปั๊มน้ำ / รีเลย์ (PUMP RELAY)</strong>
+            <small>Output: GPIO 23 | ปุ่มบนบอร์ด: SW2 (GPIO 5)</small>
+          </div>
+          <button type="button" id="btnPump" class="btn btn-off" style="min-width:110px;" onclick="postRelay({action:'toggle_pump',value:!state.pump})">PUMP: OFF</button>
+        </div>
+        <div style="display:flex;gap:0.5rem;margin-top:0.5rem;">
+          <button type="button" class="btn btn-on" style="flex:1;font-size:0.8rem;" onclick="postRelay({fan:true,pump:true})"><i class="fa-solid fa-power-off"></i> เปิดทั้งหมด</button>
+          <button type="button" class="btn btn-off" style="flex:1;font-size:0.8rem;" onclick="postRelay({fan:false,pump:false})"><i class="fa-solid fa-ban"></i> ปิดทั้งหมด</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-title">
+        <span><i class="fa-solid fa-terminal" style="color:#34d399;"></i> Live HTTP REST API Traffic Monitor</span>
+        <button type="button" class="btn btn-off" style="padding:0.28rem 0.7rem;font-size:0.75rem;" onclick="document.getElementById('restLog').textContent=''">ล้าง Log</button>
+      </div>
+      <div id="restLog" class="log-box"></div>
+    </section>
+  </div>
+
+  <script>
+    const state = { fan: false, pump: false };
+    const histT = [], histH = [], histS = [];
+    let pollTimer = null;
+
+    function logMsg(msg) {
+      const box = document.getElementById('restLog');
+      box.textContent = `[${new Date().toLocaleTimeString('th-TH')}] ${msg}\n` + box.textContent.slice(0, 4000);
+    }
+
+    function updateButtons() {
+      const bf = document.getElementById('btnFan');
+      bf.textContent = state.fan ? 'FAN: ON' : 'FAN: OFF';
+      bf.className = 'btn ' + (state.fan ? 'btn-on' : 'btn-off');
+      const bp = document.getElementById('btnPump');
+      bp.textContent = state.pump ? 'PUMP: ON' : 'PUMP: OFF';
+      bp.className = 'btn ' + (state.pump ? 'btn-pump-on' : 'btn-off');
+    }
+
+    function drawChart() {
+      const c = document.getElementById('restChart'), ctx = c.getContext('2d'), w = c.width, h = c.height;
+      ctx.clearRect(0, 0, w, h);
+      ctx.strokeStyle = 'rgba(148,163,184,0.14)';
+      for (let i = 1; i <= 4; i++) { ctx.beginPath(); ctx.moveTo(0, (h / 5) * i); ctx.lineTo(w, (h / 5) * i); ctx.stroke(); }
+      const plot = (arr, maxV, col) => {
+        if (arr.length < 2) return;
+        ctx.strokeStyle = col; ctx.lineWidth = 2.2; ctx.beginPath();
+        arr.forEach((v, i) => {
+          const x = (i / 24) * (w - 20) + 10;
+          const y = h - 12 - (Math.min(maxV, Math.max(0, v)) / maxV) * (h - 24);
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+      };
+      plot(histT, 50, '#38bdf8'); plot(histH, 100, '#c084fc'); plot(histS, 100, '#fbbf24');
+    }
+
+    function getBase() { return document.getElementById('baseUrl').value.trim().replace(/\/+$/, ''); }
+
+    async function fetchData() {
+      const url = getBase() + '/api/data';
+      const badge = document.getElementById('httpStatus');
+      try {
+        const res = await fetch(url);
+        const d = await res.json();
+        badge.className = 'pill online';
+        badge.innerHTML = '<i class="fa-solid fa-circle-check"></i> HTTP 200 OK';
+        logMsg('GET /api/data -> ' + JSON.stringify(d));
+
+        const nName = d.nodeName ?? d.nodename;
+        const nId = d.nodeId ?? d.nodeid;
+        if (nName) document.getElementById('valNodeName').textContent = String(nName);
+        if (nId) document.getElementById('valNodeId').textContent = String(nId);
+        if (typeof d.temp === 'number') { document.getElementById('valTemp').textContent = d.temp.toFixed(1) + ' °C'; histT.push(d.temp); if (histT.length > 25) histT.shift(); }
+        if (typeof d.humidity === 'number') { document.getElementById('valHum').textContent = d.humidity.toFixed(1) + ' %'; histH.push(d.humidity); if (histH.length > 25) histH.shift(); }
+        const sv = typeof d.soil === 'number' ? d.soil : (typeof d.analog === 'number' ? d.analog : null);
+        if (sv !== null) { document.getElementById('valSoil').textContent = sv.toFixed(1) + ' %'; document.getElementById('soilBar').style.width = Math.min(100, Math.max(0, sv)) + '%'; histS.push(sv); if (histS.length > 25) histS.shift(); }
+        if (d.fan !== undefined) state.fan = !!Number(d.fan) || d.fan === true;
+        else if (d.relay !== undefined) state.fan = !!Number(d.relay) || d.relay === true;
+        if (d.pump !== undefined) state.pump = !!Number(d.pump) || d.pump === true;
+        if (d.press !== undefined) document.getElementById('valPress').textContent = d.press;
+        document.getElementById('lastUpdate').textContent = new Date().toLocaleTimeString('th-TH');
+        updateButtons(); drawChart();
+      } catch (err) {
+        badge.className = 'pill offline';
+        badge.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> REST: Offline';
+      }
+    }
+
+    async function postRelay(body) {
+      const url = getBase() + '/api/relay';
+      logMsg('POST /api/relay <- ' + JSON.stringify(body));
+      try {
+        const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+        const d = await res.json();
+        logMsg('POST 200 OK -> ' + JSON.stringify(d));
+        fetchData();
+      } catch (err) {
+        logMsg('POST ERROR: ' + err.message);
+      }
+    }
+
+    function togglePolling() {
+      const btn = document.getElementById('btnPoll');
+      if (pollTimer) {
+        clearInterval(pollTimer); pollTimer = null;
+        btn.className = 'btn btn-off'; btn.innerHTML = '<i class="fa-solid fa-pause"></i> Polling: OFF';
+      } else {
+        pollTimer = setInterval(fetchData, 2000);
+        btn.className = 'btn btn-on'; btn.innerHTML = '<i class="fa-solid fa-clock"></i> Polling: ON (2s)';
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      if (location.port === '8180') document.getElementById('baseUrl').value = location.origin;
+      else if (location.hostname && !['localhost', '127.0.0.1'].includes(location.hostname) && !location.hostname.includes('github.io')) {
+        document.getElementById('baseUrl').value = location.origin;
+      }
+      fetchData();
+      pollTimer = setInterval(fetchData, 2000);
+    });
+  </script>
+</body>
+</html>

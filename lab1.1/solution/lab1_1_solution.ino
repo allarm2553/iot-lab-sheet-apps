@@ -5,7 +5,7 @@
  *  - Interfacing Push Button switch with software debounce (non-blocking millis).
  *  - Single-click toggle Relay 1 (Fan) on button press.
  *  - Challenge: 
- *    - Keeps count of button toggles. On the 3rd press, turns ON Relay 2 (Pump/Mist).
+ *    - Keeps count of button toggles. On the 3rd press, turns ON Relay 2 (Pump).
  *    - Detects Long Press (held down > 2000ms) to shut down and reset all loads.
  *  - Macro abstraction (RELAY_ON / RELAY_OFF) for Active-HIGH / Active-LOW compatibility.
  *  - Cross-platform support (ESP32 IPST-WiFi & ESP8266 AX-WiFi).
@@ -20,13 +20,13 @@
 #define BOARD_NAME      "ESP8266 (AX-WiFi / NodeMCU)"
 #define BUTTON_PIN      0            // D3 / GPIO 0 (ปุ่ม FLASH บนบอร์ด)
 #define FAN_RELAY_PIN   13           // D7 / GPIO 13 สำหรับ AX-WiFi
-#define MIST_RELAY_PIN  16           // D0 / GPIO 16 สำหรับ AX-WiFi
+#define PUMP_RELAY_PIN  16           // D0 / GPIO 16 สำหรับ AX-WiFi
 #define ALERT_LED_PIN   2            // Onboard LED (GPIO 2 / D4)
 #elif defined(ESP32)
 #define BOARD_NAME      "ESP32 (IPST-WiFi / DevKit)"
 #define BUTTON_PIN      0            // GPIO 0 (ปุ่ม SW1 บนบอร์ด หรือ Push Button)
-#define FAN_RELAY_PIN   5            // พอร์ต 5 สำหรับ IPST-WiFi
-#define MIST_RELAY_PIN  23           // พอร์ต 23 สำหรับ IPST-WiFi
+#define FAN_RELAY_PIN   19            // GPIO 19 สำหรับ IPST-WiFi
+#define PUMP_RELAY_PIN  23           // พอร์ต 23 สำหรับ IPST-WiFi
 #define ALERT_LED_PIN   18           // Onboard LED (GPIO 18)
 #endif
 
@@ -47,7 +47,7 @@ bool longPressTriggered = false;
 
 // Relay and count states
 bool fanState = false;
-bool mistState = false;
+bool pumpState = false;
 int toggleCount = 0;
 
 void setup() {
@@ -57,19 +57,19 @@ void setup() {
   // 1. ตั้งค่า INPUT_PULLUP สำหรับสวิตช์ปุ่มกด และ OUTPUT สำหรับขารีเลย์
   pinMode(BUTTON_PIN, INPUT_PULLUP);
   pinMode(FAN_RELAY_PIN, OUTPUT);
-  pinMode(MIST_RELAY_PIN, OUTPUT);
+  pinMode(PUMP_RELAY_PIN, OUTPUT);
   pinMode(ALERT_LED_PIN, OUTPUT);
   
   // กำหนดสถานะเริ่มต้นที่ปลอดภัย (Safe Initial State)
   digitalWrite(FAN_RELAY_PIN, RELAY_OFF);
-  digitalWrite(MIST_RELAY_PIN, RELAY_OFF);
+  digitalWrite(PUMP_RELAY_PIN, RELAY_OFF);
   digitalWrite(ALERT_LED_PIN, LOW);
   
   Serial.println("=================================================");
   Serial.println(" Lab 1.1: Digital Inputs & Debouncing Initialized");
   Serial.printf(" Board : %s\n", BOARD_NAME);
   Serial.printf(" Button: GPIO %d (INPUT_PULLUP)\n", BUTTON_PIN);
-  Serial.printf(" Relays: Fan=GPIO %d, Mist=GPIO %d\n", FAN_RELAY_PIN, MIST_RELAY_PIN);
+  Serial.printf(" Relays: Fan=GPIO %d, Pump=GPIO %d\n", FAN_RELAY_PIN, PUMP_RELAY_PIN);
   Serial.println("=================================================");
 }
 
@@ -100,11 +100,11 @@ void loop() {
         Serial.printf(">> [BUTTON CLICK] Toggle #%d | Fan Relay: %s\n", 
                       toggleCount, fanState ? "ON" : "OFF");
         
-        // โจทย์ท้าทาย: เมื่อกด Toggle ครบ 3 ครั้ง ให้เปิดการทำงานของ Relay 2 (Mist Pump)
+        // โจทย์ท้าทาย: เมื่อกด Toggle ครบ 3 ครั้ง ให้เปิดการทำงานของ Relay 2 (Pump Relay)
         if (toggleCount == 3) {
-          mistState = true;
-          digitalWrite(MIST_RELAY_PIN, RELAY_ON);
-          Serial.println(">> [CHALLENGE TRIGGERED] กดครบ 3 ครั้ง -> เปิดปั๊มพ่นหมอก (Mist Relay ON)");
+          pumpState = true;
+          digitalWrite(PUMP_RELAY_PIN, RELAY_ON);
+          Serial.println(">> [CHALLENGE TRIGGERED] กดครบ 3 ครั้ง -> เปิดปั๊มน้ำ (Pump Relay ON)");
         }
       }
     }
@@ -117,11 +117,11 @@ void loop() {
       
       // เมื่อกดค้างครบ 2 วินาที: สั่ง Safe Reset ปิดรีเลย์ทุกตัว และล้างตัวนับ
       fanState = false;
-      mistState = false;
+      pumpState = false;
       toggleCount = 0;
       
       digitalWrite(FAN_RELAY_PIN, RELAY_OFF);
-      digitalWrite(MIST_RELAY_PIN, RELAY_OFF);
+      digitalWrite(PUMP_RELAY_PIN, RELAY_OFF);
       
       // กระพริบไฟเตือน Reset
       digitalWrite(ALERT_LED_PIN, HIGH);

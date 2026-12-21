@@ -8,7 +8,7 @@
  *  - Reading Analog Voltage via ADC with floating-point calculation
  *  - Relay Macro abstraction (RELAY_ON / RELAY_OFF)
  *  - Hysteresis control for Fan (Turn ON >= 30.0 C, Turn OFF <= 29.5 C)
- *  - Humidity control for Mist Pump (Turn ON <= 50%, Turn OFF >= 60%)
+ *  - Humidity control for Pump Relay (Turn ON <= 50%, Turn OFF >= 60%)
  *  - Fail-Safe Action: Safe-state shutdown on sensor disconnection/error
  */
 
@@ -40,15 +40,15 @@
 #define DHTPIN          2            // GPIO 2 / D4 สำหรับ ESP8266 (NodeMCU / AX-WiFi)
 #define ANALOG_PIN      A0           // A0 (ตัวต้านทานปรับค่าได้ VR สำหรับ AX-WiFi)
 #define FAN_RELAY_PIN   13           // D7 / GPIO 13 สำหรับ AX-WiFi
-#define MIST_RELAY_PIN  16           // D0 / GPIO 16 สำหรับ AX-WiFi
+#define PUMP_RELAY_PIN  16           // D0 / GPIO 16 สำหรับ AX-WiFi
 #define ALERT_LED_PIN   2            // Onboard LED (GPIO 2 / D4)
 #define ADC_RESOLUTION  1023.0f
 #elif defined(ESP32)
 #define BOARD_NAME      "ESP32 (IPST-WiFi / DevKit)"
 #define DHTPIN          33           // พอร์ต 33 สำหรับ IPST-WiFi
 #define ANALOG_PIN      36           // GPIO 36 / KNOB-S สำหรับ IPST-WiFi
-#define FAN_RELAY_PIN   5            // พอร์ต 5 สำหรับ IPST-WiFi
-#define MIST_RELAY_PIN  23           // พอร์ต 23 สำหรับ IPST-WiFi
+#define FAN_RELAY_PIN   19            // GPIO 19 สำหรับ IPST-WiFi
+#define PUMP_RELAY_PIN  23           // พอร์ต 23 สำหรับ IPST-WiFi
 #define ALERT_LED_PIN   18           // Onboard LED (GPIO 18)
 #define ADC_RESOLUTION  4095.0f
 #endif
@@ -66,7 +66,7 @@ int rawAnalog = 0;
 float analogPercent = 0.0f;
 
 bool fanState = false;
-bool mistState = false;
+bool pumpState = false;
 int sensorErrorCounter = 0;
 const int MAX_SENSOR_ERRORS = 3;
 
@@ -75,9 +75,9 @@ const unsigned long SAMPLE_INTERVAL = 2000; // อ่านค่าทุก 2 
 
 void setSafeState(const char* reason) {
   fanState = false;
-  mistState = false;
+  pumpState = false;
   digitalWrite(FAN_RELAY_PIN, RELAY_OFF);
-  digitalWrite(MIST_RELAY_PIN, RELAY_OFF);
+  digitalWrite(PUMP_RELAY_PIN, RELAY_OFF);
   digitalWrite(ALERT_LED_PIN, HIGH); // แจ้งเตือนผ่าน LED
   Serial.printf("[FAIL-SAFE ACTIVATED] %s -> โหลดทั้งหมดถูกสั่งปิดเพื่อความปลอดภัย!\n", reason);
 }
@@ -87,12 +87,12 @@ void setup() {
   
   // 1. ตั้งค่าโหมดของขารีเลย์และไฟเตือน
   pinMode(FAN_RELAY_PIN, OUTPUT);
-  pinMode(MIST_RELAY_PIN, OUTPUT);
+  pinMode(PUMP_RELAY_PIN, OUTPUT);
   pinMode(ALERT_LED_PIN, OUTPUT);
   
   // กำหนดสถานะเริ่มต้นที่ปลอดภัย (Safe Initial State)
   digitalWrite(FAN_RELAY_PIN, RELAY_OFF);
-  digitalWrite(MIST_RELAY_PIN, RELAY_OFF);
+  digitalWrite(PUMP_RELAY_PIN, RELAY_OFF);
   digitalWrite(ALERT_LED_PIN, LOW);
   
   // 2. ตั้งค่าขา Analog ADC (ช่วงแรงดัน 0-3.3V)
@@ -152,22 +152,22 @@ void loop() {
       Serial.println(">> [CONTROL] อุณหภูมิลดสู่เกณฑ์ปลอดภัย (<= 29.5 C) -> ปิดพัดลม");
     }
 
-    // 5. ระบบควบคุมปั๊มพ่นหมอกตามความชื้น (Humidity Hysteresis)
+    // 5. ระบบควบคุมปั๊มน้ำตามความชื้น (Humidity Hysteresis)
     // เปิดเมื่อ Humidity <= 50.0%, ปิดเมื่อ Humidity >= 60.0%
-    if (humidity <= 50.0f && !mistState) {
-      mistState = true;
-      digitalWrite(MIST_RELAY_PIN, RELAY_ON);
-      Serial.println(">> [CONTROL] ความชื้นต่ำ (<= 50.0%) -> เปิดปั๊มพ่นหมอก");
-    } else if (humidity >= 60.0f && mistState) {
-      mistState = false;
-      digitalWrite(MIST_RELAY_PIN, RELAY_OFF);
-      Serial.println(">> [CONTROL] ความชื้นเหมาะสม (>= 60.0%) -> ปิดปั๊มพ่นหมอก");
+    if (humidity <= 50.0f && !pumpState) {
+      pumpState = true;
+      digitalWrite(PUMP_RELAY_PIN, RELAY_ON);
+      Serial.println(">> [CONTROL] ความชื้นต่ำ (<= 50.0%) -> เปิดปั๊มน้ำ");
+    } else if (humidity >= 60.0f && pumpState) {
+      pumpState = false;
+      digitalWrite(PUMP_RELAY_PIN, RELAY_OFF);
+      Serial.println(">> [CONTROL] ความชื้นเหมาะสม (>= 60.0%) -> ปิดปั๊มน้ำ");
     }
 
     // พิมพ์รายงานสถานะ
-    Serial.printf("[STATUS] %s: Temp=%.1f C | Hum=%.1f%% | ADC=%.1f%% (Raw: %d) | Fan=%s | Mist=%s\n",
+    Serial.printf("[STATUS] %s: Temp=%.1f C | Hum=%.1f%% | ADC=%.1f%% (Raw: %d) | Fan=%s | Pump=%s\n",
                   SENSOR_NAME, temperature, humidity, analogPercent, rawAnalog,
-                  fanState ? "ON" : "OFF", mistState ? "ON" : "OFF");
+                  fanState ? "ON" : "OFF", pumpState ? "ON" : "OFF");
     Serial.println("");
   }
 }

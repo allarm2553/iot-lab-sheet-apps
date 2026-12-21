@@ -31,7 +31,7 @@
   - Pin 1 -> GPIO 0, Pin 2 -> GND (Internal PULLUP)
 - **Relay 1 (Fan):**
   - IN -> GPIO 5, VCC -> 5V, GND -> GND
-- **Relay 2 (Mist):**
+- **Relay 2 (Pump):**
   - IN -> GPIO 23, VCC -> 5V, GND -> GND
 - **Alert LED:**
   - Anode -> GPIO 18, Cathode -> 220Ω -> GND

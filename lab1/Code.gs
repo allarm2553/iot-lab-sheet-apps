@@ -119,7 +119,7 @@ function doPost(e) {
 // Auto-grading logic for Lab 1
 function gradeSubmission(data) {
   var blankKeywords = ["OUTPUT", "OUTPUT", "4095|1023", "HIGH", "LOW"];
-  var challengeKeywords = ["temperature|temp", "30|29.5", "isnan|nan|failsafe|safe", "digitalWrite", "FAN_RELAY_PIN|fanState|MIST_RELAY_PIN|mistState", "5|13|d7|fan", "23|14|16|d0|d5|mist"];
+  var challengeKeywords = ["temperature|temp", "30|29.5", "isnan|nan|failsafe|safe", "digitalWrite", "FAN_RELAY_PIN|fanState|PUMP_RELAY_PIN|pumpState|PUMP_RELAY_PIN|MIST_RELAY_PIN|mistState", "19|5|13|d7|fan", "23|14|16|d0|d5|pump|mist"];
   var q1Keywords = ["integer division|จำนวนเต็ม|ปัดเศษ", "4095.0|float|ทศนิยม", "0|0.0|0%"];
   var q2Keywords = ["optocoupler|แยกวงจร|กระแส|back emf|เหนี่ยวนำ", "active-low|low|0v", "high|3.3v|ดับ|ปิด"];
   var q3Keywords = ["nan|not a number|false", "safe state|ตัดโหลด|ตัดการทำงาน|ปิดพัดลม|ปิดปั๊ม", "isnan|เตือน|alert"];

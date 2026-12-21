@@ -148,41 +148,41 @@
 <hr class="divider">
 <h2>1. ภาพรวมสถาปัตยกรรมและโครงสร้างข้อมูล</h2>
 <p>อุปกรณ์ IoT Node เชื่อมต่อเข้ากับ <strong>Cloud MQTT Broker</strong> (<code>broker.emqx.io</code>) ผ่านพอร์ต 1883 ในขณะที่แดชบอร์ดเบราว์เซอร์หรือแอปพลิเคชันเชื่อมต่อผ่าน WebSockets Secure (WSS) พอร์ต 8084</p>
-<div class="code-box"><div class="code-head"><span>mermaid</span><button type="button" class="btn-copy" onclick="copyText('cb_s66zuk')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_s66zuk">flowchart LR
+<div class="code-box"><div class="code-head"><span>mermaid</span><button type="button" class="btn-copy" onclick="copyText('cb_9nmtjt')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_9nmtjt">flowchart LR
     ESP[ESP32 / ESP8266 IoT Node] &lt;--&gt;|MQTT TCP :1883| Broker((Cloud MQTT Broker\nbroker.emqx.io))
     Broker &lt;--&gt;|MQTT over WSS :8084| Dashboard[Web Dashboard / Windows .exe / Android .apk]</pre></div>
 <h3>การจัดสรรหัวข้อการสื่อสาร (MQTT Topics)</h3>
 <ul>
 <li><strong>บอร์ดรายงานสถานะ (Publish):</strong> หัวข้อ <code>esp-node/state</code> ทุก 3 วินาที หรือเมื่อสถานะเปลี่ยนแปลง</li>
 </ul>
-<div class="code-box"><div class="code-head"><span>json</span><button type="button" class="btn-copy" onclick="copyText('cb_evpzb3')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_evpzb3">  {
+<div class="code-box"><div class="code-head"><span>json</span><button type="button" class="btn-copy" onclick="copyText('cb_g8p100')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_g8p100">  {
     "temp": 28.5,
     "humidity": 65.0,
     "soil": 42.8,
     "fan": false,
-    "mist": false,
+    "pump": false,
     "threshold": 30.0,
     "hum_threshold": 50.0,
     "press": 3,
     "mode": true,
-    "mist_mode": true
+    "pump_mode": true
   }</pre></div>
 <ul>
 <li><strong>รับคำสั่งควบคุมจากแดชบอร์ด (Subscribe):</strong> หัวข้อ <code>esp-node/control/cmd</code></li>
 <li>เปิด-ปิดพัดลม: <code>{"action": "toggle_fan", "value": true}</code></li>
-<li>เปิด-ปิดปั๊มหมอก: <code>{"action": "toggle_mist", "value": true}</code></li>
+<li>เปิด-ปิดปั๊มน้ำ: <code>{"action": "toggle_pump", "value": true}</code></li>
 <li>สลับโหมดพัดลมอัตโนมัติ: <code>{"action": "toggle_mode", "value": true}</code></li>
-<li>สลับโหมดปั๊มพ่นหมอกอัตโนมัติ: <code>{"action": "toggle_mist_mode", "value": true}</code></li>
+<li>สลับโหมดปั๊มน้ำอัตโนมัติ: <code>{"action": "toggle_pump_mode", "value": true}</code></li>
 <li>ปรับเกณฑ์อุณหภูมิพัดลม: <code>{"threshold": 31.5}</code> หรือ <code>{"action": "set_threshold", "value": 31.5}</code></li>
-<li>ปรับเกณฑ์ความชื้นปั๊มหมอก: <code>{"hum_threshold": 55.0}</code> หรือ <code>{"action": "set_hum_threshold", "value": 55.0}</code></li>
+<li>ปรับเกณฑ์ความชื้นปั๊มน้ำ: <code>{"hum_threshold": 55.0}</code> หรือ <code>{"action": "set_hum_threshold", "value": 55.0}</code></li>
 </ul>
 <hr class="divider">
 <h2>2. การกำหนดขาพินฮาร์ดแวร์</h2>
-<div class="tbl-wrap"><table><thead><tr><th>อุปกรณ์ / ฟังก์ชัน</th><th>บอร์ด IPST-WiFi (ESP32)</th><th>บอร์ด AX-WiFi (ESP8266)</th><th>หมายเหตุ</th></tr></thead><tbody><tr><td><strong>DHT11 Sensor</strong></td><td>GPIO 33</td><td>GPIO 2 (D4)</td><td>วัดอุณหภูมิและความชื้น</td></tr><tr><td><strong>Analog KNOB / VR</strong></td><td>GPIO 36 (KNOB-S)</td><td>A0 (VR)</td><td>แอนะล็อกแปลงเป็น 0 - 100%</td></tr><tr><td><strong>Fan Relay</strong></td><td>GPIO 5</td><td>GPIO 13 (D7)</td><td>ควบคุมพัดลมจำลอง</td></tr><tr><td><strong>Mist Relay</strong></td><td>GPIO 23</td><td>GPIO 16 (D0)</td><td>ควบคุมปั๊มพ่นหมอกจำลอง</td></tr><tr><td><strong>ปุ่มกดสวิตช์</strong></td><td>GPIO 0 (SW1)</td><td>GPIO 0 (FLASH)</td><td>สลับสถานะพัดลมและนับจำนวนกด</td></tr><tr><td><strong>จอ OLED SSD1306</strong></td><td>I2C (SDA: 21, SCL: 22)</td><td>I2C (SDA: 4, SCL: 5)</td><td>แสดง IP, MQTT Status, และเซ็นเซอร์</td></tr></tbody></table></div>
+<div class="tbl-wrap"><table><thead><tr><th>อุปกรณ์ / ฟังก์ชัน</th><th>บอร์ด IPST-WiFi (ESP32)</th><th>บอร์ด AX-WiFi (ESP8266)</th><th>หมายเหตุ</th></tr></thead><tbody><tr><td><strong>DHT11 Sensor</strong></td><td>GPIO 33</td><td>GPIO 2 (D4)</td><td>วัดอุณหภูมิและความชื้น</td></tr><tr><td><strong>Analog KNOB / VR</strong></td><td>GPIO 36 (KNOB-S)</td><td>A0 (VR)</td><td>แอนะล็อกแปลงเป็น 0 - 100%</td></tr><tr><td><strong>Fan Relay</strong></td><td>GPIO 5</td><td>GPIO 13 (D7)</td><td>ควบคุมพัดลมจำลอง</td></tr><tr><td><strong>Pump Relay</strong></td><td>GPIO 23</td><td>GPIO 16 (D0)</td><td>ควบคุมปั๊มน้ำจำลอง</td></tr><tr><td><strong>ปุ่มกดสวิตช์</strong></td><td>GPIO 0 (SW1)</td><td>GPIO 0 (FLASH)</td><td>สลับสถานะพัดลมและนับจำนวนกด</td></tr><tr><td><strong>จอ OLED SSD1306</strong></td><td>I2C (SDA: 21, SCL: 22)</td><td>I2C (SDA: 4, SCL: 5)</td><td>แสดง IP, MQTT Status, และเซ็นเซอร์</td></tr></tbody></table></div>
 <hr class="divider">
 <h2>3. ขั้นตอนที่ 1: การเขียนโปรแกรมฝั่งบอร์ด</h2>
 <h3>3.1 ตั้งค่าไลบรารีใน <code>platformio.ini</code></h3>
-<div class="code-box"><div class="code-head"><span>ini</span><button type="button" class="btn-copy" onclick="copyText('cb_hzfc72')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_hzfc72">[platformio]
+<div class="code-box"><div class="code-head"><span>ini</span><button type="button" class="btn-copy" onclick="copyText('cb_peljeg')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_peljeg">[platformio]
 default_envs = ipst_wifi
 
 [env:ipst_wifi]
@@ -221,7 +221,7 @@ lib_deps =
 <li>สร้างโฟลเดอร์สำหรับแอปเดสก์ท็อป เช่น <code>LAB5_Dev/desktop-app/</code> และคัดลอกไฟล์จาก <code>solution/data/</code> ลงไป</li>
 <li>สร้างไฟล์ <code>package.json</code>:</li>
 </ol>
-<div class="code-box"><div class="code-head"><span>json</span><button type="button" class="btn-copy" onclick="copyText('cb_q3wiye')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_q3wiye">   {
+<div class="code-box"><div class="code-head"><span>json</span><button type="button" class="btn-copy" onclick="copyText('cb_gy6cye')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_gy6cye">   {
      "name": "iot-mqtt-dashboard",
      "version": "1.0.0",
      "main": "main.js",
@@ -233,7 +233,7 @@ lib_deps =
 <ol>
 <li>สร้างไฟล์ <code>main.js</code>:</li>
 </ol>
-<div class="code-box"><div class="code-head"><span>javascript</span><button type="button" class="btn-copy" onclick="copyText('cb_9ngxwd')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_9ngxwd">   const { app, BrowserWindow } = require('electron');
+<div class="code-box"><div class="code-head"><span>javascript</span><button type="button" class="btn-copy" onclick="copyText('cb_1c3o9p')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_1c3o9p">   const { app, BrowserWindow } = require('electron');
    const path = require('path');
 
    function createWindow() {
@@ -250,7 +250,7 @@ lib_deps =
 <ol>
 <li>รันคำสั่งแพ็กเกจ:</li>
 </ol>
-<div class="code-box"><div class="code-head"><span>bash</span><button type="button" class="btn-copy" onclick="copyText('cb_jttv0y')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_jttv0y">   npm install electron electron-builder --save-dev
+<div class="code-box"><div class="code-head"><span>bash</span><button type="button" class="btn-copy" onclick="copyText('cb_44w64r')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_44w64r">   npm install electron electron-builder --save-dev
    npx electron-builder --win</pre></div>
 <p>   ไฟล์ <code>.exe</code> จะถูกสร้างในโฟลเดอร์ <code>dist/</code></p>
 <hr class="divider">
@@ -259,14 +259,14 @@ lib_deps =
 <ol>
 <li>ติดตั้ง <code>@capacitor/cli</code> และ <code>@capacitor/android</code>:</li>
 </ol>
-<div class="code-box"><div class="code-head"><span>bash</span><button type="button" class="btn-copy" onclick="copyText('cb_wpsocd')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_wpsocd">   npm install @capacitor/core @capacitor/cli @capacitor/android
+<div class="code-box"><div class="code-head"><span>bash</span><button type="button" class="btn-copy" onclick="copyText('cb_yerdwn')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_yerdwn">   npm install @capacitor/core @capacitor/cli @capacitor/android
    npx cap init "MQTT Dashboard" com.iotlab.mqttdash --web-dir solution/data
    npx cap add android
    npx cap copy</pre></div>
 <ol>
 <li>เปิด Android Studio แล้วสั่ง Build APK:</li>
 </ol>
-<div class="code-box"><div class="code-head"><span>bash</span><button type="button" class="btn-copy" onclick="copyText('cb_59un39')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_59un39">   npx cap open android</pre></div>
+<div class="code-box"><div class="code-head"><span>bash</span><button type="button" class="btn-copy" onclick="copyText('cb_9x3n3j')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_9x3n3j">   npx cap open android</pre></div>
 <p>   ใน Android Studio เลือกเมนู <strong>Build &gt; Build Bundle(s) / APK(s) &gt; Build APK(s)</strong></p>
 
     </section>
@@ -285,8 +285,8 @@ lib_deps =
  * Hardware Pinout (ESP32 IPST-WiFi Full System):
  *  - DHT11 Sensor:         GPIO 33 (ESP8266: GPIO 2 / D4)
  *  - Analog VR / Soil:     GPIO 36 (ESP8266: A0)
- *  - SW0 (Toggle Fan):     GPIO 0  (INPUT_PULLUP, Active LOW)
- *  - SW1 (Toggle Pump):    GPIO 5  (INPUT_PULLUP, Active LOW)
+ *  - SW1 (Toggle Fan):     GPIO 0  (INPUT_PULLUP, Active LOW)
+ *  - SW2 (Toggle Pump):    GPIO 5  (INPUT_PULLUP, Active LOW)
  *  - Fan Output (LED/Fan): GPIO 18 หรือ GPIO 19 (ESP8266: GPIO 13 / D7)
  *  - Pump Relay Output:    GPIO 23 (ESP8266: GPIO 16 / D0)
  *  - OLED SSD1306 (I2C):   SDA 21 / SCL 22 (0x3C)
@@ -307,18 +307,20 @@ lib_deps =
   #define DHTPIN          2     // GPIO 2 / D4
   #define ANALOG_PIN      A0
   #define FAN_PIN         13    // D7 / GPIO 13
+  #define LED_PIN         2    // Onboard LED (D4 / GPIO 2)
   #define PUMP_RELAY_PIN  16    // D0 / GPIO 16
-  #define SW0_PIN         0     // D3 / GPIO 0 (FLASH)
-  #define SW1_PIN         14    // D5 / GPIO 14
+  #define SW1_PIN         0     // D3 / GPIO 0 (FLASH)
+  #define SW2_PIN         14    // D5 / GPIO 14
   #define ADC_RESOLUTION  1023.0
 #elif defined(ESP32)
   #include &lt;WiFi.h&gt;
   #define DHTPIN          33    // GPIO 33
   #define ANALOG_PIN      36    // GPIO 36 / KNOB-S
-  #define FAN_PIN         18    // เลือกใช้ GPIO 18 (LED บนบอร์ด) หรือเปลี่ยนเป็น 19 (GPIO 19)
+  #define FAN_PIN         19   // Relay 1: Fan (GPIO 19)
+#define LED_PIN         18   // Onboard Status LED (GPIO 18)
   #define PUMP_RELAY_PIN  23    // GPIO 23 (Relay Pump)
-  #define SW0_PIN         0     // GPIO 0 (SW0 Toggle Fan)
-  #define SW1_PIN         5     // GPIO 5 (SW1 Toggle Pump)
+  #define SW1_PIN         0     // GPIO 0 (SW1 Toggle Fan)
+  #define SW2_PIN         5     // GPIO 5 (SW2 Toggle Pump)
   #define ADC_RESOLUTION  4095.0
 #endif
 #include &lt;PubSubClient.h&gt;
@@ -472,9 +474,11 @@ void setup() {
   dht.begin();
 
   pinMode(FAN_PIN, OUTPUT);
+  pinMode(LED_PIN, OUTPUT);
+  digitalWrite(LED_PIN, LOW);
   pinMode(PUMP_RELAY_PIN, OUTPUT);
-  pinMode(SW0_PIN, INPUT_PULLUP);
   pinMode(SW1_PIN, INPUT_PULLUP);
+  pinMode(SW2_PIN, INPUT_PULLUP);
   setRelay(FAN_PIN, false);
   setRelay(PUMP_RELAY_PIN, false);
 
@@ -500,10 +504,10 @@ void loop() {
   if (!mqttClient.connected()) reconnectMqtt();
   mqttClient.loop();
 
-  // 1. SW0 (GPIO 0) -&gt; Toggle FAN + Instant MQTT Publish (outside 5s loop)
+  // 1. SW1 (GPIO 0) -&gt; Toggle FAN + Instant MQTT Publish (outside 5s loop)
   static bool lastSw0 = HIGH, currSw0 = HIGH;
   static unsigned long debSw0 = 0;
-  bool r0 = digitalRead(SW0_PIN);
+  bool r0 = digitalRead(SW1_PIN);
   if (r0 != lastSw0) debSw0 = millis();
   if ((millis() - debSw0) &gt; 50 &amp;&amp; r0 != currSw0) {
     currSw0 = r0;
@@ -511,16 +515,16 @@ void loop() {
       fanState = !fanState;
       toggleCount++;
       setRelay(FAN_PIN, fanState);
-      updateOledDisplay(fanState ? "SW0: Fan ON" : "SW0: Fan OFF");
-      publishDeviceState("SW0");
+      updateOledDisplay(fanState ? "SW1: Fan ON" : "SW1: Fan OFF");
+      publishDeviceState("SW1");
     }
   }
   lastSw0 = r0;
 
-  // 2. SW1 (GPIO 5) -&gt; Toggle PUMP Relay (GPIO 23) + Instant MQTT Publish (outside 5s loop)
+  // 2. SW2 (GPIO 5) -&gt; Toggle PUMP Relay (GPIO 23) + Instant MQTT Publish (outside 5s loop)
   static bool lastSw1 = HIGH, currSw1 = HIGH;
   static unsigned long debSw1 = 0;
-  bool r1 = digitalRead(SW1_PIN);
+  bool r1 = digitalRead(SW2_PIN);
   if (r1 != lastSw1) debSw1 = millis();
   if ((millis() - debSw1) &gt; 50 &amp;&amp; r1 != currSw1) {
     currSw1 = r1;
@@ -528,8 +532,8 @@ void loop() {
       pumpState = !pumpState;
       toggleCount++;
       setRelay(PUMP_RELAY_PIN, pumpState);
-      updateOledDisplay(pumpState ? "SW1: Pump ON" : "SW1: Pump OFF");
-      publishDeviceState("SW1");
+      updateOledDisplay(pumpState ? "SW2: Pump ON" : "SW2: Pump OFF");
+      publishDeviceState("SW2");
     }
   }
   lastSw1 = r1;
