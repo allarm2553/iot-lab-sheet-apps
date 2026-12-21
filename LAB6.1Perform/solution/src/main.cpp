@@ -190,7 +190,13 @@ void broadcastState(const char* src = "EVENT", bool includeSensors = false) {
       Serial.printf("[ADC] Soil   (GPIO %d): Raw=%d -> %.1f%% (Cal %d..%d)\n",
                     config.soilPin, rawS, pctS, config.soilMin, config.soilMax);
     }
-    if (config.enLdr)    doc["light"]    = round((analogRead(config.ldrPin) / ADC_MAX) * 1000.0) / 10.0;
+    if (config.enLdr) {
+      int rawL = analogRead(config.ldrPin);
+      float pctL = mapCalibratedPercent(rawL, 0, (int)ADC_MAX);
+      doc["ldrRaw"] = rawL;
+      doc["light"]  = pctL;
+      Serial.printf("[ADC] LDR    (GPIO %d): Raw=%d -> %.1f%%\n", config.ldrPin, rawL, pctL);
+    }
     if (config.enPir)    doc["motion"]   = digitalRead(config.pirPin) == HIGH ? 1 : 0;
     if (config.enUltra)  doc["distance"] = round(readUltrasonicCm(config.trigPin, config.echoPin) * 10.0) / 10.0;
   }

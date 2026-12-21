@@ -547,14 +547,14 @@
       if (cfg.sensors.analog.enabled) {
         const v = has('analog') ? liveData.analog : (has('gas') ? liveData.gas : (has('vr') ? liveData.vr : 0));
         const pct = Math.min(100, Math.max(0, Number(v)));
-        const rawTxt = has('analogRaw') ? `Raw ADC: ${liveData.analogRaw} | Cal: ${cfg.sensors.analog.min}–${cfg.sensors.analog.max}` : `Cal: ${cfg.sensors.analog.min}–${cfg.sensors.analog.max}`;
-        cards.push(`<div class="card"><div class="card-title"><span><i class="fa-solid fa-gauge" style="color:#fbbf24;"></i> Analog (MQ Gas / VR)</span><span class="badge-pin">GPIO ${cfg.sensors.analog.pin}</span></div><div class="metric-val" style="color:#fbbf24;">${pct.toFixed(1)} %</div><div class="progress-track"><div class="progress-fill" style="width:${pct}%;"></div></div><div class="metric-sub" style="margin-top:0.4rem;">${rawTxt}</div></div>`);
+        const rawVal = has('analogRaw') ? liveData.analogRaw : '--';
+        cards.push(`<div class="card"><div class="card-title"><span><i class="fa-solid fa-gauge" style="color:#fbbf24;"></i> Analog (MQ Gas / VR)</span><span class="badge-pin">GPIO ${cfg.sensors.analog.pin}</span></div><div class="metric-val" style="color:#fbbf24;">${pct.toFixed(1)} %</div><div class="progress-track"><div class="progress-fill" style="width:${pct}%;"></div></div><div class="metric-sub" style="margin-top:0.45rem;font-size:0.72rem;font-family:var(--mono);color:#94a3b8;">Raw ADC: <strong style="color:#fde68a;">${rawVal}</strong> &nbsp;|&nbsp; Cal: ${cfg.sensors.analog.min}–${cfg.sensors.analog.max}</div></div>`);
       }
       if (cfg.sensors.soil.enabled) {
         const s = has('soil') ? Number(liveData.soil) : 0;
         const pct = Math.min(100, Math.max(0, s));
-        const rawTxt = has('soilRaw') ? `Raw ADC: ${liveData.soilRaw} | Cal: ${cfg.sensors.soil.min}–${cfg.sensors.soil.max}` : `Cal: ${cfg.sensors.soil.min}–${cfg.sensors.soil.max}`;
-        cards.push(`<div class="card"><div class="card-title"><span><i class="fa-solid fa-seedling" style="color:#4ade80;"></i> ความชื้นในดิน (Soil)</span><span class="badge-pin">GPIO ${cfg.sensors.soil.pin}</span></div><div class="metric-val" style="color:#4ade80;">${pct.toFixed(1)} %</div><div class="progress-track"><div class="progress-fill" style="width:${pct}%;background:linear-gradient(90deg,#10b981,#4ade80);"></div></div><div class="metric-sub" style="margin-top:0.4rem;">${rawTxt}</div></div>`);
+        const rawVal = has('soilRaw') ? liveData.soilRaw : '--';
+        cards.push(`<div class="card"><div class="card-title"><span><i class="fa-solid fa-seedling" style="color:#4ade80;"></i> ความชื้นในดิน (Soil)</span><span class="badge-pin">GPIO ${cfg.sensors.soil.pin}</span></div><div class="metric-val" style="color:#4ade80;">${pct.toFixed(1)} %</div><div class="progress-track"><div class="progress-fill" style="width:${pct}%;background:linear-gradient(90deg,#10b981,#4ade80);"></div></div><div class="metric-sub" style="margin-top:0.45rem;font-size:0.72rem;font-family:var(--mono);color:#94a3b8;">Raw ADC: <strong style="color:#86efac;">${rawVal}</strong> &nbsp;|&nbsp; Cal: ${cfg.sensors.soil.min}–${cfg.sensors.soil.max}</div></div>`);
       }
       if (cfg.sensors.bme.enabled) {
         const p = has('pressure') ? Number(liveData.pressure).toFixed(1) + ' hPa' : '---.- hPa';
@@ -567,7 +567,8 @@
       if (cfg.sensors.ldr.enabled) {
         const l = has('light') ? Number(liveData.light) : (has('ldr') ? Number(liveData.ldr) : 0);
         const pct = Math.min(100, Math.max(0, l));
-        cards.push(`<div class="card"><div class="card-title"><span><i class="fa-solid fa-sun" style="color:#fde047;"></i> ความสว่างแสง (LDR)</span><span class="badge-pin">GPIO ${cfg.sensors.ldr.pin}</span></div><div class="metric-val" style="color:#fde047;">${pct.toFixed(0)} %</div><div class="progress-track"><div class="progress-fill" style="width:${pct}%;background:linear-gradient(90deg,#f59e0b,#fde047);"></div></div></div>`);
+        const rawVal = has('ldrRaw') ? liveData.ldrRaw : '--';
+        cards.push(`<div class="card"><div class="card-title"><span><i class="fa-solid fa-sun" style="color:#fde047;"></i> ความสว่างแสง (LDR)</span><span class="badge-pin">GPIO ${cfg.sensors.ldr.pin}</span></div><div class="metric-val" style="color:#fde047;">${pct.toFixed(0)} %</div><div class="progress-track"><div class="progress-fill" style="width:${pct}%;background:linear-gradient(90deg,#f59e0b,#fde047);"></div></div><div class="metric-sub" style="margin-top:0.45rem;font-size:0.72rem;font-family:var(--mono);color:#94a3b8;">Raw ADC: <strong style="color:#fef08a;">${rawVal}</strong></div></div>`);
       }
       if (cfg.sensors.pir.enabled || has('motion') || has('pir')) {
         const m = !!(Number(liveData.motion ?? liveData.pir));
