@@ -2290,12 +2290,12 @@ void handleApiData() {
   if (isnan(hum)) hum = 0.0;
   
   String json = "{";
-  json += "\"mac\":\"" + WiFi.macAddress() + "\",";
-  json += "\"temp\":" + String(tempC, 1) + ",";
-  json += "\"hum\":" + String(hum, 1) + ",";
-  json += "\"analog\":" + String(rawAnalog) + ",";
-  json += "\"relay1\":" + String(relay1State ? "true" : "false") + ",";
-  json += "\"relay2\":" + String(relay2State ? "true" : "false");
+  json += "\\"mac\\":\\"" + WiFi.macAddress() + "\\",";
+  json += "\\"temp\\":" + String(tempC, 1) + ",";
+  json += "\\"hum\\":" + String(hum, 1) + ",";
+  json += "\\"analog\\":" + String(rawAnalog) + ",";
+  json += "\\"relay1\\":" + String(relay1State ? "true" : "false") + ",";
+  json += "\\"relay2\\":" + String(relay2State ? "true" : "false");
   json += "}";
   server.send(200, "application/json", json);
 }
@@ -2397,13 +2397,13 @@ void handleApiData() {
   if (isnan(hum)) hum = 0.0;
 
   String json = "{";
-  json += "\"mac\":\"" + WiFi.macAddress() + "\",";
-  json += "\"temp\":" + String(tempC, 1) + ",";
-  json += "\"hum\":" + String(hum, 1) + ",";
-  json += "\"analog\":" + String(rawAnalog) + ",";
-  json += "\"relay1\":" + String(relay1State ? "true" : "false") + ",";
-  json += "\"relay2\":" + String(relay2State ? "true" : "false") + ",";
-  json += "\"auto\":" + String(autoMode ? "true" : "false");
+  json += "\\"mac\\":\\"" + WiFi.macAddress() + "\\",";
+  json += "\\"temp\\":" + String(tempC, 1) + ",";
+  json += "\\"hum\\":" + String(hum, 1) + ",";
+  json += "\\"analog\\":" + String(rawAnalog) + ",";
+  json += "\\"relay1\\":" + String(relay1State ? "true" : "false") + ",";
+  json += "\\"relay2\\":" + String(relay2State ? "true" : "false") + ",";
+  json += "\\"auto\\":" + String(autoMode ? "true" : "false");
   json += "}";
   server.send(200, "application/json", json);
 }
@@ -2421,9 +2421,9 @@ void handleApiControl() {
       relay2State = state;
       digitalWrite(RELAY2_PIN, relay2State ? LOW : HIGH);
     }
-    server.send(200, "application/json", "{\"success\":true}");
+    server.send(200, "application/json", "{\\"success\\":true}");
   } else {
-    server.send(400, "application/json", "{\"error\":\"Missing parameters\"}");
+    server.send(400, "application/json", "{\\"error\\":\\"Missing parameters\\"}");
   }
 }
 
