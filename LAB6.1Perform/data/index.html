@@ -172,18 +172,31 @@
 
     <!-- TAB 1: ADAPTIVE HYBRID DASHBOARD -->
     <div id="tab-dash" class="tab-panel active">
-      <!-- Node Identity Bar -->
-      <section class="card" style="margin-bottom:1rem; padding:0.75rem 1.15rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem;">
-        <div style="display:flex; align-items:center; gap:0.65rem; flex-wrap:wrap;">
-          <span style="background:rgba(56,189,248,0.16); color:#38bdf8; border:1px solid rgba(56,189,248,0.4); padding:0.28rem 0.75rem; border-radius:999px; font-size:0.82rem; font-weight:700;">
-            <i class="fa-solid fa-microchip"></i> Node Name: <strong id="valNodeName" style="color:#fff;">Smart-Node-01</strong>
-          </span>
-          <span style="background:rgba(167,139,250,0.16); color:#c4b5fd; border:1px solid rgba(167,139,250,0.4); padding:0.28rem 0.75rem; border-radius:999px; font-size:0.82rem; font-weight:700; font-family:var(--mono);">
-            <i class="fa-solid fa-fingerprint"></i> Node ID: <strong id="valNodeId" style="color:#fff;">-</strong>
-          </span>
-          <span style="font-size:0.78rem; color:#94a3b8;">ช่องทางล่าสุด: <strong id="lastChannel" style="color:#38bdf8;">-</strong> | Trigger: <strong id="lastSource" style="color:#34d399;">-</strong></span>
+      <!-- ESP32 IP Switcher & Node Identity Bar -->
+      <section class="card" style="margin-bottom:1rem; padding:0.85rem 1.15rem; display:flex; flex-direction:column; gap:0.75rem;">
+        <div style="display:flex; gap:0.6rem; align-items:center; flex-wrap:wrap;">
+          <label for="espHostInput" style="font-size:0.82rem; font-weight:700; color:#93c5fd; white-space:nowrap;">
+            <i class="fa-solid fa-network-wired"></i> ESP32 IP (WS :81 / WebConfig):
+          </label>
+          <input type="text" id="espHostInput" placeholder="เช่น 192.168.0.159 หรือ 192.168.4.1 (เปลี่ยน IP เพื่อสลับบอร์ดได้ทันที)"
+                 style="flex:1; min-width:220px; background:#090d16; border:1px solid rgba(56,189,248,0.38); border-radius:8px; padding:0.45rem 0.75rem; color:#f8fafc; font-family:var(--mono); font-size:0.82rem; outline:none;"
+                 onkeydown="if(event.key==='Enter'){event.preventDefault();applyEspHost();}">
+          <button type="button" class="btn btn-ws" style="padding:0.45rem 0.9rem; font-size:0.8rem;" onclick="applyEspHost()">
+            <i class="fa-solid fa-plug"></i> เชื่อมต่อ WS &amp; โหลด Config
+          </button>
         </div>
-        <span style="font-size:0.76rem; color:var(--muted);">การ์ดแสดงผลปรับตามเซ็นเซอร์ที่เปิดใช้และข้อมูล JSON ที่เข้ามาอัตโนมัติ</span>
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem;">
+          <div style="display:flex; align-items:center; gap:0.65rem; flex-wrap:wrap;">
+            <span style="background:rgba(56,189,248,0.16); color:#38bdf8; border:1px solid rgba(56,189,248,0.4); padding:0.28rem 0.75rem; border-radius:999px; font-size:0.82rem; font-weight:700;">
+              <i class="fa-solid fa-microchip"></i> Node Name: <strong id="valNodeName" style="color:#fff;">Smart-Node-01</strong>
+            </span>
+            <span style="background:rgba(167,139,250,0.16); color:#c4b5fd; border:1px solid rgba(167,139,250,0.4); padding:0.28rem 0.75rem; border-radius:999px; font-size:0.82rem; font-weight:700; font-family:var(--mono);">
+              <i class="fa-solid fa-fingerprint"></i> Node ID: <strong id="valNodeId" style="color:#fff;">-</strong>
+            </span>
+            <span style="font-size:0.78rem; color:#94a3b8;">ช่องทางล่าสุด: <strong id="lastChannel" style="color:#38bdf8;">-</strong> | Trigger: <strong id="lastSource" style="color:#34d399;">-</strong></span>
+          </div>
+          <span style="font-size:0.76rem; color:var(--muted);">การ์ดแสดงผลปรับตามเซ็นเซอร์ที่เปิดใช้และข้อมูล JSON ที่เข้ามาอัตโนมัติ</span>
+        </div>
       </section>
 
       <!-- Dynamic Adaptive Sensor Cards Container -->
@@ -658,16 +671,63 @@
       } catch (e) {}
     }
 
+    const HOST_STORAGE_KEY = 'iot_lab6_1_esp_host_v1';
+
+    function cleanHostInput(val) {
+      return (val || '').trim().replace(/^https?:\/\//i, '').replace(/^wss?:\/\//i, '').replace(/[:\/].*$/, '');
+    }
+
+    function getEspHost() {
+      const inputVal = cleanHostInput(document.getElementById('espHostInput')?.value);
+      if (inputVal) return inputVal;
+      const h = window.location.hostname;
+      if (h && !['localhost', '127.0.0.1'].includes(h) && !h.includes('github.io')) return h;
+      return '';
+    }
+
+    function getApiBase() {
+      const host = getEspHost();
+      if (!host) return '';
+      if (host === window.location.hostname && window.location.protocol.startsWith('http')) return '';
+      return `http://${host}`;
+    }
+
+    function connectWsOnly() {
+      const host = getEspHost();
+      const badge = document.getElementById('wsBadge');
+      if (ws) { try { ws.close(); } catch (e) {} ws = null; }
+      if (!host) {
+        badge.className = 'pill offline';
+        badge.innerHTML = '<i class="fa-solid fa-bolt"></i> WS: Offline';
+        return;
+      }
+      try {
+        ws = new WebSocket(`ws://${host}:81`);
+        ws.onopen = () => { badge.className = 'pill ws'; badge.innerHTML = `<i class="fa-solid fa-bolt"></i> WS: ${host}`; logLine('WS', `Connected to ws://${host}:81`); };
+        ws.onmessage = (e) => applyTelemetry(e.data, 'Local WS');
+        ws.onerror = () => { logLine('WS', `Error connecting to ws://${host}:81`); };
+        ws.onclose = () => { badge.className = 'pill offline'; badge.innerHTML = '<i class="fa-solid fa-bolt"></i> WS: Offline'; };
+      } catch (e) {
+        badge.className = 'pill offline';
+        badge.innerHTML = '<i class="fa-solid fa-bolt"></i> WS: Offline';
+      }
+    }
+
+    function applyEspHost() {
+      const host = cleanHostInput(document.getElementById('espHostInput')?.value);
+      document.getElementById('espHostInput').value = host;
+      try { localStorage.setItem(HOST_STORAGE_KEY, host); } catch (e) {}
+      connectWsOnly();
+      if (host) {
+        fetch(`${getApiBase()}/api/config`).then(r => r.ok ? r.json() : null).then(c => {
+          if (c) { applyConfigToUI(c); logLine('CFG', `Loaded /api/config from ${host}`); }
+        }).catch(() => {});
+      }
+    }
+
     function connectAllChannels() {
       const cfg = readConfigFromUI();
-      const host = window.location.hostname;
-      if (host && !['localhost', '127.0.0.1'].includes(host) && !host.includes('github.io')) {
-        if (ws) { try { ws.close(); } catch (e) {} }
-        ws = new WebSocket(`ws://${host}:81`);
-        ws.onopen = () => { const b = document.getElementById('wsBadge'); b.className = 'pill ws'; b.innerHTML = '<i class="fa-solid fa-bolt"></i> WS: Connected'; logLine('WS', 'Connected'); };
-        ws.onmessage = (e) => applyTelemetry(e.data, 'Local WS');
-        ws.onclose = () => { const b = document.getElementById('wsBadge'); b.className = 'pill offline'; b.innerHTML = '<i class="fa-solid fa-bolt"></i> WS: Offline'; };
-      }
+      connectWsOnly();
       if (mqttClient) { try { mqttClient.end(true); } catch (e) {} }
       mqttClient = mqtt.connect('wss://broker.emqx.io:8084/mqtt', { clientId: 'IoT-61-' + Math.random().toString(16).slice(2, 10), clean: true, reconnectPeriod: 3000 });
       mqttClient.on('connect', () => {
@@ -691,7 +751,7 @@
       if (dev === 'fan') { state.fan = !state.fan; renderDynamicDashboard(); sendCommand({ action: 'toggle_fan', value: state.fan }); }
       if (dev === 'pump') { state.pump = !state.pump; renderDynamicDashboard(); sendCommand({ action: 'toggle_pump', value: state.pump }); }
     }
-    function setAll(v) { state.fan = v; state.pump = v; renderDynamicDashboard(); sendCommand({ action: 'toggle_fan', value: v }); sendCommand({ action: 'toggle_pump', value: v }); }
+    function setAll(v) { state.fan = v; state.pump = v; renderDynamicDashboard(); sendCommand({ action: 'set_all', value: v }); }
 
     async function saveWebConfig(e) {
       e.preventDefault();
@@ -699,26 +759,35 @@
       localStorage.setItem(CFG_STORAGE_KEY, JSON.stringify(cfg));
       renderDynamicDashboard();
       try {
-        const res = await fetch('/api/config', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cfg) });
+        const res = await fetch(`${getApiBase()}/api/config`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cfg) });
         if (res.ok) alert('✅ บันทึก /config.json ลงบอร์ดสำเร็จ! บอร์ดกำลังรีบูตเข้าสู่โหมด STA');
         else throw new Error('HTTP ' + res.status);
       } catch (err) {
-        alert('✅ บันทึกการตั้งค่าในเบราว์เซอร์และอัปเดตหน้า Dashboard แล้ว! (เมื่อเปิดจาก IP ของ ESP32 ระบบจะส่ง /config.json ลง LittleFS อัตโนมัติ)');
+        alert('✅ บันทึกการตั้งค่าในเบราว์เซอร์และอัปเดตหน้า Dashboard แล้ว! (กรุณาระบุ IP ของบอร์ด ESP32 เพื่อส่ง /config.json ลง LittleFS)');
       }
     }
 
     async function triggerApConfigReset() {
       if (!confirm('ต้องการลบ /config.json และให้ ESP32 กลับเข้าโหมด AP (192.168.4.1) หรือไม่?')) return;
-      try { await fetch('/api/reset-config', { method: 'POST' }); alert('✅ รีเซ็ตเรียบร้อย! เชื่อมต่อ Wi-Fi: ESP32-IoT-Setup (192.168.4.1)'); }
+      try { await fetch(`${getApiBase()}/api/reset-config`, { method: 'POST' }); alert('✅ รีเซ็ตเรียบร้อย! เชื่อมต่อ Wi-Fi: ESP32-IoT-Setup (192.168.4.1)'); }
       catch (e) { alert('💡 หากใช้งานบนบอร์ดจริง สามารถกดปุ่ม SW1 (GPIO 0) ค้าง 3 วินาทีเพื่อเข้าสู่โหมด AP Config ได้ทันที'); }
     }
 
     window.addEventListener('DOMContentLoaded', () => {
+      const h = window.location.hostname;
+      const isDirectEsp = h && !['localhost', '127.0.0.1'].includes(h) && !h.includes('github.io') && window.location.protocol !== 'file:';
+      const hostInp = document.getElementById('espHostInput');
+      if (hostInp) {
+        if (isDirectEsp) hostInp.value = h;
+        else { try { const sh = localStorage.getItem(HOST_STORAGE_KEY); if (sh) hostInp.value = sh; } catch (e) {} }
+      }
       try {
         const saved = JSON.parse(localStorage.getItem(CFG_STORAGE_KEY) || 'null');
         if (saved) applyConfigToUI(saved);
       } catch (e) {}
-      fetch('/api/config').then(r => r.ok ? r.json() : null).then(c => {
+      const apiBase = getApiBase();
+      const canFetchCfg = isDirectEsp || !!apiBase;
+      (canFetchCfg ? fetch(`${apiBase}/api/config`).then(r => r.ok ? r.json() : null) : Promise.resolve(null)).then(c => {
         if (c) applyConfigToUI(c);
       }).catch(() => {}).finally(() => {
         syncConfigPreview();

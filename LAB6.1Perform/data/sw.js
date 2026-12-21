@@ -1,5 +1,5 @@
 // Service Worker for Lab 6.1: Full-Stack Hybrid WS + MQTT + WebConfig PWA (Network-First)
-const CACHE_NAME = 'iot-lab6-1-hybrid-pwa-v3';
+const CACHE_NAME = 'iot-lab6-1-hybrid-pwa-v5';
 const ASSETS = ['./', './index.html', './manifest.json', './icon.svg'];
 
 self.addEventListener('install', (e) => {

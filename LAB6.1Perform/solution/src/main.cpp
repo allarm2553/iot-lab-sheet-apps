@@ -220,10 +220,23 @@ void applyCommand(JsonDocument& doc, const char* ch) {
     setRelayOutput(config.pumpPin, pumpState, config.pumpActiveLow);
     updateOled(pumpState ? "Pump: ON" : "Pump: OFF");
     broadcastState(ch, false);
+  } else if (act == "set_all") {
+    bool v = doc["value"].as<bool>();
+    if (config.enFan)  { fanState = v;  setRelayOutput(config.fanPin, fanState, config.fanActiveLow); }
+    if (config.enPump) { pumpState = v; setRelayOutput(config.pumpPin, pumpState, config.pumpActiveLow); }
+    updateOled(v ? "ALL: ON" : "ALL: OFF");
+    broadcastState(ch, false);
   }
 }
 
+void sendCors() {
+  server.sendHeader("Access-Control-Allow-Origin", "*");
+  server.sendHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
+  server.sendHeader("Access-Control-Allow-Headers", "Content-Type");
+}
+
 void handleGetConfig() {
+  sendCors();
   if (LittleFS.exists("/config.json")) {
     File f = LittleFS.open("/config.json", "r");
     server.streamFile(f, "application/json");
@@ -234,6 +247,7 @@ void handleGetConfig() {
 }
 
 void handleSaveConfig() {
+  sendCors();
   if (!server.hasArg("plain")) { server.send(400, "application/json", "{\"error\":\"no body\"}"); return; }
   File f = LittleFS.open("/config.json", "w");
   if (!f) { server.send(500, "application/json", "{\"error\":\"fs error\"}"); return; }
@@ -243,6 +257,7 @@ void handleSaveConfig() {
 }
 
 void handleResetConfig() {
+  sendCors();
   LittleFS.remove("/config.json");
   server.send(200, "application/json", "{\"success\":true}");
   delay(600); ESP.restart();
@@ -287,11 +302,24 @@ void setup() {
   if (config.enDht)  { dhtPtr = new DHT(config.dhtPin, config.dhtType == "DHT22" ? DHT22 : DHT11); dhtPtr->begin(); }
 
   WiFi.mode(WIFI_STA);
-  cleanMac = WiFi.macAddress(); cleanMac.replace(":", ""); cleanMac.toUpperCase();
+  #if defined(ESP8266)
+    cleanMac = String(ESP.getChipId(), HEX);
+  #else
+    uint64_t mac = ESP.getEfuseMac();
+    char macBuf[13];
+    snprintf(macBuf, sizeof(macBuf), "%02X%02X%02X%02X%02X%02X",
+             (uint8_t)(mac & 0xFF), (uint8_t)((mac >> 8) & 0xFF),
+             (uint8_t)((mac >> 16) & 0xFF), (uint8_t)((mac >> 24) & 0xFF),
+             (uint8_t)((mac >> 32) & 0xFF), (uint8_t)((mac >> 40) & 0xFF));
+    cleanMac = String(macBuf);
+  #endif
+  cleanMac.toUpperCase();
 
   server.on("/api/config", HTTP_GET, handleGetConfig);
   server.on("/api/config", HTTP_POST, handleSaveConfig);
+  server.on("/api/config", HTTP_OPTIONS, []() { sendCors(); server.send(204); });
   server.on("/api/reset-config", HTTP_POST, handleResetConfig);
+  server.on("/api/reset-config", HTTP_OPTIONS, []() { sendCors(); server.send(204); });
   server.onNotFound(handleStaticFile);
 
   if (config.ssid.length() == 0) { startApMode(); server.begin(); return; }
