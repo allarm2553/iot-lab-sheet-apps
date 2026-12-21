@@ -1681,6 +1681,66 @@ void loop() {
             <li><strong>4. Web Polling ใน LittleFS (`data/app.js`):</strong> ดึง <code>fetch('/api/data')</code> ทุก 1 วินาที เพื่ออัปเดตค่า Temperature (°C), Humidity (%), Analog Value, และสถานะ Relay 1 &amp; Relay 2 สดแบบเรียลไทม์</li>
           </ul>
         </div>
+
+        <!-- Live Serial Monitor (Web Serial API + โหมดจำลอง) -->
+        <div id="lab31SerialMonitorBox" style="margin-top: 1.25rem; background: rgba(10, 15, 30, 0.88); border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 14px; padding: 1.1rem; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);">
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.6rem; margin-bottom: 0.75rem;">
+            <div style="display: flex; align-items: center; gap: 0.5rem; font-weight: 700; color: #f8fafc; font-size: 0.98rem;">
+              <i class="fa-solid fa-terminal" style="color: #38bdf8;"></i>
+              <span>Live Serial Monitor (UART0 — 115200 bps)</span>
+            </div>
+            <span id="lab31SerialStatusBadge" style="background: rgba(100, 116, 139, 0.22); border: 1px solid rgba(148, 163, 184, 0.35); color: #cbd5e1; padding: 0.22rem 0.68rem; border-radius: 999px; font-size: 0.75rem; font-weight: 600;">
+              ⚪ ยังไม่เชื่อมต่อ USB
+            </span>
+          </div>
+
+          <div style="display: flex; flex-wrap: wrap; gap: 0.45rem; margin-bottom: 0.75rem;">
+            <button type="button" id="btnLab31SerialConnect" onclick="toggleLab31Serial()" style="background: linear-gradient(135deg, #0284c7, #2563eb); border: none; color: #fff; padding: 0.44rem 0.85rem; border-radius: 8px; font-size: 0.8rem; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 0.4rem;">
+              <i class="fa-brands fa-usb"></i> เชื่อมต่อ USB (บอร์ดจริง)
+            </button>
+            <button type="button" id="btnLab31SerialReset" onclick="resetLab31Esp32()" disabled style="background: rgba(245, 158, 11, 0.16); border: 1px solid rgba(245, 158, 11, 0.4); color: #fcd34d; padding: 0.44rem 0.75rem; border-radius: 8px; font-size: 0.8rem; font-weight: 600; cursor: pointer; opacity: 0.5; display: inline-flex; align-items: center; gap: 0.35rem;" title="รีเซ็ตบอร์ดเพื่อดู IP และสถานะ LittleFS ตั้งแต่เริ่มบูต">
+              <i class="fa-solid fa-rotate-right"></i> รีเซ็ตบอร์ด
+            </button>
+            <button type="button" onclick="runLab31SerialSim()" style="background: rgba(139, 92, 246, 0.18); border: 1px solid rgba(139, 92, 246, 0.45); color: #ddd6fe; padding: 0.44rem 0.8rem; border-radius: 8px; font-size: 0.8rem; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 0.35rem;">
+              <i class="fa-solid fa-play"></i> จำลองผล Web Server
+            </button>
+            <button type="button" onclick="copyLab31SerialLog()" style="background: rgba(16, 185, 129, 0.16); border: 1px solid rgba(16, 185, 129, 0.4); color: #6ee7b7; padding: 0.44rem 0.75rem; border-radius: 8px; font-size: 0.8rem; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 0.35rem;">
+              <i class="fa-regular fa-copy"></i> คัดลอก Log
+            </button>
+            <button type="button" onclick="clearLab31SerialLog()" style="background: rgba(239, 68, 68, 0.14); border: 1px solid rgba(239, 68, 68, 0.35); color: #fca5a5; padding: 0.44rem 0.75rem; border-radius: 8px; font-size: 0.8rem; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 0.35rem;">
+              <i class="fa-solid fa-trash-can"></i> ล้างจอ
+            </button>
+          </div>
+
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 0.5rem; margin-bottom: 0.75rem;">
+            <div style="background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(51, 65, 85, 0.8); border-radius: 8px; padding: 0.45rem 0.65rem;">
+              <div style="font-size: 0.7rem; color: #94a3b8;">Web Server IP</div>
+              <div id="lab31ParsedIp" style="font-family: 'JetBrains Mono', monospace; font-size: 0.82rem; font-weight: 700; color: #38bdf8;">-</div>
+            </div>
+            <div style="background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(51, 65, 85, 0.8); border-radius: 8px; padding: 0.45rem 0.65rem;">
+              <div style="font-size: 0.7rem; color: #94a3b8;">MAC Address</div>
+              <div id="lab31ParsedMac" style="font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; font-weight: 700; color: #c084fc;">-</div>
+            </div>
+            <div style="background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(51, 65, 85, 0.8); border-radius: 8px; padding: 0.45rem 0.65rem;">
+              <div style="font-size: 0.7rem; color: #94a3b8;">LittleFS</div>
+              <div id="lab31ParsedFs" style="font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; font-weight: 700; color: #fbbf24;">Waiting...</div>
+            </div>
+            <div style="background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(51, 65, 85, 0.8); border-radius: 8px; padding: 0.45rem 0.65rem;">
+              <div style="font-size: 0.7rem; color: #94a3b8;">HTTP Server</div>
+              <div id="lab31ParsedServer" style="font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; font-weight: 700; color: #94a3b8;">Standby</div>
+            </div>
+          </div>
+
+          <div id="lab31SerialOutput" style="background: #020617; border: 1px solid rgba(51, 65, 85, 0.9); border-radius: 10px; padding: 0.75rem; height: 270px; overflow-y: auto; font-family: 'JetBrains Mono', monospace; font-size: 0.77rem; line-height: 1.5; color: #e2e8f0; white-space: pre-wrap; word-break: break-word;">[READY] กด "เชื่อมต่อ USB (บอร์ดจริง)" เพื่ออ่าน Serial Monitor 115200 bps จาก ESP32 โดยตรง (แนะนำ Chrome / Edge)
+หรือกด "จำลองผล Web Server" เพื่อดูตัวอย่างผลการทำงานของใบงานที่ 3.1</div>
+
+          <div style="display: flex; gap: 0.45rem; margin-top: 0.6rem;">
+            <input type="text" id="lab31SerialInput" placeholder="พิมพ์คำสั่งส่งไปยัง ESP32..." onkeydown="if(event.key==='Enter'){event.preventDefault();sendLab31SerialCmd();}" style="flex: 1; background: rgba(15, 23, 42, 0.95); border: 1px solid #334155; border-radius: 8px; padding: 0.45rem 0.75rem; color: #f8fafc; font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; outline: none;">
+            <button type="button" onclick="sendLab31SerialCmd()" style="background: rgba(56, 189, 248, 0.2); border: 1px solid rgba(56, 189, 248, 0.45); color: #7dd3fc; padding: 0.45rem 0.9rem; border-radius: 8px; font-size: 0.8rem; font-weight: 600; cursor: pointer;">
+              <i class="fa-solid fa-paper-plane"></i> ส่ง
+            </button>
+          </div>
+        </div>
       </div>
 
       <!-- ──────────────── RIGHT COLUMN: ฟอร์มส่งรายงาน ──────────────── -->
@@ -3564,6 +3624,225 @@ async function openTeacherSolution() {
     return;
   }
   window.open('solution_guide.html', '_blank');
+}
+</script>
+
+<script>
+// =====================================================================
+// Lab 3.1: Live Serial Monitor (Web Serial API 115200 bps + Simulation)
+// =====================================================================
+let lab31SerialPort = null;
+let lab31SerialReader = null;
+let lab31SerialWriter = null;
+let lab31SerialKeepReading = false;
+let lab31SimTimerIds = [];
+
+function appendLab31SerialLine(text) {
+  const out = document.getElementById('lab31SerialOutput');
+  if (!out) return;
+  const clean = text.replace(/\r/g, '');
+  let color = '#e2e8f0';
+  if (/✓|Connected|Started|Mounted|Ready|200 OK|Web Server IP/i.test(clean)) color = '#4ade80';
+  else if (/⚠️|WARN|Fallback|AP Mode/i.test(clean)) color = '#fbbf24';
+  else if (/✗|ERROR|Failed|404/i.test(clean)) color = '#f87171';
+  else if (/\[HTTP\]|\[API\]|\[FS\]|\[WIFI\]|=====/i.test(clean)) color = '#38bdf8';
+
+  const lineEl = document.createElement('div');
+  lineEl.style.color = color;
+  lineEl.textContent = clean;
+  out.appendChild(lineEl);
+  while (out.childNodes.length > 400) out.removeChild(out.firstChild);
+  out.scrollTop = out.scrollHeight;
+  parseLab31SerialLine(clean);
+}
+
+function parseLab31SerialLine(line) {
+  const ipMatch = line.match(/(?:Web Server IP|Local IP|IP Address|http:\/\/)[^0-9]*(\d{1,3}(?:\.\d{1,3}){3})/i);
+  if (ipMatch) {
+    const el = document.getElementById('lab31ParsedIp');
+    if (el) {
+      el.innerHTML = `<a href="http://${ipMatch[1]}" target="_blank" style="color:#38bdf8;text-decoration:underline;">http://${ipMatch[1]}</a>`;
+    }
+  }
+  const macMatch = line.match(/MAC[^0-9A-Fa-f]*([0-9A-Fa-f]{2}(?::[0-9A-Fa-f]{2}){5})/i);
+  if (macMatch) {
+    const el = document.getElementById('lab31ParsedMac');
+    if (el) el.textContent = macMatch[1].toUpperCase();
+  }
+  const fsEl = document.getElementById('lab31ParsedFs');
+  if (fsEl) {
+    if (/LittleFS.*(?:OK|Mounted|Ready|สำเร็จ)/i.test(line)) {
+      fsEl.textContent = 'Mounted OK';
+      fsEl.style.color = '#4ade80';
+    } else if (/Mount Failed|LittleFS.*Error/i.test(line)) {
+      fsEl.textContent = 'Mount Failed';
+      fsEl.style.color = '#f87171';
+    }
+  }
+  const srvEl = document.getElementById('lab31ParsedServer');
+  if (srvEl) {
+    if (/HTTP Server.*(?:Started|Running|Ready)|Web Server IP/i.test(line)) {
+      srvEl.textContent = 'Port 80 Online';
+      srvEl.style.color = '#4ade80';
+    }
+  }
+}
+
+function setLab31SerialUi(connected, modeText) {
+  const btn = document.getElementById('btnLab31SerialConnect');
+  const resetBtn = document.getElementById('btnLab31SerialReset');
+  const badge = document.getElementById('lab31SerialStatusBadge');
+  if (connected) {
+    if (btn) {
+      btn.innerHTML = '<i class="fa-solid fa-plug-circle-xmark"></i> ตัดการเชื่อมต่อ USB';
+      btn.style.background = 'linear-gradient(135deg, #dc2626, #b91c1c)';
+    }
+    if (resetBtn) { resetBtn.disabled = false; resetBtn.style.opacity = '1'; }
+    if (badge) {
+      badge.textContent = '🟢 USB Connected (115200)';
+      badge.style.background = 'rgba(16, 185, 129, 0.18)';
+      badge.style.borderColor = 'rgba(16, 185, 129, 0.45)';
+      badge.style.color = '#6ee7b7';
+    }
+  } else {
+    if (btn) {
+      btn.innerHTML = '<i class="fa-brands fa-usb"></i> เชื่อมต่อ USB (บอร์ดจริง)';
+      btn.style.background = 'linear-gradient(135deg, #0284c7, #2563eb)';
+    }
+    if (resetBtn) { resetBtn.disabled = true; resetBtn.style.opacity = '0.5'; }
+    if (badge) {
+      badge.textContent = modeText || '⚪ ยังไม่เชื่อมต่อ USB';
+      badge.style.background = modeText ? 'rgba(139, 92, 246, 0.2)' : 'rgba(100, 116, 139, 0.22)';
+      badge.style.borderColor = modeText ? 'rgba(139, 92, 246, 0.45)' : 'rgba(148, 163, 184, 0.35)';
+      badge.style.color = modeText ? '#ddd6fe' : '#cbd5e1';
+    }
+  }
+}
+
+function stopLab31SerialSim() {
+  lab31SimTimerIds.forEach(id => clearTimeout(id));
+  lab31SimTimerIds = [];
+}
+
+async function toggleLab31Serial() {
+  if (lab31SerialPort) { await disconnectLab31Serial(); return; }
+  if (!('serial' in navigator)) {
+    appendLab31SerialLine('[ERROR] เบราว์เซอร์นี้ไม่รองรับ Web Serial API กรุณาใช้ Google Chrome หรือ Microsoft Edge');
+    return;
+  }
+  stopLab31SerialSim();
+  try {
+    lab31SerialPort = await navigator.serial.requestPort();
+    await lab31SerialPort.open({ baudRate: 115200 });
+    setLab31SerialUi(true);
+    clearLab31SerialLog(true);
+    appendLab31SerialLine('[USB] เชื่อมต่อ Serial Monitor (115200 bps) สำเร็จ — กด "รีเซ็ตบอร์ด" เพื่อดู IP และสถานะ LittleFS');
+
+    const textEncoder = new TextEncoderStream();
+    textEncoder.readable.pipeTo(lab31SerialPort.writable).catch(() => {});
+    lab31SerialWriter = textEncoder.writable.getWriter();
+
+    const textDecoder = new TextDecoderStream();
+    lab31SerialPort.readable.pipeTo(textDecoder.writable).catch(() => {});
+    lab31SerialReader = textDecoder.readable.getReader();
+    lab31SerialKeepReading = true;
+
+    let buffer = '';
+    while (lab31SerialKeepReading) {
+      const { value, done } = await lab31SerialReader.read();
+      if (done) break;
+      if (value) {
+        buffer += value;
+        const lines = buffer.split('\n');
+        buffer = lines.pop();
+        for (const ln of lines) appendLab31SerialLine(ln);
+      }
+    }
+  } catch (err) {
+    appendLab31SerialLine('[USB] ' + (err.message || err));
+    await disconnectLab31Serial();
+  }
+}
+
+async function disconnectLab31Serial() {
+  lab31SerialKeepReading = false;
+  try { if (lab31SerialReader) { await lab31SerialReader.cancel(); lab31SerialReader.releaseLock(); } } catch (_) {}
+  try { if (lab31SerialWriter) { await lab31SerialWriter.close(); } } catch (_) {}
+  try { if (lab31SerialPort) { await lab31SerialPort.close(); } } catch (_) {}
+  lab31SerialReader = null; lab31SerialWriter = null; lab31SerialPort = null;
+  setLab31SerialUi(false);
+  appendLab31SerialLine('[USB] ตัดการเชื่อมต่อ Serial Monitor แล้ว');
+}
+
+async function resetLab31Esp32() {
+  if (!lab31SerialPort) return;
+  try {
+    appendLab31SerialLine('[USB] กำลังส่งสัญญาณรีเซ็ตบอร์ด ESP32 (RTS pulse)...');
+    await lab31SerialPort.setSignals({ dataTerminalReady: false, requestToSend: true });
+    await new Promise(r => setTimeout(r, 120));
+    await lab31SerialPort.setSignals({ dataTerminalReady: false, requestToSend: false });
+  } catch (err) {
+    appendLab31SerialLine('[USB] ไม่สามารถรีเซ็ตผ่าน RTS ได้ กรุณากดปุ่ม RESET (EN) บนบอร์ด: ' + err.message);
+  }
+}
+
+async function sendLab31SerialCmd() {
+  const input = document.getElementById('lab31SerialInput');
+  if (!input) return;
+  const cmd = input.value.trim();
+  if (!cmd) return;
+  input.value = '';
+  appendLab31SerialLine('> TX: ' + cmd);
+  if (lab31SerialWriter) {
+    try { await lab31SerialWriter.write(cmd + '\n'); }
+    catch (err) { appendLab31SerialLine('[ERROR] ส่งข้อมูลไม่สำเร็จ: ' + err.message); }
+  } else {
+    appendLab31SerialLine('[INFO] ยังไม่ได้เชื่อมต่อ USB (กด "เชื่อมต่อ USB" ก่อนส่งคำสั่งไปยังบอร์ดจริง)');
+  }
+}
+
+function clearLab31SerialLog(silent) {
+  const out = document.getElementById('lab31SerialOutput');
+  if (out) out.innerHTML = '';
+  if (!silent) appendLab31SerialLine('[CLEARED] ล้างหน้าจอ Serial Monitor แล้ว');
+}
+
+function copyLab31SerialLog() {
+  const out = document.getElementById('lab31SerialOutput');
+  if (!out) return;
+  navigator.clipboard.writeText(out.innerText || out.textContent || '').then(() => {
+    if (typeof Swal !== 'undefined') {
+      Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: 'คัดลอก Serial Log แล้ว', showConfirmButton: false, timer: 1600, background: '#0f172a', color: '#f8fafc' });
+    }
+  });
+}
+
+function runLab31SerialSim() {
+  if (lab31SerialPort) {
+    appendLab31SerialLine('[INFO] กำลังเชื่อมต่อบอร์ดจริงอยู่ กรุณาตัดการเชื่อมต่อ USB ก่อนใช้งานโหมดจำลอง');
+    return;
+  }
+  stopLab31SerialSim();
+  clearLab31SerialLog(true);
+  setLab31SerialUi(false, '🟣 โหมดจำลอง (Simulation)');
+
+  const simLines = [
+    [0,    '============================================================'],
+    [100,  '  Lab 3.1: Embedded Web Server & LittleFS Dashboard'],
+    [200,  '============================================================'],
+    [400,  '[FS] Mounting LittleFS... LittleFS Mounted OK!'],
+    [600,  '[FS] Found /index.html, /style.css, /app.js'],
+    [850,  '[WIFI] Connecting to "iot_512"...'],
+    [1400, '[WIFI] ✓ WiFi Connected!'],
+    [1550, 'Web Server IP: 192.168.0.159'],
+    [1650, 'MAC Address: 2C:BC:BB:A8:AC:B4'],
+    [1850, '[HTTP] HTTP Server Started on Port 80 (Ready)'],
+    [2400, '[API] GET /api/data -> 200 OK {"temp":27.4,"hum":45.0,"analog":2048,"relay1":false,"relay2":false}'],
+    [3200, '[API] GET /api/control?relay=1&state=1 -> 200 OK (Relay 1 Fan: ON)']
+  ];
+  simLines.forEach(([ms, txt]) => {
+    lab31SimTimerIds.push(setTimeout(() => appendLab31SerialLine(txt), ms));
+  });
 }
 </script>
 </body>

@@ -3256,13 +3256,51 @@ void loop() {
 
     function drawSignalTrack(ctx, w, h, buffer, startY, trackHeight, color, label) {
       const marginY = 8;
-      const highY = startY + marginY;
+      const highLineY = startY + marginY + 14;
       const lowY = startY + trackHeight - marginY;
+      const leftPad = 40;
+      const plotW = w - leftPad;
 
       // Track Label
       ctx.font = '11px JetBrains Mono, monospace';
       ctx.fillStyle = color;
-      ctx.fillText(label, 10, startY + 16);
+      ctx.fillText(label, leftPad + 6, startY + 14);
+
+      // Reference Voltage Lines (3.3V HIGH & 0V GND)
+      ctx.save();
+      ctx.font = '10px JetBrains Mono, monospace';
+      ctx.textAlign = 'right';
+
+      // 3.3V (HIGH) Reference Line
+      ctx.setLineDash([2, 4]);
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.22)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(leftPad, highLineY);
+      ctx.lineTo(w, highLineY);
+      ctx.stroke();
+      ctx.fillStyle = '#94a3b8';
+      ctx.fillText('3.3V', leftPad - 5, highLineY + 3);
+
+      // 0V (LOW / GND) Reference Baseline
+      ctx.setLineDash([4, 3]);
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.45)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(leftPad, lowY);
+      ctx.lineTo(w, lowY);
+      ctx.stroke();
+      ctx.fillStyle = '#cbd5e1';
+      ctx.fillText('0V', leftPad - 5, lowY + 3);
+
+      // Vertical Y-axis separator
+      ctx.setLineDash([]);
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+      ctx.beginPath();
+      ctx.moveTo(leftPad, startY + 4);
+      ctx.lineTo(leftPad, startY + trackHeight - 2);
+      ctx.stroke();
+      ctx.restore();
 
       // Signal Waveform
       ctx.beginPath();
@@ -3271,12 +3309,12 @@ void loop() {
       ctx.shadowColor = color;
       ctx.shadowBlur = 6;
 
-      const stepX = w / (MAX_POINTS - 1);
+      const stepX = plotW / (MAX_POINTS - 1);
       for (let i = 0; i < MAX_POINTS; i++) {
         const val = buffer[i];
-        const px = i * stepX;
-        // In Active-LOW: 1 = HIGH (upper line), 0 = LOW (lower line)
-        const py = val === 1 ? highY + 14 : lowY;
+        const px = leftPad + i * stepX;
+        // 1 = HIGH (3.3V), 0 = LOW (0V)
+        const py = val === 1 ? highLineY : lowY;
         if (i === 0) ctx.moveTo(px, py);
         else ctx.lineTo(px, py);
       }

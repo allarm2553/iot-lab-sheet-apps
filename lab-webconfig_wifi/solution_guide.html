@@ -130,7 +130,7 @@
 </ol>
 <hr class="divider">
 <h2>🏗️ โครงสร้างและการทำงานของระบบ (System Workflow)</h2>
-<div class="code-box"><div class="code-head"><span>code</span><button type="button" class="btn-copy" onclick="copyText('cb_m7wfm3')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_m7wfm3">                       ┌────────────────────────────────┐
+<div class="code-box"><div class="code-head"><span>code</span><button type="button" class="btn-copy" onclick="copyText('cb_u99314')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_u99314">                       ┌────────────────────────────────┐
                        │           ESP Boot Up          │
                        └───────────────┬────────────────┘
                                        │
@@ -171,12 +171,12 @@
 <ul>
 <li><strong>ช่องว่างที่ 1 (<code>loop()</code> ขณะอยู่ในโหมด AP):</strong></li>
 </ul>
-<div class="code-box"><div class="code-head"><span>cpp</span><button type="button" class="btn-copy" onclick="copyText('cb_qkbuam')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_qkbuam">  dnsServer.processNextRequest();</pre></div>
+<div class="code-box"><div class="code-head"><span>cpp</span><button type="button" class="btn-copy" onclick="copyText('cb_4yrp9t')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_4yrp9t">  dnsServer.processNextRequest();</pre></div>
 <p>  <em>(ทำหน้าที่ประมวลผลคำขอ DNS เพื่อทำ Captive Portal)</em></p>
 <ul>
 <li><strong>ช่องว่างที่ 2 (<code>saveWifiConfig()</code>):</strong></li>
 </ul>
-<div class="code-box"><div class="code-head"><span>cpp</span><button type="button" class="btn-copy" onclick="copyText('cb_vc87pm')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_vc87pm">  LittleFS.open("/config.json", "w");</pre></div>
+<div class="code-box"><div class="code-head"><span>cpp</span><button type="button" class="btn-copy" onclick="copyText('cb_5qrp7n')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_5qrp7n">  LittleFS.open("/config.json", "w");</pre></div>
 <p>  <em>(เปิดไฟล์ <code>config.json</code> ในโหมด Write เพื่อเขียนค่าการตั้งค่าทับลง Flash)</em></p>
 <hr class="divider">
 <h3>2. คำถามสรุปผลการทดลอง (Review Questions)</h3>

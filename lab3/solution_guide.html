@@ -200,7 +200,7 @@
 <div class="tbl-wrap"><table><thead><tr><th>คำสั่ง API</th><th>เลเยอร์ (OSI Model)</th><th>ตัวอย่างค่าที่ได้รับ</th><th>ประโยชน์ในการพัฒนาระบบ IoT</th></tr></thead><tbody><tr><td><code>WiFi.localIP()</code></td><td>Network (Layer 3)</td><td><code>192.168.1.145</code></td><td>หมายเลข IP บนวง LAN สำหรับเปิดหน้าเว็บหรือรับคำสั่ง</td></tr><tr><td><code>WiFi.subnetMask()</code></td><td>Network (Layer 3)</td><td><code>255.255.255.0</code></td><td>กำหนดขอบเขตขนาดของเครือข่าย Local Subnet</td></tr><tr><td><code>WiFi.gatewayIP()</code></td><td>Network (Layer 3)</td><td><code>192.168.1.1</code></td><td>IP ของเราเตอร์หลักที่ใช้ส่งข้อมูลออกสู่อินเทอร์เน็ต</td></tr><tr><td><code>WiFi.dnsIP()</code></td><td>Application (Layer 7)</td><td><code>8.8.8.8</code></td><td>เซิร์ฟเวอร์แปลงชื่อโดเมน (เช่น Google DNS)</td></tr><tr><td><code>WiFi.RSSI()</code></td><td>Physical (Layer 1)</td><td><code>-58 dBm</code></td><td>ความแรงสัญญาณวิทยุ (ยิ่งเข้าใกล้ 0 ยิ่งแรง)</td></tr><tr><td><code>WiFi.macAddress()</code></td><td>Data Link (Layer 2)</td><td><code>24:0A:C4:58:3B:1C</code></td><td>Hardware ID ไม่ซ้ำกันในโลก ใช้เป็น Device UUID ใน Cloud</td></tr><tr><td><code>WiFi.BSSIDstr()</code></td><td>Data Link (Layer 2)</td><td><code>A4:2B:B0:E3:71:00</code></td><td>MAC Address ของ Access Point ที่เราเกาะอยู่</td></tr><tr><td><code>WiFi.channel()</code></td><td>Physical (Layer 1)</td><td><code>6</code> (ช่อง 1–13)</td><td>ช่องความถี่วิทยุ 2.4 GHz เพื่อหลีกเลี่ยงสัญญาณรบกวน</td></tr></tbody></table></div>
 <hr class="divider">
 <h2>⚡ 4. สถาปัตยกรรม Event-Driven vs Status Polling</h2>
-<div class="code-box"><div class="code-head"><span>text</span><button type="button" class="btn-copy" onclick="copyText('cb_rmaeci')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_rmaeci">[วิธีแบบเดิม: Status Polling ใน loop]
+<div class="code-box"><div class="code-head"><span>text</span><button type="button" class="btn-copy" onclick="copyText('cb_bb0332')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_bb0332">[วิธีแบบเดิม: Status Polling ใน loop]
 loop() ──&gt; เช็ค if (WiFi.status() != WL_CONNECTED) ──&gt; สั่ง delay(500) ──&gt; สั่ง reconnect ──&gt; [CPU เสียรอบการทำงาน]
 
 [วิธีขั้นสูง: Event-Driven Callback Handler]
@@ -212,7 +212,7 @@ loop()                  ── [ทำงานเซนเซอร์ / หน
 <ol>
 <li><strong>ESP32:</strong></li>
 </ol>
-<div class="code-box"><div class="code-head"><span>cpp</span><button type="button" class="btn-copy" onclick="copyText('cb_d5rpj0')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_d5rpj0">   WiFi.onEvent([](WiFiEvent_t event, WiFiEventInfo_t info) {
+<div class="code-box"><div class="code-head"><span>cpp</span><button type="button" class="btn-copy" onclick="copyText('cb_s0ht6m')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_s0ht6m">   WiFi.onEvent([](WiFiEvent_t event, WiFiEventInfo_t info) {
      if (event == ARDUINO_EVENT_WIFI_STA_DISCONNECTED) {
        Serial.println("[Event] สัญญาณหลุด! เชื่อมต่อใหม่ใน Background...");
        WiFi.reconnect();
@@ -223,13 +223,13 @@ loop()                  ── [ทำงานเซนเซอร์ / หน
 <ol>
 <li><strong>ESP8266:</strong></li>
 </ol>
-<div class="code-box"><div class="code-head"><span>cpp</span><button type="button" class="btn-copy" onclick="copyText('cb_fw98wi')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_fw98wi">   WiFiEventHandler disconnectHandler = WiFi.onStationModeDisconnected([](const WiFiEventStationModeDisconnected&amp; evt) {
+<div class="code-box"><div class="code-head"><span>cpp</span><button type="button" class="btn-copy" onclick="copyText('cb_85cmuo')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_85cmuo">   WiFiEventHandler disconnectHandler = WiFi.onStationModeDisconnected([](const WiFiEventStationModeDisconnected&amp; evt) {
      Serial.println("[Event] Disconnected! Reconnecting...");
      WiFi.reconnect();
    });</pre></div>
 <hr class="divider">
 <h2>📁 5. โครงสร้างโปรเจกต์ (Project Structure)</h2>
-<div class="code-box"><div class="code-head"><span>text</span><button type="button" class="btn-copy" onclick="copyText('cb_ei4act')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_ei4act">lab3/
+<div class="code-box"><div class="code-head"><span>text</span><button type="button" class="btn-copy" onclick="copyText('cb_6eo8q5')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_6eo8q5">lab3/
  ├── platformio.ini         (การตั้งค่า PlatformIO)
  ├── diagram.json           (ไดอะแกรมวงจรจำลอง Wokwi)
  ├── wokwi.toml             (การตั้งค่า Wokwi Simulator Runner)

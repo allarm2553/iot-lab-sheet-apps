@@ -20,8 +20,8 @@
 // ================================================================
 // ⚙️ 1. เลือกชนิดเซ็นเซอร์ DHT ที่ใช้งาน (DHT11 / DHT22 Selection)
 // ================================================================
-#define USE_DHT22    // [เลือกใช้ DHT22] สำหรับ Wokwi Simulation หรือโมดูลสีขาว AM2302
-// #define USE_DHT11 // [เลือกใช้ DHT11] สำหรับชุดทดลองบอร์ดจริงที่มีโมดูลสีฟ้า
+// #define USE_DHT22 // [เลือกใช้ DHT22] สำหรับ Wokwi Simulation หรือโมดูลสีขาว AM2302
+#define USE_DHT11    // [เลือกใช้ DHT11] สำหรับชุดทดลองบอร์ดจริงที่มีโมดูลสีฟ้า
 
 #if defined(USE_DHT22)
   #define DHTTYPE      DHT22
@@ -69,8 +69,8 @@ Adafruit_SSD1306 display(SCREEN_WIDTH, SCREEN_HEIGHT, &Wire, OLED_RESET);
   #define ADC_RESOLUTION  4095.0f
 #endif
 
-// ตั้งค่าลอจิกรีเลย์: false = Active HIGH (Wokwi default), true = Active LOW (บอร์ดรีเลย์ทั่วไป)
-#define RELAY_ACTIVE_LOW false
+// ตั้งค่าลอจิกรีเลย์: true = Active LOW (บอร์ดรีเลย์จริง), false = Active HIGH (Wokwi default)
+#define RELAY_ACTIVE_LOW true
 
 DHT dht(DHTPIN, DHTTYPE);
 
@@ -210,6 +210,7 @@ void loop() {
       if (stableSw0State == LOW) {
         fanState = !fanState;
         setRelay(FAN_PIN, fanState);
+        digitalWrite(LED_PIN, fanState ? HIGH : LOW);
         toggleCount++;
         Serial.printf(">> [SW1] Toggle #%d | Fan (GPIO %d): %s\n",
                       toggleCount, FAN_PIN, fanState ? "ON" : "OFF");

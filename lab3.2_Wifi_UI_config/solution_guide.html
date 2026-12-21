@@ -164,7 +164,7 @@
 <div class="tbl-wrap"><table><thead><tr><th>อุปกรณ์ / สัญญาณ</th><th>หน้าที่การทำงาน</th><th>ESP32 (IPST-WiFi)</th><th>ESP8266 (AX-WiFi)</th><th>ระดับสัญญาณทางตรรกะ</th></tr></thead><tbody><tr><td><strong>OLED SDA (Data)</strong></td><td>ขาสัญญาณข้อมูล I2C Data</td><td><span class="pin-badge">GPIO 21</span></td><td><span class="pin-badge">GPIO 4 (D2)</span></td><td>I2C Address <code>0x3C</code></td></tr><tr><td><strong>OLED SCL (Clock)</strong></td><td>ขาสัญญาณนาฬิกา I2C Clock</td><td><span class="pin-badge">GPIO 22</span></td><td><span class="pin-badge">GPIO 5 (D1)</span></td><td>I2C Clock Line</td></tr><tr><td><strong>Push Button (SW1 / FLASH)</strong></td><td>ปุ่ม Factory Reset (กดค้าง 3 วินาที)</td><td><span class="pin-badge">GPIO 0</span> (SW1)</td><td><span class="pin-badge">GPIO 0 (D3)</span> (FLASH)</td><td>Active LOW (มี Internal Pull-up)</td></tr><tr><td><strong>Status LED</strong></td><td>ไฟแสดงสถานะเชื่อมต่อ / กะพริบแจ้งเตือน</td><td><span class="pin-badge">GPIO 18</span> (Built-in)</td><td><span class="pin-badge">GPIO 2 (D4)</span> (SLED)</td><td>Active HIGH (ESP32) / Active LOW (ESP8266)</td></tr><tr><td><strong>SoftAP Default IP</strong></td><td>IP Address โหมดปล่อยสัญญาณตั้งค่า</td><td><code>192.168.4.1</code></td><td><code>192.168.4.1</code></td><td>พอร์ต HTTP: 80 / พอร์ต DNS: 53</td></tr></tbody></table></div>
 <hr class="divider">
 <h2>🖥️ 3. รูปแบบการแสดงผลบนจอ OLED (OLED Debug Displays)</h2>
-<div class="code-box"><div class="code-head"><span>text</span><button type="button" class="btn-copy" onclick="copyText('cb_dpqnn3')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_dpqnn3">+--------------------------------+      +--------------------------------+      +--------------------------------+
+<div class="code-box"><div class="code-head"><span>text</span><button type="button" class="btn-copy" onclick="copyText('cb_8cfews')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_8cfews">+--------------------------------+      +--------------------------------+      +--------------------------------+
 | === [AP MODE] ===              |      | === [STA ONLINE] ===           |      | &gt;&gt; RECONNECTING &lt;&lt;             |
 | SSID: ESP_WiFi_Config          |      | SSID: Home_WiFi_2.4G           |      | Target: Home_WiFi_2.4G         |
 | IP  : 192.168.4.1              | ---&gt; | IP  : 192.168.1.145            | ---&gt; | Signal Lost...                 |
@@ -173,7 +173,7 @@
 +--------------------------------+      +--------------------------------+      +--------------------------------+</pre></div>
 <hr class="divider">
 <h2>🔄 4. แผนผังการทำงานของระบบ (System Workflow)</h2>
-<div class="code-box"><div class="code-head"><span>mermaid</span><button type="button" class="btn-copy" onclick="copyText('cb_iz2wzp')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_iz2wzp">flowchart TD
+<div class="code-box"><div class="code-head"><span>mermaid</span><button type="button" class="btn-copy" onclick="copyText('cb_sio07z')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_sio07z">flowchart TD
     Start([เริ่มการทำงาน Setup]) --&gt; InitOLED[1. เริ่มต้น I2C และจอ OLED SSD1306]
     InitOLED --&gt; InitEvents[2. ลงทะเบียน Event Handler ดักจับ Wi-Fi Disconnect/GotIP]
     InitEvents --&gt; MountFS[3. เมานต์ระบบไฟล์ LittleFS]

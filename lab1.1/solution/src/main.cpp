@@ -30,9 +30,15 @@
 #define ALERT_LED_PIN   18           // Onboard LED (GPIO 18)
 #endif
 
-// Macro ป้องกันความสับสนเรื่อง Active-HIGH vs Active-LOW
-#define RELAY_ON        HIGH
-#define RELAY_OFF       LOW
+// Macro ป้องกันความสับสนเรื่อง Active-LOW (true = บอร์ดรีเลย์จริง) vs Active-HIGH (false = Wokwi)
+#define RELAY_ACTIVE_LOW true
+#if RELAY_ACTIVE_LOW
+  #define RELAY_ON      LOW
+  #define RELAY_OFF     HIGH
+#else
+  #define RELAY_ON      HIGH
+  #define RELAY_OFF     LOW
+#endif
 
 // Button Debounce & State Variables
 bool lastButtonState = HIGH;
@@ -91,9 +97,10 @@ void loop() {
         buttonPressTime = millis();
         longPressTriggered = false;
         
-        // 2. การสลับสถานะของ Relay 1 (Fan Toggle)
+        // 2. การสลับสถานะของ Relay 1 (Fan Toggle) พร้อม LED สถานะ (GPIO 18)
         fanState = !fanState;
         digitalWrite(FAN_RELAY_PIN, fanState ? RELAY_ON : RELAY_OFF);
+        digitalWrite(ALERT_LED_PIN, fanState ? HIGH : LOW);
         
         // เพิ่มจำนวนครั้งการกดสวิตช์
         toggleCount++;

@@ -1316,6 +1316,70 @@ void loop() {
             ให้นักศึกษาเขียนโค้ดเพิ่มระบบ <strong>LED Blink Indicator</strong> (กะพริบ 3 ครั้งเมื่อเชื่อมต่อสำเร็จ) และสร้างระบบ <strong>Auto-Reconnect</strong> ใน <code>loop()</code> ตรวจสอบสถานะทุก 5 วินาที หากสัญญาณหลุดให้เชื่อมต่อใหม่และกะพริบ LED 2 ครั้งโดยไม่ทำให้ระบบหลักค้าง
           </p>
         </div>
+
+        <!-- Live Serial Monitor (Web Serial API + โหมดจำลอง) -->
+        <div id="lab3SerialMonitorBox" style="margin-top: 1.25rem; background: rgba(10, 15, 30, 0.88); border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 14px; padding: 1.1rem; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);">
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.6rem; margin-bottom: 0.75rem;">
+            <div style="display: flex; align-items: center; gap: 0.5rem; font-weight: 700; color: #f8fafc; font-size: 0.98rem;">
+              <i class="fa-solid fa-terminal" style="color: #38bdf8;"></i>
+              <span>Live Serial Monitor (UART0 — 115200 bps)</span>
+            </div>
+            <span id="lab3SerialStatusBadge" style="background: rgba(100, 116, 139, 0.22); border: 1px solid rgba(148, 163, 184, 0.35); color: #cbd5e1; padding: 0.22rem 0.68rem; border-radius: 999px; font-size: 0.75rem; font-weight: 600;">
+              ⚪ ยังไม่เชื่อมต่อ USB
+            </span>
+          </div>
+
+          <!-- ปุ่มควบคุม Serial Monitor -->
+          <div style="display: flex; flex-wrap: wrap; gap: 0.45rem; margin-bottom: 0.75rem;">
+            <button type="button" id="btnLab3SerialConnect" onclick="toggleLab3Serial()" style="background: linear-gradient(135deg, #0284c7, #2563eb); border: none; color: #fff; padding: 0.44rem 0.85rem; border-radius: 8px; font-size: 0.8rem; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 0.4rem;">
+              <i class="fa-brands fa-usb"></i> เชื่อมต่อ USB (บอร์ดจริง)
+            </button>
+            <button type="button" id="btnLab3SerialReset" onclick="resetLab3Esp32()" disabled style="background: rgba(245, 158, 11, 0.16); border: 1px solid rgba(245, 158, 11, 0.4); color: #fcd34d; padding: 0.44rem 0.75rem; border-radius: 8px; font-size: 0.8rem; font-weight: 600; cursor: pointer; opacity: 0.5; display: inline-flex; align-items: center; gap: 0.35rem;" title="รีเซ็ตบอร์ดเพื่อดูข้อความตั้งแต่เริ่มบูต">
+              <i class="fa-solid fa-rotate-right"></i> รีเซ็ตบอร์ด
+            </button>
+            <button type="button" id="btnLab3SerialSim" onclick="runLab3SerialSim()" style="background: rgba(139, 92, 246, 0.18); border: 1px solid rgba(139, 92, 246, 0.45); color: #ddd6fe; padding: 0.44rem 0.8rem; border-radius: 8px; font-size: 0.8rem; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 0.35rem;">
+              <i class="fa-solid fa-play"></i> จำลองผล Scan &amp; Connect
+            </button>
+            <button type="button" onclick="copyLab3SerialLog()" style="background: rgba(16, 185, 129, 0.16); border: 1px solid rgba(16, 185, 129, 0.4); color: #6ee7b7; padding: 0.44rem 0.75rem; border-radius: 8px; font-size: 0.8rem; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 0.35rem;">
+              <i class="fa-regular fa-copy"></i> คัดลอก Log
+            </button>
+            <button type="button" onclick="clearLab3SerialLog()" style="background: rgba(239, 68, 68, 0.14); border: 1px solid rgba(239, 68, 68, 0.35); color: #fca5a5; padding: 0.44rem 0.75rem; border-radius: 8px; font-size: 0.8rem; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 0.35rem;">
+              <i class="fa-solid fa-trash-can"></i> ล้างจอ
+            </button>
+          </div>
+
+          <!-- แถบสรุปค่าพารามิเตอร์ที่ดึงได้จาก Serial อัตโนมัติ -->
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 0.5rem; margin-bottom: 0.75rem;">
+            <div style="background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(51, 65, 85, 0.8); border-radius: 8px; padding: 0.45rem 0.65rem;">
+              <div style="font-size: 0.7rem; color: #94a3b8;">Local IP</div>
+              <div id="lab3ParsedIp" style="font-family: 'JetBrains Mono', monospace; font-size: 0.82rem; font-weight: 700; color: #38bdf8;">-</div>
+            </div>
+            <div style="background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(51, 65, 85, 0.8); border-radius: 8px; padding: 0.45rem 0.65rem;">
+              <div style="font-size: 0.7rem; color: #94a3b8;">RSSI (สัญญาณ)</div>
+              <div id="lab3ParsedRssi" style="font-family: 'JetBrains Mono', monospace; font-size: 0.82rem; font-weight: 700; color: #34d399;">-</div>
+            </div>
+            <div style="background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(51, 65, 85, 0.8); border-radius: 8px; padding: 0.45rem 0.65rem;">
+              <div style="font-size: 0.7rem; color: #94a3b8;">MAC Address</div>
+              <div id="lab3ParsedMac" style="font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; font-weight: 700; color: #c084fc;">-</div>
+            </div>
+            <div style="background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(51, 65, 85, 0.8); border-radius: 8px; padding: 0.45rem 0.65rem;">
+              <div style="font-size: 0.7rem; color: #94a3b8;">Wi-Fi Status</div>
+              <div id="lab3ParsedStatus" style="font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; font-weight: 700; color: #fbbf24;">Waiting...</div>
+            </div>
+          </div>
+
+          <!-- หน้าจอ Console -->
+          <div id="lab3SerialOutput" style="background: #020617; border: 1px solid rgba(51, 65, 85, 0.9); border-radius: 10px; padding: 0.75rem; height: 290px; overflow-y: auto; font-family: 'JetBrains Mono', monospace; font-size: 0.77rem; line-height: 1.5; color: #e2e8f0; white-space: pre-wrap; word-break: break-word;">[READY] กด "เชื่อมต่อ USB (บอร์ดจริง)" เพื่ออ่าน Serial Monitor 115200 bps จาก ESP32 โดยตรง (แนะนำ Chrome / Edge)
+หรือกด "จำลองผล Scan &amp; Connect" เพื่อดูตัวอย่างการทำงานของใบงานที่ 3</div>
+
+          <!-- ช่องส่งข้อความ Serial -->
+          <div style="display: flex; gap: 0.45rem; margin-top: 0.6rem;">
+            <input type="text" id="lab3SerialInput" placeholder="พิมพ์คำสั่งส่งไปยัง ESP32 (เช่น SCAN, STATUS, RECONNECT)..." onkeydown="if(event.key==='Enter'){event.preventDefault();sendLab3SerialCmd();}" style="flex: 1; background: rgba(15, 23, 42, 0.95); border: 1px solid #334155; border-radius: 8px; padding: 0.45rem 0.75rem; color: #f8fafc; font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; outline: none;">
+            <button type="button" onclick="sendLab3SerialCmd()" style="background: rgba(56, 189, 248, 0.2); border: 1px solid rgba(56, 189, 248, 0.45); color: #7dd3fc; padding: 0.45rem 0.9rem; border-radius: 8px; font-size: 0.8rem; font-weight: 600; cursor: pointer;">
+              <i class="fa-solid fa-paper-plane"></i> ส่ง
+            </button>
+          </div>
+        </div>
       </div>
 
       <!-- ──────────────── RIGHT COLUMN: ฟอร์มส่งรายงาน ──────────────── -->
@@ -3287,6 +3351,277 @@ async function openTeacherSolution() {
     return;
   }
   window.open('solution_guide.html', '_blank');
+}
+</script>
+
+<script>
+// =====================================================================
+// Lab 3: Live Serial Monitor (Web Serial API 115200 bps + Simulation)
+// =====================================================================
+let lab3SerialPort = null;
+let lab3SerialReader = null;
+let lab3SerialWriter = null;
+let lab3SerialKeepReading = false;
+let lab3SimTimerIds = [];
+
+function escapeLab3Html(str) {
+  return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+function appendLab3SerialLine(text) {
+  const out = document.getElementById('lab3SerialOutput');
+  if (!out) return;
+  const clean = text.replace(/\r/g, '');
+  let color = '#e2e8f0';
+  if (/✓|Connected|GOT_IP|WL_CONNECTED|สำเร็จ|Local IP/i.test(clean)) color = '#4ade80';
+  else if (/⚠️|DISCONNECTED|หลุด|Auto-Reconnect|ไม่พบเครือข่ายเป้าหมาย/i.test(clean)) color = '#fbbf24';
+  else if (/✗|ERROR|ล้มเหลว|Failed/i.test(clean)) color = '#f87171';
+  else if (/\[SCAN\]|\[CONNECT\]|STEP\s+[123]|=====/i.test(clean)) color = '#38bdf8';
+  else if (/\[MAIN TASK/i.test(clean)) color = '#a78bfa';
+
+  const lineEl = document.createElement('div');
+  lineEl.style.color = color;
+  lineEl.textContent = clean;
+  out.appendChild(lineEl);
+
+  // จำกัดบรรทัดไม่ให้กินหน่วยความจำมากเกินไป
+  while (out.childNodes.length > 400) {
+    out.removeChild(out.firstChild);
+  }
+  out.scrollTop = out.scrollHeight;
+
+  parseLab3SerialLine(clean);
+}
+
+function parseLab3SerialLine(line) {
+  const ipMatch = line.match(/(?:Local IP|IP Address)[^0-9]*(\d{1,3}(?:\.\d{1,3}){3})/i);
+  if (ipMatch) {
+    const el = document.getElementById('lab3ParsedIp');
+    if (el) el.textContent = ipMatch[1];
+  }
+  const rssiMatch = line.match(/(?:RSSI)[^-\d]*(-?\d+)\s*dBm/i);
+  if (rssiMatch) {
+    const el = document.getElementById('lab3ParsedRssi');
+    if (el) el.textContent = `${rssiMatch[1]} dBm`;
+  }
+  const macMatch = line.match(/MAC[^0-9A-Fa-f]*([0-9A-Fa-f]{2}(?::[0-9A-Fa-f]{2}){5})/i);
+  if (macMatch) {
+    const el = document.getElementById('lab3ParsedMac');
+    if (el) el.textContent = macMatch[1].toUpperCase();
+  }
+  const statusEl = document.getElementById('lab3ParsedStatus');
+  if (statusEl) {
+    if (/WL_CONNECTED|เชื่อมต่อ Wi-Fi สำเร็จ|Status:\s*3\s*\(Connected\)/i.test(line)) {
+      statusEl.textContent = 'Connected (3)';
+      statusEl.style.color = '#4ade80';
+    } else if (/DISCONNECTED|หลุด/i.test(line)) {
+      statusEl.textContent = 'Reconnecting...';
+      statusEl.style.color = '#fbbf24';
+    } else if (/กำลังเริ่มการสแกน/i.test(line)) {
+      statusEl.textContent = 'Scanning...';
+      statusEl.style.color = '#38bdf8';
+    }
+  }
+}
+
+function setLab3SerialUi(connected, modeText) {
+  const btn = document.getElementById('btnLab3SerialConnect');
+  const resetBtn = document.getElementById('btnLab3SerialReset');
+  const badge = document.getElementById('lab3SerialStatusBadge');
+  if (connected) {
+    if (btn) {
+      btn.innerHTML = '<i class="fa-solid fa-plug-circle-xmark"></i> ตัดการเชื่อมต่อ USB';
+      btn.style.background = 'linear-gradient(135deg, #dc2626, #b91c1c)';
+    }
+    if (resetBtn) {
+      resetBtn.disabled = false;
+      resetBtn.style.opacity = '1';
+    }
+    if (badge) {
+      badge.textContent = '🟢 USB Connected (115200)';
+      badge.style.background = 'rgba(16, 185, 129, 0.18)';
+      badge.style.borderColor = 'rgba(16, 185, 129, 0.45)';
+      badge.style.color = '#6ee7b7';
+    }
+  } else {
+    if (btn) {
+      btn.innerHTML = '<i class="fa-brands fa-usb"></i> เชื่อมต่อ USB (บอร์ดจริง)';
+      btn.style.background = 'linear-gradient(135deg, #0284c7, #2563eb)';
+    }
+    if (resetBtn) {
+      resetBtn.disabled = true;
+      resetBtn.style.opacity = '0.5';
+    }
+    if (badge) {
+      badge.textContent = modeText || '⚪ ยังไม่เชื่อมต่อ USB';
+      badge.style.background = modeText ? 'rgba(139, 92, 246, 0.2)' : 'rgba(100, 116, 139, 0.22)';
+      badge.style.borderColor = modeText ? 'rgba(139, 92, 246, 0.45)' : 'rgba(148, 163, 184, 0.35)';
+      badge.style.color = modeText ? '#ddd6fe' : '#cbd5e1';
+    }
+  }
+}
+
+function stopLab3SerialSim() {
+  lab3SimTimerIds.forEach(id => clearTimeout(id));
+  lab3SimTimerIds = [];
+}
+
+async function toggleLab3Serial() {
+  if (lab3SerialPort) {
+    await disconnectLab3Serial();
+    return;
+  }
+  if (!('serial' in navigator)) {
+    appendLab3SerialLine('[ERROR] เบราว์เซอร์นี้ไม่รองรับ Web Serial API กรุณาใช้ Google Chrome หรือ Microsoft Edge');
+    return;
+  }
+  stopLab3SerialSim();
+  try {
+    lab3SerialPort = await navigator.serial.requestPort();
+    await lab3SerialPort.open({ baudRate: 115200 });
+    setLab3SerialUi(true);
+    clearLab3SerialLog(true);
+    appendLab3SerialLine('[USB] เชื่อมต่อ Serial Monitor (115200 bps) สำเร็จ — กด "รีเซ็ตบอร์ด" หากต้องการดูตั้งแต่ STEP 1');
+
+    const textEncoder = new TextEncoderStream();
+    textEncoder.readable.pipeTo(lab3SerialPort.writable).catch(() => {});
+    lab3SerialWriter = textEncoder.writable.getWriter();
+
+    const textDecoder = new TextDecoderStream();
+    lab3SerialPort.readable.pipeTo(textDecoder.writable).catch(() => {});
+    lab3SerialReader = textDecoder.readable.getReader();
+    lab3SerialKeepReading = true;
+
+    let buffer = '';
+    while (lab3SerialKeepReading) {
+      const { value, done } = await lab3SerialReader.read();
+      if (done) break;
+      if (value) {
+        buffer += value;
+        const lines = buffer.split('\n');
+        buffer = lines.pop();
+        for (const ln of lines) {
+          appendLab3SerialLine(ln);
+        }
+      }
+    }
+  } catch (err) {
+    appendLab3SerialLine('[USB] ' + (err.message || err));
+    await disconnectLab3Serial();
+  }
+}
+
+async function disconnectLab3Serial() {
+  lab3SerialKeepReading = false;
+  try { if (lab3SerialReader) { await lab3SerialReader.cancel(); lab3SerialReader.releaseLock(); } } catch (_) {}
+  try { if (lab3SerialWriter) { await lab3SerialWriter.close(); } } catch (_) {}
+  try { if (lab3SerialPort) { await lab3SerialPort.close(); } } catch (_) {}
+  lab3SerialReader = null;
+  lab3SerialWriter = null;
+  lab3SerialPort = null;
+  setLab3SerialUi(false);
+  appendLab3SerialLine('[USB] ตัดการเชื่อมต่อ Serial Monitor แล้ว');
+}
+
+async function resetLab3Esp32() {
+  if (!lab3SerialPort) return;
+  try {
+    appendLab3SerialLine('[USB] กำลังส่งสัญญาณรีเซ็ตบอร์ด ESP32 (RTS pulse)...');
+    await lab3SerialPort.setSignals({ dataTerminalReady: false, requestToSend: true });
+    await new Promise(r => setTimeout(r, 120));
+    await lab3SerialPort.setSignals({ dataTerminalReady: false, requestToSend: false });
+  } catch (err) {
+    appendLab3SerialLine('[USB] ไม่สามารถรีเซ็ตผ่าน RTS ได้ กรุณากดปุ่ม RESET (EN) บนบอร์ด: ' + err.message);
+  }
+}
+
+async function sendLab3SerialCmd() {
+  const input = document.getElementById('lab3SerialInput');
+  if (!input) return;
+  const cmd = input.value.trim();
+  if (!cmd) return;
+  input.value = '';
+  appendLab3SerialLine('> TX: ' + cmd);
+  if (lab3SerialWriter) {
+    try {
+      await lab3SerialWriter.write(cmd + '\n');
+    } catch (err) {
+      appendLab3SerialLine('[ERROR] ส่งข้อมูลไม่สำเร็จ: ' + err.message);
+    }
+  } else {
+    appendLab3SerialLine('[INFO] ยังไม่ได้เชื่อมต่อ USB (กด "เชื่อมต่อ USB" ก่อนส่งคำสั่งไปยังบอร์ดจริง)');
+  }
+}
+
+function clearLab3SerialLog(silent) {
+  const out = document.getElementById('lab3SerialOutput');
+  if (out) out.innerHTML = '';
+  if (!silent) {
+    appendLab3SerialLine('[CLEARED] ล้างหน้าจอ Serial Monitor แล้ว');
+  }
+}
+
+function copyLab3SerialLog() {
+  const out = document.getElementById('lab3SerialOutput');
+  if (!out) return;
+  const text = out.innerText || out.textContent || '';
+  navigator.clipboard.writeText(text).then(() => {
+    if (typeof Swal !== 'undefined') {
+      Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: 'คัดลอก Serial Log แล้ว', showConfirmButton: false, timer: 1600, background: '#0f172a', color: '#f8fafc' });
+    }
+  });
+}
+
+function runLab3SerialSim() {
+  if (lab3SerialPort) {
+    appendLab3SerialLine('[INFO] กำลังเชื่อมต่อบอร์ดจริงอยู่ กรุณาตัดการเชื่อมต่อ USB ก่อนใช้งานโหมดจำลอง');
+    return;
+  }
+  stopLab3SerialSim();
+  clearLab3SerialLog(true);
+  setLab3SerialUi(false, '🟣 โหมดจำลอง (Simulation)');
+
+  const simLines = [
+    [0,    '============================================================'],
+    [100,  '  IoT Lab 3: WiFi Parameters & Event-Driven Auto-Reconnect'],
+    [200,  '============================================================'],
+    [350,  '[WiFi Event] Station Interface Started (พร้อมทำงาน)'],
+    [500,  '============================================================'],
+    [550,  '  STEP 1: การสแกนหาเครือข่าย Wi-Fi (WiFi Network Scanner)'],
+    [600,  '============================================================'],
+    [750,  '[SCAN] กำลังเริ่มการสแกนหาเครือข่ายไร้สาย...'],
+    [1400, '[SCAN] สแกนเสร็จสิ้น! พบทั้งหมด 3 เครือข่าย:'],
+    [1500, 'No.  | SSID                     | RSSI     | CH   | Security'],
+    [1550, '------------------------------------------------------------'],
+    [1650, '[01] | iot_512                  |  -46 dBm | 6    | ENCRYPTED'],
+    [1750, '[02] | LAB_IOT_2.4G             |  -63 dBm | 1    | ENCRYPTED'],
+    [1850, '[03] | Wokwi-GUEST              |  -71 dBm | 11   | OPEN'],
+    [1950, '------------------------------------------------------------'],
+    [2050, '[SCAN] ✓ พบเครือข่ายเป้าหมาย "iot_512" พร้อมทำการเชื่อมต่อ'],
+    [2300, '============================================================'],
+    [2350, '  STEP 2: การเชื่อมต่อ Wi-Fi และแสดงพารามิเตอร์เครือข่าย'],
+    [2400, '============================================================'],
+    [2550, '[CONNECT] กำลังเชื่อมต่อ SSID: "iot_512" ...'],
+    [2900, '[WiFi Event] เชื่อมต่อกับ Access Point สำเร็จ! กำลังขอ IP ผ่าน DHCP...'],
+    [3350, '[WiFi Event] ได้รับหมายเลข IP Address: 192.168.0.159'],
+    [3500, '[CONNECT] ✓ เชื่อมต่อ Wi-Fi สำเร็จ! (LED GPIO 18 กะพริบ 3 ครั้ง)'],
+    [3600, '------------------------------------------------------------'],
+    [3650, '  1. สถานะเครือข่าย (Status)      : WL_CONNECTED (3): เชื่อมต่อเครือข่ายสำเร็จและได้รับ IP'],
+    [3700, '  2. หมายเลข IP (Local IP)        : 192.168.0.159'],
+    [3750, '  3. ซับเน็ตมาสก์ (Subnet Mask)    : 255.255.255.0'],
+    [3800, '  4. เกตเวย์ (Gateway IP)          : 192.168.0.1'],
+    [3850, '  5. เซิร์ฟเวอร์ DNS (Primary DNS) : 192.168.0.1'],
+    [3900, '  6. ความแรงสัญญาณ (RSSI)         : -46 dBm'],
+    [3950, '  7. หมายเลข MAC (MAC Address)    : 2C:BC:BB:A8:AC:B4'],
+    [4000, '  8. Access Point BSSID           : AA:BB:CC:11:22:33'],
+    [4050, '------------------------------------------------------------'],
+    [4600, '[MAIN TASK Running...] Free Heap: 248320 Bytes | WiFi Status: 3 (Connected)']
+  ];
+
+  simLines.forEach(([delayMs, text]) => {
+    const id = setTimeout(() => appendLab3SerialLine(text), delayMs);
+    lab3SimTimerIds.push(id);
+  });
 }
 </script>
 </body>
