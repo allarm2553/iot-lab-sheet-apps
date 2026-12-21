@@ -371,15 +371,15 @@ void loop() {
  *   4. สตรีมไฟล์ Static (.html, .css, .js) ด้วย server.streamFile()
  *   5. REST API Endpoint:
  *      - GET /api/data    : ส่งค่าเซ็นเซอร์ (temp, hum, analog) และสถานะรีเลย์ (JSON)
- *      - GET /api/control : ควบคุม Relay 1 พัดลม (GPIO 5) และ Relay 2 ปั๊มน้ำ (GPIO 23)
+ *      - GET /api/control : ควบคุม Relay 1 พัดลม (GPIO 19) และ Relay 2 ปั๊มน้ำ (GPIO 23)
  *   6. Dual Automation Thresholds:
- *      - อุณหภูมิ DHT11 &gt;= 35.0 °C -&gt; เปิด Relay 1 พัดลม (GPIO 5) อัตโนมัติ (ปิดเมื่อ &lt; 32.0 °C)
+ *      - อุณหภูมิ DHT11 &gt;= 35.0 °C -&gt; เปิด Relay 1 พัดลม (GPIO 19) อัตโนมัติ (ปิดเมื่อ &lt; 32.0 °C)
  *      - สัญญาณอนาล็อก &gt; 2500 -&gt; เปิด Relay 2 ปั๊มน้ำ (GPIO 23) อัตโนมัติ (ปิดเมื่อ &lt;= 2000)
  * 
  *  วงจรฮาร์ดแวร์ (ใช้วงจรเดิมจาก Lab 1):
  *   - DHT11 Sensor                : GPIO 33 (Data)
  *   - Analog Sensor (VR / LDR)    : GPIO 36 (VP / ADC1)
- *   - Relay 1 (พัดลมระบายความร้อน) : GPIO 5 (Active-LOW)
+ *   - Relay 1 (พัดลมระบายความร้อน) : GPIO 19 (Active-LOW)
  *   - Relay 2 (ปั๊มน้ำ / รดน้ำ) : GPIO 23 (Active-LOW)
  *   - Status LED                  : GPIO 18
  * =====================================================================
