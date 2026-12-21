@@ -2376,14 +2376,14 @@
                 <span class="chip-badge off" id="badgeTempHyst">เกณฑ์: &ge;30.0 / &le;29.5</span>
               </div>
               <div class="telemetry-chip">
-                <span class="chip-label"><i class="fa-solid fa-droplet" style="color: #c084fc;"></i> ความชื้น</span>
+                <span class="chip-label"><i class="fa-solid fa-droplet" style="color: #c084fc;"></i> ความชื้นอากาศ</span>
                 <span class="chip-value" id="chipHum">55.0 %</span>
-                <span class="chip-badge off" id="badgeHumHyst">เกณฑ์: &le;50 / &ge;60</span>
+                <span class="chip-badge off" id="badgeHumHyst">DHT11 (GPIO 33)</span>
               </div>
               <div class="telemetry-chip">
-                <span class="chip-label"><i class="fa-solid fa-gauge" style="color: #facc15;"></i> แอนะล็อก (VR)</span>
+                <span class="chip-label"><i class="fa-solid fa-gauge" style="color: #facc15;"></i> ความชื้นดิน / VR</span>
                 <span class="chip-value" id="chipAdc">45.0 %</span>
-                <span class="chip-badge off" id="chipRawAdc">Raw: 1843</span>
+                <span class="chip-badge off" id="chipRawAdc">Raw: 1843 | &le;50 / &ge;60</span>
               </div>
               <div class="telemetry-chip">
                 <span class="chip-label"><i class="fa-solid fa-fan" style="color: #60a5fa;"></i> รีเลย์ 1 (พัดลม)</span>
@@ -2428,8 +2428,8 @@
                 <span style="font-size: 0.75rem; color: var(--text-muted); font-weight: 600;"><i class="fa-solid fa-wand-magic-sparkles"></i> จำลองสถานการณ์:</span>
                 <button type="button" class="preset-btn" onclick="applySimScenario('hot')">☀️ อุณหภูมิพุ่งสูง (&ge;30°C)</button>
                 <button type="button" class="preset-btn" onclick="applySimScenario('cool')">❄️ อุณหภูมิลดลง (&le;29.5°C)</button>
-                <button type="button" class="preset-btn" onclick="applySimScenario('dry')">🌵 อากาศแห้ง (&le;50%)</button>
-                <button type="button" class="preset-btn" onclick="applySimScenario('humid')">🌧️ อากาศชื้นสูง (&ge;60%)</button>
+                <button type="button" class="preset-btn" onclick="applySimScenario('dry')">🌵 ดินแห้ง VR (&le;50%)</button>
+                <button type="button" class="preset-btn" onclick="applySimScenario('humid')">🌧️ ดินชื้น VR (&ge;60%)</button>
                 <button type="button" class="preset-btn" onclick="applySimScenario('failsafe')">⚠️ เซ็นเซอร์ขัดข้อง (Fail-Safe)</button>
                 <button type="button" class="preset-btn" onclick="applySimScenario('normal')">🔄 สภาวะปกติ</button>
               </div>
@@ -2556,7 +2556,7 @@ void loop() {
           <p><strong>โจทย์:</strong> พัฒนาระบบควบคุมสภาพแวดล้อมอัจฉริยะแบบทนทานต่อข้อผิดพลาด (Fault-Tolerant &amp; Fail-Safe Smart Climate Controller):</p>
           <ul style="margin-left: 1.5rem; margin-top: 0.5rem; font-size: 0.9rem; line-height: 1.6;">
             <li><strong>1. ระบบควบคุมพัดลมแบบ Hysteresis:</strong> สั่งเปิดพัดลมเมื่ออุณหภูมิ &ge; 30.0 &deg;C และปิดเมื่ออุณหภูมิ &le; 29.5 &deg;C เพื่อป้องกันรีเลย์กระตุก (Relay Chatter)</li>
-            <li><strong>2. ระบบควบคุมความชื้น:</strong> สั่งเปิดปั๊มน้ำเมื่อความชื้น &le; 50% และปิดเมื่อความชื้น &ge; 60%</li>
+            <li><strong>2. ระบบควบคุมปั๊มน้ำตามความชื้นดิน (VR GPIO 36):</strong> สั่งเปิดปั๊มน้ำเมื่อค่าแอนะล็อก VR (<code>analogPercent</code>) &le; 50% และปิดเมื่อ &ge; 60%</li>
             <li><strong>3. ระบบ Fail-Safe Protection (ความปลอดภัย):</strong> ใช้คำสั่ง <code>isnan()</code> ตรวจสอบค่า หากอ่านเซ็นเซอร์ผิดพลาดต่อเนื่อง ให้สั่งตัดการทำงานของพัดลมและปั๊มน้ำทันที (Safe State) พร้อมแจ้งเตือนผ่าน Serial Monitor</li>
           </ul>
         </div>
@@ -4968,7 +4968,7 @@ void loop() {
       liveTele.adcRaw = Math.round((liveTele.adcPercent / 100.0) * 4095);
       const el = document.getElementById('simAdcVal');
       if (el) el.textContent = liveTele.adcPercent.toFixed(1) + ' %';
-      updateTelemetryChips();
+      evalSimHysteresis();
     }
 
     function evalSimHysteresis() {
@@ -4986,10 +4986,10 @@ void loop() {
         liveTele.fan = false;
       }
 
-      // Pump Humidity (<= 50.0 -> ON, >= 60.0 -> OFF)
-      if (liveTele.hum <= 50.0) {
+      // Pump Soil/VR Hysteresis (GPIO 36: <= 50.0 -> ON, >= 60.0 -> OFF)
+      if (liveTele.adcPercent <= 50.0) {
         liveTele.pump = true;
-      } else if (liveTele.hum >= 60.0) {
+      } else if (liveTele.adcPercent >= 60.0) {
         liveTele.pump = false;
       }
 

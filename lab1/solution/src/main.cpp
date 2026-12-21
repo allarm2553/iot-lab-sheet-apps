@@ -18,8 +18,8 @@
 // ================================================================
 // ⚙️ 1. เลือกชนิดเซ็นเซอร์ DHT ที่ใช้งาน (DHT11 / DHT22 Selection)
 // ================================================================
-#define USE_DHT22    // [เลือกใช้ DHT22] สำหรับ Wokwi Simulation หรือโมดูลสีขาว AM2302
-// #define USE_DHT11 // [เลือกใช้ DHT11] สำหรับชุดทดลองบอร์ดจริงที่มีโมดูลสีฟ้า
+// #define USE_DHT22 // [เลือกใช้ DHT22] สำหรับ Wokwi Simulation หรือโมดูลสีขาว AM2302
+#define USE_DHT11    // [เลือกใช้ DHT11] สำหรับชุดทดลองบอร์ดจริงที่มีโมดูลสีฟ้า
 
 #if defined(USE_DHT22)
   #define DHTTYPE      DHT22
@@ -53,9 +53,15 @@
 #define ADC_RESOLUTION  4095.0f
 #endif
 
-// Macro ป้องกันความสับสนเรื่อง Active-HIGH vs Active-LOW
-#define RELAY_ON        HIGH
-#define RELAY_OFF       LOW
+// Macro ป้องกันความสับสนเรื่อง Active-LOW (true = บอร์ดรีเลย์จริง) vs Active-HIGH (false = Wokwi)
+#define RELAY_ACTIVE_LOW true
+#if RELAY_ACTIVE_LOW
+  #define RELAY_ON      LOW
+  #define RELAY_OFF     HIGH
+#else
+  #define RELAY_ON      HIGH
+  #define RELAY_OFF     LOW
+#endif
 
 DHT dht(DHTPIN, DHTTYPE);
 
@@ -152,16 +158,16 @@ void loop() {
       Serial.println(">> [CONTROL] อุณหภูมิลดสู่เกณฑ์ปลอดภัย (<= 29.5 C) -> ปิดพัดลม");
     }
 
-    // 5. ระบบควบคุมปั๊มน้ำตามความชื้น (Humidity Hysteresis)
-    // เปิดเมื่อ Humidity <= 50.0%, ปิดเมื่อ Humidity >= 60.0%
-    if (humidity <= 50.0f && !pumpState) {
+    // 5. ระบบควบคุมปั๊มน้ำตามความชื้นดิน / Analog VR GPIO 36 (Soil Moisture Hysteresis)
+    // เปิดเมื่อ Soil/VR <= 50.0%, ปิดเมื่อ Soil/VR >= 60.0%
+    if (analogPercent <= 50.0f && !pumpState) {
       pumpState = true;
       digitalWrite(PUMP_RELAY_PIN, RELAY_ON);
-      Serial.println(">> [CONTROL] ความชื้นต่ำ (<= 50.0%) -> เปิดปั๊มน้ำ");
-    } else if (humidity >= 60.0f && pumpState) {
+      Serial.println(">> [CONTROL] ความชื้นดิน/VR ต่ำ (<= 50.0%) -> เปิดปั๊มน้ำ");
+    } else if (analogPercent >= 60.0f && pumpState) {
       pumpState = false;
       digitalWrite(PUMP_RELAY_PIN, RELAY_OFF);
-      Serial.println(">> [CONTROL] ความชื้นเหมาะสม (>= 60.0%) -> ปิดปั๊มน้ำ");
+      Serial.println(">> [CONTROL] ความชื้นดิน/VR เหมาะสม (>= 60.0%) -> ปิดปั๊มน้ำ");
     }
 
     // พิมพ์รายงานสถานะ

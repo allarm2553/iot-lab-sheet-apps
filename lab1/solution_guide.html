@@ -156,16 +156,16 @@
 <ul>
 <li><strong>ช่องที่ 1 &amp; 2:</strong> กำหนดโหมดพินรีเลย์เป็นเอาต์พุต:</li>
 </ul>
-<div class="code-box"><div class="code-head"><span>cpp</span><button type="button" class="btn-copy" onclick="copyText('cb_7subnk')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_7subnk">  pinMode(FAN_RELAY_PIN, OUTPUT);
+<div class="code-box"><div class="code-head"><span>cpp</span><button type="button" class="btn-copy" onclick="copyText('cb_nm4pwf')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_nm4pwf">  pinMode(FAN_RELAY_PIN, OUTPUT);
   pinMode(PUMP_RELAY_PIN, OUTPUT);</pre></div>
 <ul>
 <li><strong>ช่องที่ 3:</strong> ตัวหารสำหรับสเกล ADC (Floating-point):</li>
 </ul>
-<div class="code-box"><div class="code-head"><span>cpp</span><button type="button" class="btn-copy" onclick="copyText('cb_ic1nmk')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_ic1nmk">  analogPercent = (rawAnalog / 4095.0) * 100.0; // สำหรับ ESP32 (หรือ 1023.0 สำหรับ ESP8266)</pre></div>
+<div class="code-box"><div class="code-head"><span>cpp</span><button type="button" class="btn-copy" onclick="copyText('cb_dfy1hx')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_dfy1hx">  analogPercent = (rawAnalog / 4095.0) * 100.0; // สำหรับ ESP32 (หรือ 1023.0 สำหรับ ESP8266)</pre></div>
 <ul>
 <li><strong>ช่องที่ 4 &amp; 5:</strong> สถานะสั่งเปิด/ปิดพัดลม:</li>
 </ul>
-<div class="code-box"><div class="code-head"><span>cpp</span><button type="button" class="btn-copy" onclick="copyText('cb_bewbm2')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_bewbm2">  digitalWrite(FAN_RELAY_PIN, HIGH);
+<div class="code-box"><div class="code-head"><span>cpp</span><button type="button" class="btn-copy" onclick="copyText('cb_ffdvxi')"><i class="fa-regular fa-copy"></i> คัดลอก</button></div><pre id="cb_ffdvxi">  digitalWrite(FAN_RELAY_PIN, HIGH);
   digitalWrite(FAN_RELAY_PIN, LOW);</pre></div>
 <hr class="divider">
 <h3>2. เฉลยแบบทดสอบแบบเลือกตอบ 5 ข้อ (Multiple Choice Quiz Answers)</h3>
@@ -199,7 +199,7 @@
         </div>
       </div>
       <pre id="fullSolCode" style="max-height:520px;overflow:auto;">/**
- * Lab 1: GPIO, ADC &amp; Relays (Arduino IDE Sketch Solution)
+ * Lab 1: GPIO, ADC &amp; Relays (Complete Fault-Tolerant &amp; Fail-Safe Solution)
  * 
  * Features:
  *  - Configurable DHT Sensor Selection (DHT11 / DHT22)
@@ -218,8 +218,8 @@
 // ================================================================
 // ⚙️ 1. เลือกชนิดเซ็นเซอร์ DHT ที่ใช้งาน (DHT11 / DHT22 Selection)
 // ================================================================
-#define USE_DHT22    // [เลือกใช้ DHT22] สำหรับ Wokwi Simulation หรือโมดูลสีขาว AM2302
-// #define USE_DHT11 // [เลือกใช้ DHT11] สำหรับชุดทดลองบอร์ดจริงที่มีโมดูลสีฟ้า
+// #define USE_DHT22 // [เลือกใช้ DHT22] สำหรับ Wokwi Simulation หรือโมดูลสีขาว AM2302
+#define USE_DHT11    // [เลือกใช้ DHT11] สำหรับชุดทดลองบอร์ดจริงที่มีโมดูลสีฟ้า
 
 #if defined(USE_DHT22)
   #define DHTTYPE      DHT22
@@ -253,9 +253,15 @@
 #define ADC_RESOLUTION  4095.0f
 #endif
 
-// Macro ป้องกันความสับสนเรื่อง Active-HIGH vs Active-LOW
-#define RELAY_ON        HIGH
-#define RELAY_OFF       LOW
+// Macro ป้องกันความสับสนเรื่อง Active-LOW (true = บอร์ดรีเลย์จริง) vs Active-HIGH (false = Wokwi)
+#define RELAY_ACTIVE_LOW true
+#if RELAY_ACTIVE_LOW
+  #define RELAY_ON      LOW
+  #define RELAY_OFF     HIGH
+#else
+  #define RELAY_ON      HIGH
+  #define RELAY_OFF     LOW
+#endif
 
 DHT dht(DHTPIN, DHTTYPE);
 
@@ -352,22 +358,23 @@ void loop() {
       Serial.println("&gt;&gt; [CONTROL] อุณหภูมิลดสู่เกณฑ์ปลอดภัย (&lt;= 29.5 C) -&gt; ปิดพัดลม");
     }
 
-    // 5. ระบบควบคุมปั๊มน้ำตามความชื้น (Humidity Hysteresis)
-    // เปิดเมื่อ Humidity &lt;= 50.0%, ปิดเมื่อ Humidity &gt;= 60.0%
-    if (humidity &lt;= 50.0f &amp;&amp; !pumpState) {
+    // 5. ระบบควบคุมปั๊มน้ำตามความชื้นดิน / Analog VR GPIO 36 (Soil Moisture Hysteresis)
+    // เปิดเมื่อ Soil/VR &lt;= 50.0%, ปิดเมื่อ Soil/VR &gt;= 60.0%
+    if (analogPercent &lt;= 50.0f &amp;&amp; !pumpState) {
       pumpState = true;
       digitalWrite(PUMP_RELAY_PIN, RELAY_ON);
-      Serial.println("&gt;&gt; [CONTROL] ความชื้นต่ำ (&lt;= 50.0%) -&gt; เปิดปั๊มน้ำ");
-    } else if (humidity &gt;= 60.0f &amp;&amp; pumpState) {
+      Serial.println("&gt;&gt; [CONTROL] ความชื้นดิน/VR ต่ำ (&lt;= 50.0%) -&gt; เปิดปั๊มน้ำ");
+    } else if (analogPercent &gt;= 60.0f &amp;&amp; pumpState) {
       pumpState = false;
       digitalWrite(PUMP_RELAY_PIN, RELAY_OFF);
-      Serial.println("&gt;&gt; [CONTROL] ความชื้นเหมาะสม (&gt;= 60.0%) -&gt; ปิดปั๊มน้ำ");
+      Serial.println("&gt;&gt; [CONTROL] ความชื้นดิน/VR เหมาะสม (&gt;= 60.0%) -&gt; ปิดปั๊มน้ำ");
     }
 
     // พิมพ์รายงานสถานะ
     Serial.printf("[STATUS] %s: Temp=%.1f C | Hum=%.1f%% | ADC=%.1f%% (Raw: %d) | Fan=%s | Pump=%s\n",
                   SENSOR_NAME, temperature, humidity, analogPercent, rawAnalog,
                   fanState ? "ON" : "OFF", pumpState ? "ON" : "OFF");
+    Serial.println("");
   }
 }
 </pre>
